@@ -110,10 +110,14 @@ Wo die Vorgabe etwas offen ließ, gilt:
   0,90 m über der Treppenlinie.
 - **Vorhang:** ein Schal, 0,70 m breit, mit eigener Stange; vor ein Fenster gehören zwei, links und rechts.
 - **Sicherungskasten:** vorne offen; die Tür sitzt mit dem Scharnier unten links an der Gehäusevorderkante.
-- **Kleiderschrank:** Der Korpus ist vorne offen (innen Fachböden, Wäsche, Kleiderstange). Davor gehören drei
+- **Kleiderschrank:** Der Korpus ist vorne offen; innen ein Boden über die ganze Breite und darunter eine
+  Kleiderstange mit ein paar Kleidungsstücken, unten bleibt Platz. Davor gehören drei
   gleiche Türen (`kleiderschrank_tuer`), alle mit dem Scharnier links; die Andockpunkte heißen
   `kleiderschrank_tuer`, `kleiderschrank_tuer_2` und `kleiderschrank_tuer_3`.
-- **Wecker:** Die Anzeige zeigt fest „23:41“; die Ziffern sind das Material `leuchtend` (emit 1,2).
+- **Wecker:** Die Anzeige ist eine einzige Fläche `leuchtend` (emit 1,2, UV 0–1) in einem schwarzen Rahmen.
+  Ziffern sind nicht gebaut, die Uhrzeit kann das Spiel daraufzeichnen.
+- **Lampen und Bildschirme:** Jedes Modell hat genau ein leuchtendes Teil. Die Birne der Nachttischlampe gehört
+  zum Teil des Schirms, der Punkt am Monitor ist nur `plastik`.
 - **Tastatur:** grob deutsches Layout (ISO) mit Ziffernblock; von jeder Taste sind Oberseite und Vorderkante gebaut.
 - **Fenster:** Die Glasfläche ist genau X −0,60 … +0,60 und Z 0,90 … 2,15 auf Y = 0. Der 6 cm breite Rahmen
   liegt außen um das Glas (die Fensterbank ersetzt unten den Rahmen), Mittelpfosten und Flügelrahmen liegen
@@ -122,9 +126,10 @@ Wo die Vorgabe etwas offen ließ, gilt:
   der Wasserhahn ragt darüber hinaus.
 - **Küchenzeile:** 2,40 m, von links: drei Schubladen, Spüle mit zwei Türen darunter, Geschirrspüler, Tür und
   Schublade. Fronten und die Türen des Hängeschranks sind fest (keine eigenen Modelle).
-- **Herd:** Die vier Kochzonen und die kleine Anzeige sind ein Material `leuchtend` mit emit 0; zum Einschalten
-  emit hochsetzen.
-- **Kühlschrank:** Das Gehäuse ist vorne offen und innen eingerichtet (Glasböden, Gemüseschubladen, etwas Inhalt).
+- **Herd:** Nur die vier Kochzonen sind das Teil `leuchtend` (emit 0); zum Einschalten emit hochsetzen. Das
+  Uhrenfeld in der Blende ist dunkles `plastik`.
+- **Kühlschrank:** Das Gehäuse ist vorne offen und innen eingerichtet: drei Glasböden, darunter zwei geschlossene
+  Gemüseschubladen, etwas Inhalt.
   Die Tür `kuehlschrank_tuer` (Scharnier links) gehört an den Andockpunkt `kuehlschrank_tuer`.
 - **Hängeschrank:** Unterkante genau 1,45 m; links eine Glastür (dahinter Teller, Becher und Gläser), rechts eine
   Volltür.
@@ -155,14 +160,14 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
-68 von 115 Modellen, zusammen 18.506 Dreiecke, `models.json` 0,97 MB.
+68 von 115 Modellen, zusammen 18.484 Dreiecke, `models.json` 0,97 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/fenster.png" width="128" alt="Fenster"> | **Fenster**<br>`fenster` | 356 / 700 | 1,40 × 0,20 × 1,36 | glas, lack, metall, plastik |
-| <img src="previews/fenster_klein.png" width="128" alt="Kleines Fenster"> | **Kleines Fenster**<br>`fenster_klein` | 198 / 300 | 0,76 × 0,12 × 0,69 | glas, lack, metall, plastik |
+| <img src="previews/fenster.png" width="128" alt="Fenster"> | **Fenster**<br>`fenster` | 356 / 700 | 1,40 × 0,20 × 1,36 | chrom, glas, lack, plastik |
+| <img src="previews/fenster_klein.png" width="128" alt="Kleines Fenster"> | **Kleines Fenster**<br>`fenster_klein` | 198 / 300 | 0,76 × 0,12 × 0,69 | chrom, glas, lack, plastik |
 | <img src="previews/vorhang.png" width="128" alt="Vorhang"> | **Vorhang**<br>`vorhang` | 716 / 1200 | 0,696 × 0,098 × 2,306 | metall, stoff |
 | <img src="previews/heizkoerper.png" width="128" alt="Heizkörper"> | **Heizkörper**<br>`heizkoerper` | 313 / 1200 | 0,90 × 0,10 × 0,61 | chrom, metall, plastik |
 | <img src="previews/tuer_zarge.png" width="128" alt="Türzarge"> | **Türzarge**<br>`tuer_zarge` | 66 / 200 | 0,98 × 0,14 × 2,09 | holz, plastik |
@@ -188,15 +193,15 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/bett_kind.png" width="128" alt="Kinderbett"> | **Kinderbett**<br>`bett_kind` | 560 / 1200 | 1,00 × 2,05 × 0,60 | holz, stoff |
 | <img src="previews/nachttisch.png" width="128" alt="Nachttisch"> | **Nachttisch**<br>`nachttisch` | 154 / 1200 | 0,45 × 0,40 × 0,50 | holz, lack |
 | <img src="previews/nachttischlampe.png" width="128" alt="Nachttischlampe"> | **Nachttischlampe**<br>`nachttischlampe` | 232 / 1200 | 0,18 × 0,18 × 0,35 | keramik, leuchtend, metall |
-| <img src="previews/wecker.png" width="128" alt="Digitalwecker"> | **Digitalwecker**<br>`wecker` | 100 / 1200 | 0,120 × 0,062 × 0,070 | leuchtend, plastik |
-| <img src="previews/schreibtisch.png" width="128" alt="Schreibtisch"> | **Schreibtisch**<br>`schreibtisch` | 276 / 1200 | 1,40 × 0,66 × 0,75 | holz, lack, metall, plastik |
+| <img src="previews/wecker.png" width="128" alt="Digitalwecker"> | **Digitalwecker**<br>`wecker` | 66 / 1200 | 0,120 × 0,062 × 0,070 | leuchtend, plastik |
+| <img src="previews/schreibtisch.png" width="128" alt="Schreibtisch"> | **Schreibtisch**<br>`schreibtisch` | 408 / 1200 | 1,40 × 0,67 × 0,75 | chrom, holz, lack, metall, plastik |
 | <img src="previews/schreibtischstuhl.png" width="128" alt="Drehstuhl"> | **Drehstuhl**<br>`schreibtischstuhl` | 688 / 1200 | 0,55 × 0,56 × 0,94 | chrom, plastik, stoff |
 | <img src="previews/monitor.png" width="128" alt="Monitor"> | **Monitor**<br>`monitor` | 122 / 1200 | 0,55 × 0,18 × 0,42 | leuchtend, plastik |
 | <img src="previews/tastatur.png" width="128" alt="Tastatur"> | **Tastatur**<br>`tastatur` | 442 / 1200 | 0,440 × 0,140 × 0,030 | plastik |
 | <img src="previews/maus.png" width="128" alt="Maus"> | **Maus**<br>`maus` | 136 / 1200 | 0,060 × 0,103 × 0,040 | plastik |
 | <img src="previews/pc_tower.png" width="128" alt="PC"> | **PC**<br>`pc_tower` | 106 / 1200 | 0,20 × 0,45 × 0,42 | leuchtend, metall, plastik |
-| <img src="previews/kleiderschrank.png" width="128" alt="Kleiderschrank"> | **Kleiderschrank**<br>`kleiderschrank` | 694 / 1200 | 1,50 × 0,60 × 2,00 | lack, metall, stoff |
-| <img src="previews/kleiderschrank_tuer.png" width="128" alt="Kleiderschrank-Tür"> | **Kleiderschrank-Tür**<br>`kleiderschrank_tuer` | 112 / 300 | 0,497 × 0,047 × 1,900<br>(T mit Griff) | lack, metall |
+| <img src="previews/kleiderschrank.png" width="128" alt="Kleiderschrank"> | **Kleiderschrank**<br>`kleiderschrank` | 588 / 1200 | 1,50 × 0,60 × 2,00 | lack, metall, stoff |
+| <img src="previews/kleiderschrank_tuer.png" width="128" alt="Kleiderschrank-Tür"> | **Kleiderschrank-Tür**<br>`kleiderschrank_tuer` | 112 / 300 | 0,497 × 0,047 × 1,900<br>(T mit Griff) | chrom, lack |
 | <img src="previews/regal_kind.png" width="128" alt="Regal"> | **Regal**<br>`regal_kind` | 648 / 1200 | 0,80 × 0,30 × 1,80 | buecher, lack, plastik, stoff |
 | <img src="previews/poster.png" width="128" alt="Poster"> | **Poster**<br>`poster` | 50 / 80 | 0,600 × 0,010 × 0,850 | metall, schild |
 | <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 156 / 1200 | 1,600 × 1,600 × 0,020 | stoff |
@@ -207,10 +212,10 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
 | <img src="previews/kuechenzeile.png" width="128" alt="Küchenzeile"> | **Küchenzeile**<br>`kuechenzeile` | 644 / 1200 | 2,40 × 0,61 × 1,19<br>(H mit Wasserhahn, Arbeitsplatte 0,90) | chrom, holz, lack, metall, plastik |
-| <img src="previews/herd.png" width="128" alt="Herd"> | **Herd**<br>`herd` | 286 / 1200 | 0,60 × 0,61 × 0,90 | glas, keramik, lack, leuchtend, metall, plastik |
-| <img src="previews/kuehlschrank.png" width="128" alt="Kühlschrank"> | **Kühlschrank**<br>`kuehlschrank` | 322 / 1200 | 0,60 × 0,65 × 1,80 | glas, lack, plastik, schild |
-| <img src="previews/kuehlschrank_tuer.png" width="128" alt="Kühlschranktür"> | **Kühlschranktür**<br>`kuehlschrank_tuer` | 162 / 300 | 0,597 × 0,086 × 1,780<br>(T mit Griff) | lack, metall, plastik |
-| <img src="previews/haengeschrank.png" width="128" alt="Hängeschrank"> | **Hängeschrank**<br>`haengeschrank` | 442 / 1200 | 1,20 × 0,36 × 0,70 | glas, keramik, lack, metall |
+| <img src="previews/herd.png" width="128" alt="Herd"> | **Herd**<br>`herd` | 284 / 1200 | 0,60 × 0,61 × 0,90 | chrom, glas, keramik, leuchtend, metall, plastik |
+| <img src="previews/kuehlschrank.png" width="128" alt="Kühlschrank"> | **Kühlschrank**<br>`kuehlschrank` | 310 / 1200 | 0,60 × 0,65 × 1,80 | glas, lack, plastik, schild |
+| <img src="previews/kuehlschrank_tuer.png" width="128" alt="Kühlschranktür"> | **Kühlschranktür**<br>`kuehlschrank_tuer` | 162 / 300 | 0,597 × 0,086 × 1,780<br>(T mit Griff) | chrom, lack, plastik |
+| <img src="previews/haengeschrank.png" width="128" alt="Hängeschrank"> | **Hängeschrank**<br>`haengeschrank` | 442 / 1200 | 1,20 × 0,36 × 0,70 | chrom, glas, keramik, lack |
 | <img src="previews/mikrowelle.png" width="128" alt="Mikrowelle"> | **Mikrowelle**<br>`mikrowelle` | 202 / 1200 | 0,46 × 0,35 × 0,28 | glas, metall, plastik |
 | <img src="previews/wasserkocher.png" width="128" alt="Wasserkocher"> | **Wasserkocher**<br>`wasserkocher` | 332 / 1200 | 0,16 × 0,22 × 0,24 | glas, metall, plastik |
 | <img src="previews/toaster.png" width="128" alt="Toaster"> | **Toaster**<br>`toaster` | 172 / 1200 | 0,28 × 0,17 × 0,19 | metall, plastik |

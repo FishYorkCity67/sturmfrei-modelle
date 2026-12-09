@@ -54,7 +54,7 @@ def fenster(m):
     glas = material("glas", "glasblau", "scheibe")
     rahmen = material("lack", "reinweiss")
     dicht = material("plastik", "grau")
-    griff = material("metall", "alu")
+    griff = material("chrom", "alu")
 
     # Glasfläche genau X −0,60 … +0,60, Z 0,90 … 2,15 auf Y = 0, UV 0–1 (ein Rechteck)
     m.rf("-y", 0.0, (-0.60, 0.60), (0.90, 2.15), glas)
@@ -87,7 +87,7 @@ def fenster_klein(m):
     glas = material("glas", "glasblau", "scheibe")
     rahmen = material("lack", "reinweiss")
     dicht = material("plastik", "grau")
-    griff = material("metall", "alu")
+    griff = material("chrom", "alu")
     # Glasfläche genau X −0,30 … +0,30, Z 1,40 … 2,00
     m.rf("-y", 0.0, (-0.30, 0.30), (1.40, 2.00), glas)
     # Rahmen 5 cm außen um das Glas (unten die Fensterbank)

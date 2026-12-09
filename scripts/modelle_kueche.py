@@ -67,7 +67,7 @@ def kuechenzeile(m):
         m.quader((x0, -0.58, z0), (x1, -0.56, z1), front, fase=0.003, kanten="-y", ohne="+y")
         xm = (x0 + x1) / 2
         halb = 0.06 if x1 - x0 < 0.4 else 0.09
-        _buegelgriff(m, xm - halb, xm + halb, z1 - 0.04, -0.58, 0.022, stahl)
+        _buegelgriff(m, xm - halb, xm + halb, z1 - 0.04, -0.58, 0.022, chrom)
     # Armatur mit Bogenauslauf und Hebel
     m.zyl((-0.30, -0.06, 0.90), (-0.30, -0.06, 0.93), 0.025, 10, chrom, deckel=(False, True))
     m.rohr([(-0.30, -0.06, 0.92), (-0.30, -0.06, 1.10), (-0.30, -0.075, 1.155), (-0.30, -0.12, 1.175),
@@ -84,7 +84,7 @@ def haengeschrank(m):
     front = material("lack", "salbei")
     innen = material("lack", "reinweiss")
     glas = material("glas", "glasblau", "scheibe")
-    stahl = material("metall", "edelstahl")
+    chrom = material("chrom", "chrom")
     geschirr = material("keramik", "reinweiss")
     z0, z1, TI = 1.45, 2.15, 0.32
     # Korpus außen (vorne und hinten offen)
@@ -104,7 +104,7 @@ def haengeschrank(m):
     m.rf("-y", -TI - 0.009, (-0.538, -0.062), (z0 + 0.062, z1 - 0.062), glas)
     m.quader((0.002, -TI - 0.018, z0 + 0.002), (0.598, -TI, z1 - 0.002), front, fase=0.003, kanten="-y", ohne="+y")
     for xm in (-0.12, 0.12):
-        _buegelgriff(m, xm - 0.06, xm + 0.06, z0 + 0.04, -TI - 0.018, 0.015, stahl)
+        _buegelgriff(m, xm - 0.06, xm + 0.06, z0 + 0.04, -TI - 0.018, 0.015, chrom)
     # Geschirr: Tellerstapel und zwei Becher unten, drei Gläser auf dem Fachboden
     m.dreh([(0.105, 0.0), (0.11, 0.05), (0.0, 0.05)], 10, geschirr, M=T(-0.30, -0.16, z0 + 0.018), w0=0.0)
     for x in (-0.50, -0.10):
@@ -120,11 +120,11 @@ def haengeschrank(m):
 
 @modell("herd")
 def herd(m):
-    weiss = material("lack", "reinweiss")
+    weiss = material("metall", "reinweiss")              # Herd: emaillierter Stahl
     feld = material("keramik", "tiefschwarz")
-    zone = material("leuchtend", "#7a2f1f", "kochzone", emit=0)
+    zone = material("leuchtend", "#7a2f1f", "kochzone", emit=0)   # nur die vier Kochzonen
     fenster = material("glas", "#1c1f22", "backofenfenster")
-    stahl = material("metall", "edelstahl")
+    chrom = material("chrom", "chrom")
     knopf = material("plastik", "schwarz")
     # Korpus auf zurückgesetztem Sockel
     m.quader((-0.30, -0.26, 0.02), (0.30, 0.30, 0.885), weiss, fase=0.004, kanten="z", ohne="-z +z")
@@ -133,16 +133,15 @@ def herd(m):
     m.quader((-0.30, -0.26, 0.885), (0.30, 0.30, 0.895), feld, fase=0.003, kanten="+z", ohne="-z")
     for x, y, r in ((-0.14, -0.10, 0.09), (0.14, -0.10, 0.07), (-0.14, 0.15, 0.07), (0.14, 0.15, 0.09)):
         m.dreh([(r, 0.001), (0.0, 0.001)], 10, zone, M=T(x, y, 0.895), w0=0.0)
-    # Bedienblende: vier Knebel mit Griffsteg, Anzeige in der Mitte
+    # Bedienblende: vier Knebel mit Griffsteg, dunkles Uhrenfeld in der Mitte (leuchtet nicht)
     for x in (-0.23, -0.14, 0.14, 0.23):
         m.dreh([(0.018, 0.0), (0.018, 0.016), (0.0, 0.016)], 8, knopf, M=T(x, -0.26, 0.815) @ R(90, "X"), w0=0.0)
         m.quader((x - 0.003, -0.285, 0.802), (x + 0.003, -0.276, 0.828), knopf, ohne="+y")
     m.rf("-y", -0.261, (-0.05, 0.05), (0.795, 0.835), knopf)
-    m.rf("-y", -0.262, (-0.035, 0.035), (0.805, 0.825), zone)
     # Backofentür mit Fenster und Griffstange, Schublade darunter
     m.quader((-0.295, -0.28, 0.135), (0.295, -0.26, 0.745), weiss, fase=0.003, kanten="-y", ohne="+y")
     m.rf("-y", -0.281, (-0.20, 0.20), (0.30, 0.60), fenster)
-    _buegelgriff(m, -0.24, 0.24, 0.705, -0.28, 0.02, stahl, d=0.012)
+    _buegelgriff(m, -0.24, 0.24, 0.705, -0.28, 0.02, chrom, d=0.012)
     m.quader((-0.295, -0.28, 0.025), (0.295, -0.26, 0.128), weiss, fase=0.003, kanten="-y", ohne="+y")
     m.rf("-y", -0.281, (-0.12, 0.12), (0.10, 0.11), knopf)
 
@@ -169,16 +168,16 @@ def kuehlschrank(m):
     m.rf("-x", 0.26, (-TI, 0.285), (0.06, 1.76), innen)
     m.rf("-z", 1.76, (-0.26, 0.26), (-TI, 0.285), innen)
     m.rf("+z", 0.06, (-0.26, 0.26), (-TI, 0.285), innen)
-    # Glasböden mit Kante, zwei Gemüseschubladen
-    for z in (0.30, 0.62, 0.95, 1.28):
+    # drei Glasböden mit Kante, darunter zwei geschlossene Gemüseschubladen
+    for z in (0.62, 0.95, 1.28):
         m.quader((-0.26, -0.22, z), (0.26, 0.285, z + 0.006), glas, ohne="-x +x +y")
         m.quader((-0.26, -0.23, z - 0.006), (0.26, -0.22, z + 0.012), grau, ohne="-x +x +y")
     for x0, x1 in ((-0.255, -0.005), (0.005, 0.255)):
         m.quader((x0, -0.27, 0.062), (x1, 0.28, 0.29), grau, fase=0.004, kanten="-y", ohne="-z +y")
         xm = (x0 + x1) / 2
         m.quader((xm - 0.05, -0.276, 0.25), (xm + 0.05, -0.27, 0.265), dunkel, ohne="+y")
-    # Inhalt: Dose, Milch, Joghurts, Käse, Reste, Saftflasche
-    m.quader((-0.20, -0.10, 0.306), (0.0, 0.05, 0.40), grau, fase=0.004, kanten="+z z", ohne="-z")
+    # Inhalt: Dose (auf den Schubladen), Milch, Joghurts, Käse, Reste, Saftflasche
+    m.quader((-0.20, -0.10, 0.291), (0.0, 0.05, 0.385), grau, fase=0.004, kanten="+z z", ohne="-z")
     m.sweep([(0.10, -0.12, 0.626), (0.10, -0.12, 0.80)], rechteck(-0.035, -0.035, 0.035, 0.035), pack,
             normale=(0, 1, 0), deckel=(False, False))
     m.sweep([(0.065, -0.12, 0.80), (0.135, -0.12, 0.80)], [(-0.035, 0.0), (0.035, 0.0), (0.0, 0.03)], pack,
@@ -198,7 +197,7 @@ def kuehlschrank_tuer(m):
     weiss = material("lack", "reinweiss")
     dichtung = material("plastik", "hellgrau")
     innen = material("plastik", "reinweiss")
-    stahl = material("metall", "edelstahl")
+    chrom = material("chrom", "chrom")
     B, H = 0.597, 1.78
     m.quader((0.0, -0.055, 0.0), (B, -0.02, H), weiss, fase=0.006, kanten="-y", ohne="+y")
     # Rückseite: Dichtungsrahmen, Innenverkleidung, drei Abstellfächer mit Kante
@@ -211,7 +210,7 @@ def kuehlschrank_tuer(m):
         m.quader((0.05, -0.005, z), (B - 0.05, -0.001, z + 0.07), innen, ohne="-z")
     # Griffstange an der freien Seite
     m.sweep([(B - 0.04, -0.055, 0.85), (B - 0.04, -0.08, 0.87), (B - 0.04, -0.08, 1.43), (B - 0.04, -0.055, 1.45)],
-            rund_rechteck(-0.006, -0.012, 0.006, 0.012, 0.004, seg=1), stahl, normale=(1, 0, 0),
+            rund_rechteck(-0.006, -0.012, 0.006, 0.012, 0.004, seg=1), chrom, normale=(1, 0, 0),
             deckel=(False, False), glatt=40, schnitt=((0, 1, 0), (0, 1, 0)))
 
 

@@ -81,46 +81,27 @@ def nachttischlampe(m):
     fuss = material("keramik", "salbei")
     messing = material("metall", "messing")
     schirm = material("leuchtend", "#e9dcc6", "lampenschirm", emit=0)
-    birne = material("leuchtend", "#f6ead2", "birne", emit=0)
     m.dreh([(0.075, 0.0), (0.075, 0.014), (0.06, 0.028), (0.0, 0.032)], 10, fuss, w0=0.0, glatt=40)
     m.zyl((0, 0, 0.03), (0, 0, 0.20), 0.007, 8, messing, deckel=(False, False))
     m.zyl((0, 0, 0.20), (0, 0, 0.22), 0.014, 8, messing, deckel=(False, True))
-    m.kugel((0, 0, 0.245), 0.027, 8, 4, birne)
+    # Birne im selben Teil wie der Schirm: es gibt genau ein leuchtendes Teil
+    m.kugel((0, 0, 0.245), 0.027, 8, 4, schirm)
     # Schirm als dünne Schale (außen, oberer Rand, innen, unterer Rand) – leuchtet beim Einschalten innen und außen
     m.dreh([(0.09, 0.17), (0.068, 0.35), (0.065, 0.35), (0.087, 0.17), (0.09, 0.17)], 12, schirm, w0=0.0, glatt=40)
-
-
-# 7-Segment-Ziffern für den Wecker
-SEGMENTE = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc",
-            "7": "abc", "8": "abcdefg", "9": "abcdfg"}
-
-
-def _ziffer(m, ch, x0, z0, y, mat, w=0.012, h=0.024, t=0.002):
-    x1, z1, zm = x0 + w, z0 + h, z0 + h / 2
-    teile = {"a": (x0 + t, x1 - t, z1 - t, z1), "d": (x0 + t, x1 - t, z0, z0 + t),
-             "g": (x0 + t, x1 - t, zm - t / 2, zm + t / 2),
-             "f": (x0, x0 + t, zm + t / 2, z1 - t), "b": (x1 - t, x1, zm + t / 2, z1 - t),
-             "e": (x0, x0 + t, z0 + t, zm - t / 2), "c": (x1 - t, x1, z0 + t, zm - t / 2)}
-    for s in SEGMENTE[ch]:
-        a0, a1, b0, b1 = teile[s]
-        m.rf("-y", y, (a0, a1), (b0, b1), mat)
 
 
 @modell("wecker")
 def wecker(m):
     gehaeuse = material("plastik", "petrol")
-    anzeige = material("plastik", "tiefschwarz")
-    ziffern = material("leuchtend", "#e8452c", "wecker_ziffern", emit=1.2)
+    rahmen = material("plastik", "tiefschwarz")
+    anzeige = material("leuchtend", "#e8452c", "weckeranzeige", emit=1.2)
     taste = material("plastik", "hellgrau")
     # Gehäuse: Profil mit runden Kanten, 12 × 6 × 6,5 cm
     m.sweep([(-0.06, 0, 0), (0.06, 0, 0)], rund_rechteck(-0.03, 0.0, 0.03, 0.065, 0.012, seg=2), gehaeuse,
             normale=(0, 0, 1), glatt=50)
-    # Anzeige mit „23:41“
-    m.rf("-y", -0.031, (-0.046, 0.046), (0.016, 0.052), anzeige)
-    for ch, x0 in zip("2341", (-0.033, -0.017, 0.005, 0.021)):
-        _ziffer(m, ch, x0, 0.022, -0.032, ziffern)
-    for z in (0.028, 0.038):
-        m.rf("-y", -0.032, (-0.001, 0.001), (z, z + 0.002), ziffern)
+    # Anzeige: ein Rechteck leuchtend mit UV 0–1 in einem schwarzen Rahmen; die Ziffern zeichnet das Spiel
+    m.rf("-y", -0.031, (-0.046, 0.046), (0.016, 0.052), rahmen)
+    m.rf("-y", -0.032, (-0.042, 0.042), (0.020, 0.048), anzeige)
     # Schlummertaste oben
     m.quader((-0.035, -0.008, 0.062), (0.035, 0.008, 0.07), taste, fase=0.002, kanten="+z", ohne="-z")
 
@@ -136,20 +117,25 @@ def schreibtisch(m):
     gestell = material("metall", "reinweiss")
     lack = material("lack", "reinweiss")
     schwarz = material("plastik", "schwarz")
+    chrom = material("chrom", "chrom")
     m.quader((-0.70, -0.325, 0.725), (0.70, 0.325, 0.75), platte, fase=0.004, kanten="+z z")
     # Seitengestelle: geschlossene Rahmen aus Rechteckrohr 5 × 3 cm
     for sx in (-1, 1):
         x = sx * 0.655
         m.sweep([(x, -0.27, 0.025), (x, 0.27, 0.025), (x, 0.27, 0.70), (x, -0.27, 0.70)],
                 rechteck(-0.025, -0.015, 0.025, 0.015, 0.003), gestell, normale=(1, 0, 0), zu=True)
-    # Querstrebe hinten
-    m.stab((-0.64, 0.24, 0.62), (0.64, 0.24, 0.62), 0.03, 0.03, gestell, fase=0.003, deckel=(False, False))
-    # Schubkasten unter der Platte (rechts) mit Bügelgriff
-    m.quader((0.20, -0.30, 0.60), (0.62, 0.26, 0.725), lack, ohne="+z")
-    m.quader((0.205, -0.318, 0.605), (0.615, -0.30, 0.719), lack, fase=0.003, kanten="-y", ohne="+y")
-    m.stab((0.35, -0.33, 0.662), (0.47, -0.33, 0.662), 0.01, 0.01, gestell, fase=0.002)
-    for x in (0.355, 0.465):
-        m.stab((x, -0.318, 0.662), (x, -0.325, 0.662), 0.008, 0.008, gestell, deckel=(False, False))
+    # Querstrebe hinten (endet am Schubladen-Element)
+    m.stab((-0.64, 0.24, 0.62), (0.20, 0.24, 0.62), 0.03, 0.03, gestell, fase=0.003, deckel=(False, False))
+    # Schubladen-Element rechts: Korpus auf schwarzem Sockel, drei Schubladen mit Bügelgriffen
+    m.quader((0.22, -0.28, 0.0), (0.58, 0.24, 0.03), schwarz, ohne="-z +z")
+    m.quader((0.20, -0.30, 0.03), (0.60, 0.26, 0.70), lack, ohne="-y -z")
+    m.rf("-y", -0.30, (0.20, 0.60), (0.03, 0.70), schwarz)
+    for z0, z1 in ((0.035, 0.255), (0.26, 0.475), (0.48, 0.695)):
+        m.quader((0.202, -0.318, z0), (0.598, -0.30, z1), lack, fase=0.003, kanten="-y", ohne="+y")
+        zg = z1 - 0.035
+        m.stab((0.34, -0.336, zg), (0.46, -0.336, zg), 0.01, 0.01, chrom, fase=0.002)
+        for x in (0.345, 0.455):
+            m.stab((x, -0.318, zg), (x, -0.331, zg), 0.008, 0.008, chrom, deckel=(False, False))
     # Kabeldurchlass hinten rechts
     m.dreh([(0.03, 0.0), (0.03, 0.002), (0.0, 0.002)], 8, schwarz, M=T(0.55, 0.22, 0.75), w0=0.0)
 
@@ -197,7 +183,7 @@ def monitor(m):
     gehaeuse = material("plastik", "schwarz")
     fuss = material("plastik", "anthrazit")
     bild = material("leuchtend", "#33404b", "bildschirm", emit=0)
-    led = material("leuchtend", "#d7e4f0", "monitor_led", emit=0)
+    led = material("plastik", "hellgrau")                 # Netzschalter-Punkt, leuchtet nicht
     m.quader((-0.275, -0.035, 0.09), (0.275, -0.01, 0.42), gehaeuse, fase=0.004)
     m.rf("-y", -0.036, (-0.265, 0.265), (0.11, 0.41), bild)
     m.rf("-y", -0.036, (0.24, 0.248), (0.098, 0.102), led)
@@ -313,7 +299,7 @@ def kleiderschrank(m):
     s3 = material("stoff", "weinrot")
     s4 = material("stoff", "hellgrau")
     B, TI, H, w = 0.75, 0.30, 2.00, 0.02
-    # Korpus: Seiten, Deckel, Sockelblende, Boden, Rückwand, Mittelwand
+    # Korpus: Seiten, Deckel, Sockelblende, Boden, Rückwand
     for sx in (-1, 1):
         x0, x1 = sorted((sx * B, sx * (B - w)))
         m.quader((x0, -TI, 0.0), (x1, TI, H - w), korpus, fase=0.003, kanten="-y", ohne="+z")
@@ -322,24 +308,17 @@ def kleiderschrank(m):
     m.quader((-B + w, -TI, 0.06), (B - w, TI - 0.01, 0.08), korpus, ohne="-x +x -z +y")
     m.rf("-y", TI - 0.01, (-B + w, B - w), (0.08, H - w), korpus)
     m.rf("+y", TI, (-B + w, B - w), (0.0, H - w), korpus)
-    m.quader((-0.26, -TI, 0.08), (-0.24, TI - 0.01, H - w), korpus, fase=0.002, kanten="-y", ohne="+y +z -z")
-    # Links: Fachböden mit Wäschestapeln
-    for z in (0.46, 0.86, 1.26, 1.66):
-        m.quader((-B + w, -TI + 0.02, z), (-0.26, TI - 0.01, z + 0.02), korpus, ohne="-x +x +y")
-    for x0, x1, z, h, mat in ((-0.71, -0.30, 0.08, 0.22, s4), (-0.71, -0.51, 0.48, 0.16, s1),
-                              (-0.48, -0.29, 0.48, 0.12, s2), (-0.71, -0.50, 0.88, 0.20, s3),
-                              (-0.47, -0.29, 0.88, 0.14, s4), (-0.71, -0.49, 1.28, 0.15, s2),
-                              (-0.70, -0.31, 1.68, 0.18, s4)):
-        m.quader((x0, -0.24, z), (x1, 0.20, z + h), mat, fase=0.008, kanten="+z z", ohne="-z +y")
-    # Rechts: Hutboden, Kleiderstange mit sechs Teilen, Kiste unten
-    m.quader((-0.24, -TI + 0.02, 1.66), (B - w, TI - 0.01, 1.68), korpus, ohne="-x +x +y")
-    m.zyl((-0.24, 0.0, 1.60), (B - w, 0.0, 1.60), 0.012, 8, stange, deckel=(False, False))
-    for x, yh, zu, d, mat in ((-0.15, 0.21, 0.80, 0.045, s1), (-0.02, 0.19, 1.00, 0.03, s3),
-                              (0.12, 0.20, 0.92, 0.05, s2), (0.27, 0.21, 0.55, 0.045, s4),
-                              (0.42, 0.18, 0.78, 0.03, s1), (0.58, 0.20, 0.95, 0.04, s3)):
+    # Innen: ein Boden über die ganze Breite (darauf ein Stapel Pullover), darunter die Kleiderstange
+    # mit ein paar Kleidungsstücken; unten bleibt der Schrank frei
+    m.quader((-B + w, -TI + 0.02, 1.66), (B - w, TI - 0.01, 1.68), korpus, ohne="-x +x +y")
+    m.quader((-0.66, -0.22, 1.68), (-0.30, 0.18, 1.84), s4, fase=0.008, kanten="+z z", ohne="-z +y")
+    m.zyl((-B + w, 0.0, 1.60), (B - w, 0.0, 1.60), 0.012, 8, stange, deckel=(False, False))
+    for x, yh, zu, d, mat in ((-0.60, 0.21, 0.80, 0.045, s1), (-0.47, 0.19, 1.00, 0.03, s3),
+                              (-0.34, 0.20, 0.92, 0.05, s2), (-0.10, 0.21, 0.55, 0.045, s4),
+                              (0.05, 0.18, 0.78, 0.03, s1), (0.20, 0.20, 0.95, 0.04, s3),
+                              (0.46, 0.20, 1.02, 0.035, s2)):
         _kleidungsstueck(m, x, yh, zu, d, mat)
         m.stab((x, 0.0, 1.54), (x, 0.0, 1.612), 0.005, 0.005, stange, normale=(0, 1, 0), deckel=(False, False))
-    m.quader((0.30, -0.25, 0.08), (0.68, 0.20, 0.30), s4, fase=0.006, kanten="+z z", ohne="-z +y")
     # Türen: Scharnier links unten, Rückseite an der Korpusvorderkante
     m.punkt("kleiderschrank_tuer", (-0.75, -TI, 0.08))
     m.punkt("kleiderschrank_tuer_2", (-0.25, -TI, 0.08))
@@ -349,7 +328,7 @@ def kleiderschrank(m):
 @modell("kleiderschrank_tuer")
 def kleiderschrank_tuer(m):
     lack = material("lack", "reinweiss")
-    griff = material("metall", "edelstahl")
+    griff = material("chrom", "edelstahl")
     B, D, H = 0.497, 0.019, 1.90
     m.quader((0.0, -D, 0.0), (B, 0.0, H), lack, fase=0.003)
     # aufgesetzte Profilleiste als Rahmen

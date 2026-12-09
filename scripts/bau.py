@@ -74,7 +74,9 @@ FARBEN = {
 # (Rauheit, Metall, Klarlack) – nur fürs Aussehen in Blender und in den Vorschaubildern
 LOOK = {
     "holz": (0.55, 0.0, 0.0), "metall": (0.35, 0.7, 0.0), "lack": (0.2, 0.0, 0.5),
-    "plastik": (0.45, 0.0, 0.0), "keramik": (0.08, 0.0, 0.6), "chrom": (0.06, 1.0, 0.0),
+    # chrom in Blender nur halb metallisch: als echter Spiegel zeigt es vor dem schwarzen Vorschau-Hintergrund
+    # nur Schwarz (das Spiel spiegelt selbst)
+    "plastik": (0.45, 0.0, 0.0), "keramik": (0.08, 0.0, 0.6), "chrom": (0.18, 0.5, 0.0),
     "stoff": (0.95, 0.0, 0.0), "pflanze": (0.6, 0.0, 0.0), "glas": (0.04, 0.0, 0.0),
     "leuchtend": (0.35, 0.0, 0.0), "buecher": (0.6, 0.0, 0.0), "schild": (0.4, 0.0, 0.0),
 }
