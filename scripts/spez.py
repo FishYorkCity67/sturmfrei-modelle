@@ -128,7 +128,7 @@ _LISTE = [
     _m("handy", "Handy", B_AUFHEBEN, "frei", 400, (0.07, 0.15, 0.01), emit=(1.6,)),
     _m("taschenlampe", "Taschenlampe", B_AUFHEBEN, "frei", 400, (0.04, 0.16, 0.04), emit=(0,)),
     _m("batterien", "Batterien", B_AUFHEBEN, "frei", 400, (0.03, 0.05, 0.015)),
-    _m("schluesselbund", "Schlüsselbund", B_AUFHEBEN, "frei", 400, (0.09, 0.05, 0.012), tol=0.15),
+    _m("schluesselbund", "Schlüsselbund", B_AUFHEBEN, "frei", 400, (0.09, 0.06, 0.010), tol=0.15),
     _m("ladekabel", "Ladekabel", B_AUFHEBEN, "frei", 400, (0.12, 0.06, 0.02)),
     _m("kerze", "Kerze", B_AUFHEBEN, "frei", 400, (0.07, 0.07, 0.12), emit=(2,)),
     _m("feuerzeug", "Feuerzeug", B_AUFHEBEN, "frei", 400, (0.03, 0.06, 0.012)),

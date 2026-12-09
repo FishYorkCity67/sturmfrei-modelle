@@ -161,6 +161,9 @@ def _material_einrichten(mat, typ, hx, emit, alpha=1.0):
         inp["Coat Weight"].default_value = lack
     if typ == "stoff" and "Sheen Weight" in inp:
         inp["Sheen Weight"].default_value = 0.4
+        if "Sheen Tint" in inp:
+            # Glanz in der Stofffarbe, sonst wirken dunkle Stoffe in den Vorschauen grau
+            inp["Sheen Tint"].default_value = (*lin, 1.0)
     if "Emission Color" in inp:
         inp["Emission Color"].default_value = (*lin, 1.0)
         inp["Emission Strength"].default_value = emit * VORSCHAU_EMIT if emit > 0 else 0.0

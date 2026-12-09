@@ -109,7 +109,7 @@ def trinkglas(m):
 
 @modell("besteck")
 def besteck(m):
-    stahl = material("metall", "edelstahl")
+    stahl = material("chrom", "chrom")
     # Messer rechts: Griff und Klinge (Spitze vorne, −Y)
     xk = 0.011
     m.quader((xk - 0.008, 0.02, 0.0), (xk + 0.008, 0.105, 0.01), stahl, fase=0.003, ohne="-z")
@@ -165,13 +165,15 @@ def sossenglas(m):
 def brot(m):
     kruste = material("pflanze", "#a86b33", "brotkruste")
     krume = material("pflanze", "#d8b27c", "brotkrume")
-    # Laib als Loft über Querschnitte (Mitte gerade, Enden gerundet)
+    # Laib als Loft über Querschnitte: vorne (−Y) angeschnitten, hinten gerundet
     quer = [(-0.052, 0.0), (0.052, 0.0), (0.06, 0.03), (0.056, 0.068), (0.04, 0.095), (0.015, 0.108),
             (-0.015, 0.108), (-0.04, 0.095), (-0.056, 0.068), (-0.06, 0.03)]
-    stationen = [(-0.14, 0.42, 0.55), (-0.133, 0.75, 0.84), (-0.118, 0.94, 0.97), (-0.10, 1.0, 1.0),
-                 (0.10, 1.0, 1.0), (0.118, 0.94, 0.97), (0.133, 0.75, 0.84), (0.14, 0.42, 0.55)]
+    stationen = [(-0.14, 1.0, 1.0), (0.10, 1.0, 1.0), (0.118, 0.94, 0.97), (0.133, 0.75, 0.84), (0.14, 0.42, 0.55)]
     m.loft([[(x * sx, y, z * sz) for x, z in quer] for y, sx, sz in stationen], kruste, deckel=(True, True),
            glatt=60)
+    # Anschnitt: helle Krume 1 mm vor der Schnittfläche, rundum bleibt ein schmaler Krustenrand stehen
+    mx, mz = 0.0, 0.054
+    m.poly([(mx + (x - mx) * 0.9, -0.141, mz + (z - mz) * 0.9) for x, z in quer], krume, (0, -1, 0))
     # drei schräge Einschnitte oben (helle Krume), 1 mm über der Kruste
     xs = [(-0.032, 0.1002), (-0.015, 0.109), (0.015, 0.109), (0.032, 0.1002)]
     for yc in (-0.06, 0.0, 0.06):
