@@ -77,6 +77,13 @@ Wo das bewegliche Teil mit seinem Ursprung (Scharnier unten) im Rahmen sitzt, ge
 Rahmens. Dieselben Zahlen stehen in `andockpunkte.json`.
 
 <!-- PUNKTE -->
+| Rahmen | Teil | Scharnier-Ursprung des Teils (X, Y, Z in m, im Rahmen) |
+|---|---|---|
+| `tuer_zarge` | `hintertuer_blatt` | -0,430, -0,005, 0,005 |
+| `tuer_zarge` | `kellertuer_blatt` | -0,430, 0,000, 0,005 |
+| `tuer_zarge` | `zimmertuer_blatt` | -0,430, 0,000, 0,005 |
+| `haustuer_zarge` | `haustuer_blatt` | -0,480, -0,010, 0,005 |
+| `sicherungskasten` | `sicherungskasten_tuer` | -0,175, -0,120, 1,300 |
 <!-- /PUNKTE -->
 
 ## Annahmen
@@ -91,6 +98,14 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Für die andere Richtung die Zarge um 180° drehen.
 - **Türblätter:** Ein Türblatt liegt mit seiner Dicke mittig auf Y = 0, die Drehachse ist die Kante bei X = 0.
   Schranktüren liegen dagegen mit der Rückseite auf Y = 0 und davor (Y < 0), damit sie am Korpus anliegen.
+  Die Andockpunkte in der Zarge setzen jedes Türblatt mit 5 mm Bodenluft so, dass seine Rückseite am Anschlag
+  liegt. Die Haustür hat innen (−Y) einen Drücker und außen (+Y) einen festen Knauf und die Briefklappe.
+- **Geländer:** Stäbe alle 12,5 cm, die Enden sind senkrecht abgeschnitten – Stücke lassen sich lückenlos im
+  Meterraster aneinandersetzen. Das Treppengeländer steigt auf 1,00 m genau 0,72 m (vier Stufen à 18 × 25 cm);
+  sein Ursprung liegt auf der Treppenlinie am unteren Ende (X −0,50), der Handlauf hat seine Oberkante senkrecht
+  0,90 m über der Treppenlinie.
+- **Vorhang:** ein Schal, 0,70 m breit, mit eigener Stange; vor ein Fenster gehören zwei, links und rechts.
+- **Sicherungskasten:** vorne offen; die Tür sitzt mit dem Scharnier unten links an der Gehäusevorderkante.
 - **Fenster:** Die Glasfläche ist genau X −0,60 … +0,60 und Z 0,90 … 2,15 auf Y = 0. Der 6 cm breite Rahmen
   liegt außen um das Glas (die Fensterbank ersetzt unten den Rahmen), Mittelpfosten und Flügelrahmen liegen
   vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00.
@@ -102,6 +117,33 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
+19 von 115 Modellen, zusammen 4.025 Dreiecke, `models.json` 0,24 MB.
+
+### Türen, Fenster, Treppe, Licht
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/fenster.png" width="128" alt="Fenster"> | **Fenster**<br>`fenster` | 356 / 700 | 1,40 × 0,20 × 1,36 | glas, lack, metall, plastik |
+| <img src="previews/fenster_klein.png" width="128" alt="Kleines Fenster"> | **Kleines Fenster**<br>`fenster_klein` | 198 / 300 | 0,76 × 0,12 × 0,69 | glas, lack, metall, plastik |
+| <img src="previews/vorhang.png" width="128" alt="Vorhang"> | **Vorhang**<br>`vorhang` | 716 / 1200 | 0,696 × 0,098 × 2,306 | metall, stoff |
+| <img src="previews/heizkoerper.png" width="128" alt="Heizkörper"> | **Heizkörper**<br>`heizkoerper` | 313 / 1200 | 0,90 × 0,10 × 0,61 | chrom, metall, plastik |
+| <img src="previews/tuer_zarge.png" width="128" alt="Türzarge"> | **Türzarge**<br>`tuer_zarge` | 66 / 200 | 0,98 × 0,14 × 2,09 | holz, plastik |
+| <img src="previews/zimmertuer_blatt.png" width="128" alt="Zimmertür"> | **Zimmertür**<br>`zimmertuer_blatt` | 252 / 300 | 0,87 × 0,17 × 2,02<br>(T mit Drückern) | chrom, holz, plastik |
+| <img src="previews/kellertuer_blatt.png" width="128" alt="Kellertür"> | **Kellertür**<br>`kellertuer_blatt` | 282 / 300 | 0,87 × 0,15 × 2,02<br>(T mit Drücker und Riegel) | holz, metall |
+| <img src="previews/hintertuer_blatt.png" width="128" alt="Hintertür zum Garten"> | **Hintertür zum Garten**<br>`hintertuer_blatt` | 264 / 300 | 0,87 × 0,18 × 2,02<br>(T mit Drückern) | chrom, glas, holz, plastik |
+| <img src="previews/haustuer_zarge.png" width="128" alt="Haustür-Zarge"> | **Haustür-Zarge**<br>`haustuer_zarge` | 66 / 200 | 1,08 × 0,14 × 2,14 | holz, plastik |
+| <img src="previews/haustuer_blatt.png" width="128" alt="Haustür"> | **Haustür**<br>`haustuer_blatt` | 274 / 300 | 0,97 × 0,18 × 2,07<br>(T mit Knauf und Drücker) | chrom, glas, lack, plastik |
+| <img src="previews/gelaender_gerade.png" width="128" alt="Geländer (gerade)"> | **Geländer (gerade)**<br>`gelaender_gerade` | 200 / 300 | 1,000 × 0,060 × 0,950 | holz |
+| <img src="previews/gelaender_treppe.png" width="128" alt="Treppengeländer"> | **Treppengeländer**<br>`gelaender_treppe` | 200 / 300 | 1,000 × 0,060 × 1,620 | holz |
+| <img src="previews/deckenlampe.png" width="128" alt="Deckenlampe"> | **Deckenlampe**<br>`deckenlampe` | 132 / 150 | 0,40 × 0,40 × 0,12 | leuchtend, metall |
+| <img src="previews/kellerlampe.png" width="128" alt="Kellerlampe"> | **Kellerlampe**<br>`kellerlampe` | 140 / 150 | 0,070 × 0,070 × 0,482 | leuchtend, plastik |
+| <img src="previews/rauchmelder.png" width="128" alt="Rauchmelder"> | **Rauchmelder**<br>`rauchmelder` | 72 / 80 | 0,120 × 0,120 × 0,040 | leuchtend, plastik |
+| <img src="previews/lichtschalter.png" width="128" alt="Lichtschalter"> | **Lichtschalter**<br>`lichtschalter` | 36 / 80 | 0,080 × 0,010 × 0,080 | plastik |
+| <img src="previews/steckdose.png" width="128" alt="Steckdose"> | **Steckdose**<br>`steckdose` | 80 / 80 | 0,080 × 0,010 × 0,080 | plastik |
+| <img src="previews/sicherungskasten.png" width="128" alt="Sicherungskasten"> | **Sicherungskasten**<br>`sicherungskasten` | 300 / 1200 | 0,35 × 0,12 × 0,50 | plastik, schild |
+| <img src="previews/sicherungskasten_tuer.png" width="128" alt="Sicherungskasten-Tür"> | **Sicherungskasten-Tür**<br>`sicherungskasten_tuer` | 78 / 300 | 0,350 × 0,026 × 0,500<br>(T mit Griff) | plastik, schild |
+
+Noch nicht fertig (96): `bett_kind`, `nachttisch`, `nachttischlampe`, `wecker`, `schreibtisch`, `schreibtischstuhl`, `monitor`, `tastatur`, `maus`, `pc_tower`, `kleiderschrank`, `kleiderschrank_tuer`, `regal_kind`, `poster`, `teppich_rund`, `rucksack`, `kuechenzeile`, `herd`, `kuehlschrank`, `kuehlschrank_tuer`, `haengeschrank`, `mikrowelle`, `wasserkocher`, `toaster`, `esstisch`, `stuhl_kueche`, `muelleimer_kueche`, `fressnapf`, `topf`, `topf_deckel`, `pfanne`, `kochloeffel`, `teller`, `trinkglas`, `besteck`, `nudelpackung`, `sossenglas`, `brot`, `messerblock`, `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte
