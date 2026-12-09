@@ -87,6 +87,7 @@ Rahmens. Dieselben Zahlen stehen in `andockpunkte.json`.
 | `kleiderschrank` | `kleiderschrank_tuer` | -0,750, -0,300, 0,080 |
 | `kleiderschrank` | `kleiderschrank_tuer_2` | -0,250, -0,300, 0,080 |
 | `kleiderschrank` | `kleiderschrank_tuer_3` | 0,250, -0,300, 0,080 |
+| `kuehlschrank` | `kuehlschrank_tuer` | -0,300, -0,324, 0,020 |
 <!-- /PUNKTE -->
 
 ## Annahmen
@@ -119,13 +120,27 @@ Wo die Vorgabe etwas offen ließ, gilt:
   vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00.
 - **Küchenzeile und Waschbecken:** Arbeitsplatte bzw. Beckenrand liegen auf der angegebenen Höhe (0,90 bzw. 0,85);
   der Wasserhahn ragt darüber hinaus.
+- **Küchenzeile:** 2,40 m, von links: drei Schubladen, Spüle mit zwei Türen darunter, Geschirrspüler, Tür und
+  Schublade. Fronten und die Türen des Hängeschranks sind fest (keine eigenen Modelle).
+- **Herd:** Die vier Kochzonen und die kleine Anzeige sind ein Material `leuchtend` mit emit 0; zum Einschalten
+  emit hochsetzen.
+- **Kühlschrank:** Das Gehäuse ist vorne offen und innen eingerichtet (Glasböden, Gemüseschubladen, etwas Inhalt).
+  Die Tür `kuehlschrank_tuer` (Scharnier links) gehört an den Andockpunkt `kuehlschrank_tuer`.
+- **Hängeschrank:** Unterkante genau 1,45 m; links eine Glastür (dahinter Teller, Becher und Gläser), rechts eine
+  Volltür.
+- **Küchen-Kleinteile:** Pfannenstiel, Laffe des Kochlöffels, Messerspitze und Gabelzinken zeigen nach vorne (−Y),
+  Brot und Besteck liegen längs zu Y. Der Topfdeckel ist ein eigenes Modell (Ursprung unten in der Mitte); auf den
+  Topf gesetzt liegt er bei Z = 0,128.
+- **Glas mit Inhalt:** Wasserglas und Soßenglas haben ihren Inhalt als eigenes Teil (Wasser als zweites `glas`,
+  Soße als `pflanze`). Durchsichtig macht das Spiel das Material `glas`; in Blender ist es nur für die
+  Vorschaubilder durchscheinend.
 - **PC:** Die kleine LED ist `leuchtend` mit emit 0 (aus, wie der Monitor) – die Vorgabe nennt dort keinen Wert.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-35 von 115 Modellen, zusammen 8.779 Dreiecke, `models.json` 0,50 MB.
+58 von 115 Modellen, zusammen 14.205 Dreiecke, `models.json` 0,79 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -172,7 +187,40 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 156 / 1200 | 1,600 × 1,600 × 0,020 | stoff |
 | <img src="previews/rucksack.png" width="128" alt="Schulrucksack"> | **Schulrucksack**<br>`rucksack` | 278 / 1200 | 0,31 × 0,21 × 0,45 | plastik, stoff |
 
-Noch nicht fertig (80): `kuechenzeile`, `herd`, `kuehlschrank`, `kuehlschrank_tuer`, `haengeschrank`, `mikrowelle`, `wasserkocher`, `toaster`, `esstisch`, `stuhl_kueche`, `muelleimer_kueche`, `fressnapf`, `topf`, `topf_deckel`, `pfanne`, `kochloeffel`, `teller`, `trinkglas`, `besteck`, `nudelpackung`, `sossenglas`, `brot`, `messerblock`, `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+### Küche
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/kuechenzeile.png" width="128" alt="Küchenzeile"> | **Küchenzeile**<br>`kuechenzeile` | 644 / 1200 | 2,40 × 0,61 × 1,19<br>(H mit Wasserhahn, Arbeitsplatte 0,90) | chrom, holz, lack, metall, plastik |
+| <img src="previews/herd.png" width="128" alt="Herd"> | **Herd**<br>`herd` | 286 / 1200 | 0,60 × 0,61 × 0,90 | glas, keramik, lack, leuchtend, metall, plastik |
+| <img src="previews/kuehlschrank.png" width="128" alt="Kühlschrank"> | **Kühlschrank**<br>`kuehlschrank` | 322 / 1200 | 0,60 × 0,65 × 1,80 | glas, lack, plastik, schild |
+| <img src="previews/kuehlschrank_tuer.png" width="128" alt="Kühlschranktür"> | **Kühlschranktür**<br>`kuehlschrank_tuer` | 162 / 300 | 0,597 × 0,086 × 1,780<br>(T mit Griff) | lack, metall, plastik |
+| <img src="previews/haengeschrank.png" width="128" alt="Hängeschrank"> | **Hängeschrank**<br>`haengeschrank` | 442 / 1200 | 1,20 × 0,36 × 0,70 | glas, keramik, lack, metall |
+| <img src="previews/mikrowelle.png" width="128" alt="Mikrowelle"> | **Mikrowelle**<br>`mikrowelle` | 202 / 1200 | 0,46 × 0,35 × 0,28 | glas, metall, plastik |
+| <img src="previews/wasserkocher.png" width="128" alt="Wasserkocher"> | **Wasserkocher**<br>`wasserkocher` | 332 / 1200 | 0,16 × 0,22 × 0,24 | glas, metall, plastik |
+| <img src="previews/toaster.png" width="128" alt="Toaster"> | **Toaster**<br>`toaster` | 172 / 1200 | 0,28 × 0,17 × 0,19 | metall, plastik |
+| <img src="previews/esstisch.png" width="128" alt="Esstisch"> | **Esstisch**<br>`esstisch` | 134 / 1200 | 1,60 × 0,90 × 0,75 | holz, stoff |
+| <img src="previews/stuhl_kueche.png" width="128" alt="Küchenstuhl"> | **Küchenstuhl**<br>`stuhl_kueche` | 230 / 300 | 0,44 × 0,48 × 0,90 | holz, stoff |
+| <img src="previews/muelleimer_kueche.png" width="128" alt="Treteimer"> | **Treteimer**<br>`muelleimer_kueche` | 222 / 1200 | 0,29 × 0,31 × 0,60 | metall, plastik |
+| <img src="previews/fressnapf.png" width="128" alt="Fressnapf"> | **Fressnapf**<br>`fressnapf` | 204 / 1200 | 0,180 × 0,180 × 0,060 | keramik, pflanze |
+
+### Küche: Kleinteile
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/topf.png" width="128" alt="Kochtopf"> | **Kochtopf**<br>`topf` | 280 / 400 | 0,31 × 0,24 × 0,13<br>(B mit Griffen, Topf 0,24 Ø) | metall, plastik |
+| <img src="previews/topf_deckel.png" width="128" alt="Topfdeckel"> | **Topfdeckel**<br>`topf_deckel` | 234 / 400 | 0,242 × 0,242 × 0,040 | glas, metall, plastik |
+| <img src="previews/pfanne.png" width="128" alt="Pfanne"> | **Pfanne**<br>`pfanne` | 182 / 400 | 0,280 × 0,453 × 0,060 | metall, plastik |
+| <img src="previews/kochloeffel.png" width="128" alt="Kochlöffel"> | **Kochlöffel**<br>`kochloeffel` | 160 / 400 | 0,060 × 0,298 × 0,018 | holz |
+| <img src="previews/teller.png" width="128" alt="Teller"> | **Teller**<br>`teller` | 216 / 400 | 0,260 × 0,260 × 0,030 | keramik |
+| <img src="previews/trinkglas.png" width="128" alt="Wasserglas"> | **Wasserglas**<br>`trinkglas` | 144 / 400 | 0,070 × 0,070 × 0,120 | glas |
+| <img src="previews/besteck.png" width="128" alt="Gabel und Messer"> | **Gabel und Messer**<br>`besteck` | 134 / 400 | 0,040 × 0,210 × 0,010 | metall |
+| <img src="previews/nudelpackung.png" width="128" alt="Spaghetti"> | **Spaghetti**<br>`nudelpackung` | 50 / 400 | 0,090 × 0,052 × 0,260 | pflanze, schild |
+| <img src="previews/sossenglas.png" width="128" alt="Tomatensoße"> | **Tomatensoße**<br>`sossenglas` | 274 / 400 | 0,082 × 0,082 × 0,130 | glas, metall, pflanze, schild |
+| <img src="previews/brot.png" width="128" alt="Brot"> | **Brot**<br>`brot` | 174 / 400 | 0,12 × 0,28 × 0,11 | pflanze |
+| <img src="previews/messerblock.png" width="128" alt="Messerblock"> | **Messerblock**<br>`messerblock` | 226 / 400 | 0,12 × 0,20 × 0,26 | holz, metall, plastik |
+
+Noch nicht fertig (57): `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte

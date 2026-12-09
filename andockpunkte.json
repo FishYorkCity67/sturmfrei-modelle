@@ -23,6 +23,13 @@
    0.08
   ]
  },
+ "kuehlschrank": {
+  "kuehlschrank_tuer": [
+   -0.3,
+   -0.324,
+   0.02
+  ]
+ },
  "sicherungskasten": {
   "sicherungskasten_tuer": [
    -0.175,

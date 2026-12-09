@@ -522,10 +522,16 @@ def _private_woerter():
     """Was nicht in veröffentlichte Dateien gehört: das eigene Home-Verzeichnis, sein Name und der Benutzername
     (erst zur Laufzeit ermittelt, damit nichts davon im Skript steht)."""
     home = os.path.expanduser("~")
-    woerter = {home, os.path.basename(home), os.path.dirname(home), "OneDrive", "AppData"}
+    woerter = {home, os.path.basename(home), os.path.dirname(home)}
     for name in ("USERNAME", "USER"):
         if os.environ.get(name):
             woerter.add(os.environ[name])
+    # Cloud- und Programmdaten-Ordner: ihr erster Ordner unter dem Home-Verzeichnis
+    for name in ("OneDrive", "APPDATA", "LOCALAPPDATA"):
+        wert = os.environ.get(name, "").rstrip("\\/")
+        if wert and wert.lower().startswith(home.lower() + os.sep.lower()):
+            woerter.add(wert)
+            woerter.add(os.path.relpath(wert, home).split(os.sep)[0])
     return sorted({w.encode("utf-8") for w in woerter if len(w) >= 3})
 
 
