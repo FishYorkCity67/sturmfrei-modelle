@@ -518,7 +518,15 @@ def uebersicht(ids, ziel, spalten=6, kachel=256, ordner=None):
     return ziel
 
 
-PRIVAT = (b"erika", b"OneDrive", b"icloud", b"AppData", b"C:\\Users", b"Documents")
+def _private_woerter():
+    """Was nicht in veröffentlichte Dateien gehört: das eigene Home-Verzeichnis, sein Name und der Benutzername
+    (erst zur Laufzeit ermittelt, damit nichts davon im Skript steht)."""
+    home = os.path.expanduser("~")
+    woerter = {home, os.path.basename(home), os.path.dirname(home), "OneDrive", "AppData"}
+    for name in ("USERNAME", "USER"):
+        if os.environ.get(name):
+            woerter.add(os.environ[name])
+    return sorted({w.encode("utf-8") for w in woerter if len(w) >= 3})
 
 
 def blend_speichern(repo=None, pruef_kopie=None):
@@ -545,7 +553,7 @@ def blend_speichern(repo=None, pruef_kopie=None):
         with open(pruef_kopie, "rb") as f:
             daten = f.read()
         os.remove(pruef_kopie)
-        for wort in PRIVAT:
+        for wort in _private_woerter():
             for mt in re.finditer(re.escape(wort), daten, re.I):
                 funde.append(daten[max(0, mt.start() - 30):mt.start() + 50].decode("latin-1").replace("\x00", "."))
     return {"datei": ziel, "mb": round(os.path.getsize(ziel) / 1e6, 2), "funde": funde[:5]}
