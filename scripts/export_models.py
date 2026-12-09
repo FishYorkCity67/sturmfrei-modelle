@@ -518,6 +518,39 @@ def uebersicht(ids, ziel, spalten=6, kachel=256, ordner=None):
     return ziel
 
 
+PRIVAT = (b"erika", b"OneDrive", b"icloud", b"AppData", b"C:\\Users", b"Documents")
+
+
+def blend_speichern(repo=None, pruef_kopie=None):
+    """blender/sturmfrei_modelle.blend komprimiert speichern. Vorher den Ordner der Dateibrowser leeren (der steht
+    sonst als absoluter Pfad in der Datei) und hinterher eine unkomprimierte Kopie nach privaten Pfaden absuchen.
+    Gibt die Fundstellen zurück (leer = sauber)."""
+    import re
+    repo = repo or repo_ordner()
+    for scr in bpy.data.screens:
+        for area in scr.areas:
+            for sp in area.spaces:
+                if sp.type == 'FILE_BROWSER' and sp.params is not None:
+                    sp.params.directory = ("x" * 700).encode()
+                    sp.params.directory = b"//"
+                    sp.params.filename = ""
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    bpy.context.scene.render.filepath = "//../previews/"
+    ziel = os.path.join(repo, "blender", "sturmfrei_modelle.blend")
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    bpy.ops.wm.save_as_mainfile(filepath=ziel, compress=True, relative_remap=True)
+    funde = []
+    if pruef_kopie:
+        bpy.ops.wm.save_as_mainfile(filepath=pruef_kopie, compress=False, copy=True, relative_remap=True)
+        with open(pruef_kopie, "rb") as f:
+            daten = f.read()
+        os.remove(pruef_kopie)
+        for wort in PRIVAT:
+            for mt in re.finditer(re.escape(wort), daten, re.I):
+                funde.append(daten[max(0, mt.start() - 30):mt.start() + 50].decode("latin-1").replace("\x00", "."))
+    return {"datei": ziel, "mb": round(os.path.getsize(ziel) / 1e6, 2), "funde": funde[:5]}
+
+
 # ------------------------------------------------------------------------------
 # Kommandozeile
 # ------------------------------------------------------------------------------

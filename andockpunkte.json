@@ -6,6 +6,23 @@
    0.005
   ]
  },
+ "kleiderschrank": {
+  "kleiderschrank_tuer": [
+   -0.75,
+   -0.3,
+   0.08
+  ],
+  "kleiderschrank_tuer_2": [
+   -0.25,
+   -0.3,
+   0.08
+  ],
+  "kleiderschrank_tuer_3": [
+   0.25,
+   -0.3,
+   0.08
+  ]
+ },
  "sicherungskasten": {
   "sicherungskasten_tuer": [
    -0.175,

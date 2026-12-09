@@ -84,6 +84,9 @@ Rahmens. Dieselben Zahlen stehen in `andockpunkte.json`.
 | `tuer_zarge` | `zimmertuer_blatt` | -0,430, 0,000, 0,005 |
 | `haustuer_zarge` | `haustuer_blatt` | -0,480, -0,010, 0,005 |
 | `sicherungskasten` | `sicherungskasten_tuer` | -0,175, -0,120, 1,300 |
+| `kleiderschrank` | `kleiderschrank_tuer` | -0,750, -0,300, 0,080 |
+| `kleiderschrank` | `kleiderschrank_tuer_2` | -0,250, -0,300, 0,080 |
+| `kleiderschrank` | `kleiderschrank_tuer_3` | 0,250, -0,300, 0,080 |
 <!-- /PUNKTE -->
 
 ## Annahmen
@@ -106,6 +109,11 @@ Wo die Vorgabe etwas offen ließ, gilt:
   0,90 m über der Treppenlinie.
 - **Vorhang:** ein Schal, 0,70 m breit, mit eigener Stange; vor ein Fenster gehören zwei, links und rechts.
 - **Sicherungskasten:** vorne offen; die Tür sitzt mit dem Scharnier unten links an der Gehäusevorderkante.
+- **Kleiderschrank:** Der Korpus ist vorne offen (innen Fachböden, Wäsche, Kleiderstange). Davor gehören drei
+  gleiche Türen (`kleiderschrank_tuer`), alle mit dem Scharnier links; die Andockpunkte heißen
+  `kleiderschrank_tuer`, `kleiderschrank_tuer_2` und `kleiderschrank_tuer_3`.
+- **Wecker:** Die Anzeige zeigt fest „23:41“; die Ziffern sind das Material `leuchtend` (emit 1,2).
+- **Tastatur:** grob deutsches Layout (ISO) mit Ziffernblock; von jeder Taste sind Oberseite und Vorderkante gebaut.
 - **Fenster:** Die Glasfläche ist genau X −0,60 … +0,60 und Z 0,90 … 2,15 auf Y = 0. Der 6 cm breite Rahmen
   liegt außen um das Glas (die Fensterbank ersetzt unten den Rahmen), Mittelpfosten und Flügelrahmen liegen
   vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00.
@@ -117,7 +125,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
-19 von 115 Modellen, zusammen 4.025 Dreiecke, `models.json` 0,24 MB.
+35 von 115 Modellen, zusammen 8.779 Dreiecke, `models.json` 0,50 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -143,7 +151,28 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/sicherungskasten.png" width="128" alt="Sicherungskasten"> | **Sicherungskasten**<br>`sicherungskasten` | 300 / 1200 | 0,35 × 0,12 × 0,50 | plastik, schild |
 | <img src="previews/sicherungskasten_tuer.png" width="128" alt="Sicherungskasten-Tür"> | **Sicherungskasten-Tür**<br>`sicherungskasten_tuer` | 78 / 300 | 0,350 × 0,026 × 0,500<br>(T mit Griff) | plastik, schild |
 
-Noch nicht fertig (96): `bett_kind`, `nachttisch`, `nachttischlampe`, `wecker`, `schreibtisch`, `schreibtischstuhl`, `monitor`, `tastatur`, `maus`, `pc_tower`, `kleiderschrank`, `kleiderschrank_tuer`, `regal_kind`, `poster`, `teppich_rund`, `rucksack`, `kuechenzeile`, `herd`, `kuehlschrank`, `kuehlschrank_tuer`, `haengeschrank`, `mikrowelle`, `wasserkocher`, `toaster`, `esstisch`, `stuhl_kueche`, `muelleimer_kueche`, `fressnapf`, `topf`, `topf_deckel`, `pfanne`, `kochloeffel`, `teller`, `trinkglas`, `besteck`, `nudelpackung`, `sossenglas`, `brot`, `messerblock`, `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+### Kinderzimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/bett_kind.png" width="128" alt="Kinderbett"> | **Kinderbett**<br>`bett_kind` | 560 / 1200 | 1,00 × 2,05 × 0,60 | holz, stoff |
+| <img src="previews/nachttisch.png" width="128" alt="Nachttisch"> | **Nachttisch**<br>`nachttisch` | 154 / 1200 | 0,45 × 0,40 × 0,50 | holz, lack |
+| <img src="previews/nachttischlampe.png" width="128" alt="Nachttischlampe"> | **Nachttischlampe**<br>`nachttischlampe` | 232 / 1200 | 0,18 × 0,18 × 0,35 | keramik, leuchtend, metall |
+| <img src="previews/wecker.png" width="128" alt="Digitalwecker"> | **Digitalwecker**<br>`wecker` | 100 / 1200 | 0,120 × 0,062 × 0,070 | leuchtend, plastik |
+| <img src="previews/schreibtisch.png" width="128" alt="Schreibtisch"> | **Schreibtisch**<br>`schreibtisch` | 276 / 1200 | 1,40 × 0,66 × 0,75 | holz, lack, metall, plastik |
+| <img src="previews/schreibtischstuhl.png" width="128" alt="Drehstuhl"> | **Drehstuhl**<br>`schreibtischstuhl` | 688 / 1200 | 0,55 × 0,56 × 0,94 | chrom, plastik, stoff |
+| <img src="previews/monitor.png" width="128" alt="Monitor"> | **Monitor**<br>`monitor` | 122 / 1200 | 0,55 × 0,18 × 0,42 | leuchtend, plastik |
+| <img src="previews/tastatur.png" width="128" alt="Tastatur"> | **Tastatur**<br>`tastatur` | 442 / 1200 | 0,440 × 0,140 × 0,030 | plastik |
+| <img src="previews/maus.png" width="128" alt="Maus"> | **Maus**<br>`maus` | 136 / 1200 | 0,060 × 0,103 × 0,040 | plastik |
+| <img src="previews/pc_tower.png" width="128" alt="PC"> | **PC**<br>`pc_tower` | 106 / 1200 | 0,20 × 0,45 × 0,42 | leuchtend, metall, plastik |
+| <img src="previews/kleiderschrank.png" width="128" alt="Kleiderschrank"> | **Kleiderschrank**<br>`kleiderschrank` | 694 / 1200 | 1,50 × 0,60 × 2,00 | lack, metall, stoff |
+| <img src="previews/kleiderschrank_tuer.png" width="128" alt="Kleiderschrank-Tür"> | **Kleiderschrank-Tür**<br>`kleiderschrank_tuer` | 112 / 300 | 0,497 × 0,047 × 1,900<br>(T mit Griff) | lack, metall |
+| <img src="previews/regal_kind.png" width="128" alt="Regal"> | **Regal**<br>`regal_kind` | 648 / 1200 | 0,80 × 0,30 × 1,80 | buecher, lack, plastik, stoff |
+| <img src="previews/poster.png" width="128" alt="Poster"> | **Poster**<br>`poster` | 50 / 80 | 0,600 × 0,010 × 0,850 | metall, schild |
+| <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 156 / 1200 | 1,600 × 1,600 × 0,020 | stoff |
+| <img src="previews/rucksack.png" width="128" alt="Schulrucksack"> | **Schulrucksack**<br>`rucksack` | 278 / 1200 | 0,31 × 0,21 × 0,45 | plastik, stoff |
+
+Noch nicht fertig (80): `kuechenzeile`, `herd`, `kuehlschrank`, `kuehlschrank_tuer`, `haengeschrank`, `mikrowelle`, `wasserkocher`, `toaster`, `esstisch`, `stuhl_kueche`, `muelleimer_kueche`, `fressnapf`, `topf`, `topf_deckel`, `pfanne`, `kochloeffel`, `teller`, `trinkglas`, `besteck`, `nudelpackung`, `sossenglas`, `brot`, `messerblock`, `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte
