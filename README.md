@@ -135,12 +135,21 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Soße als `pflanze`). Durchsichtig macht das Spiel das Material `glas`; in Blender ist es nur für die
   Vorschaubilder durchscheinend.
 - **PC:** Die kleine LED ist `leuchtend` mit emit 0 (aus, wie der Monitor) – die Vorgabe nennt dort keinen Wert.
+- **Sachen zum Aufheben:** Sie liegen so, wie man sie auf einem Tisch findet. Das Handy liegt mit dem Bildschirm
+  nach oben (`leuchtend`, emit 1,6), die Ladebuchse zeigt nach −Y. Die Taschenlampe liegt längs, das Licht kommt
+  vorne (−Y) heraus; ihr Glas ist `leuchtend` mit emit 0, zum Einschalten hochsetzen. Batterien sind zwei
+  Mignon-Zellen (AA). Das Feuerzeug ist ein Taschenfeuerzeug (Einwegfeuerzeug), flach liegend mit dem Reibrad
+  nach −Y. Die Kerze steht auf einem kleinen Untersetzer, ihre Flamme ist `leuchtend` mit emit 2. Das Ladekabel
+  ist ein Steckernetzteil mit USB-C-Kabel in einer Schlaufe, der Zettel ein einmal gefaltetes Blatt (Ober- und
+  Unterseite `schild`).
+- **Katze und Gestalt:** Beide stehen auf dem Boden und schauen nach −Y. Die Katze ist rot getigert. Die Gestalt
+  trägt Kapuzenpulli, Jeans und Turnschuhe; die Kapuze ist innen schwarz, ein Gesicht ist nicht gebaut.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-58 von 115 Modellen, zusammen 14.205 Dreiecke, `models.json` 0,79 MB.
+68 von 115 Modellen, zusammen 18.233 Dreiecke, `models.json` 0,96 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -220,7 +229,27 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/brot.png" width="128" alt="Brot"> | **Brot**<br>`brot` | 174 / 400 | 0,12 × 0,28 × 0,11 | pflanze |
 | <img src="previews/messerblock.png" width="128" alt="Messerblock"> | **Messerblock**<br>`messerblock` | 226 / 400 | 0,12 × 0,20 × 0,26 | holz, metall, plastik |
 
-Noch nicht fertig (57): `handy`, `taschenlampe`, `batterien`, `schluesselbund`, `ladekabel`, `kerze`, `feuerzeug`, `zettel`, `katze`, `gestalt`, `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+### Sachen zum Aufheben
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/handy.png" width="128" alt="Handy"> | **Handy**<br>`handy` | 156 / 400 | 0,071 × 0,151 × 0,010 | glas, leuchtend, metall, plastik |
+| <img src="previews/taschenlampe.png" width="128" alt="Taschenlampe"> | **Taschenlampe**<br>`taschenlampe` | 226 / 400 | 0,040 × 0,160 × 0,040 | leuchtend, plastik |
+| <img src="previews/batterien.png" width="128" alt="Batterien"> | **Batterien**<br>`batterien` | 330 / 400 | 0,030 × 0,050 × 0,015 | metall, plastik |
+| <img src="previews/schluesselbund.png" width="128" alt="Schlüsselbund"> | **Schlüsselbund**<br>`schluesselbund` | 300 / 400 | 0,096 × 0,050 × 0,013 | metall, plastik |
+| <img src="previews/ladekabel.png" width="128" alt="Ladekabel"> | **Ladekabel**<br>`ladekabel` | 294 / 400 | 0,118 × 0,062 × 0,020 | metall, plastik |
+| <img src="previews/kerze.png" width="128" alt="Kerze"> | **Kerze**<br>`kerze` | 222 / 400 | 0,070 × 0,070 × 0,120 | leuchtend, metall, plastik |
+| <img src="previews/feuerzeug.png" width="128" alt="Feuerzeug"> | **Feuerzeug**<br>`feuerzeug` | 94 / 400 | 0,030 × 0,060 × 0,012 | metall, plastik |
+| <img src="previews/zettel.png" width="128" alt="Zettel"> | **Zettel**<br>`zettel` | 248 / 400 | 0,150 × 0,100 × 0,007 | schild |
+
+### Lebewesen
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 836 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
+| <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1322 / 1500 | 0,55 × 0,35 × 1,85 | plastik, stoff |
+
+Noch nicht fertig (47): `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte
