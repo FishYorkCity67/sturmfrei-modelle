@@ -175,12 +175,29 @@ Wo die Vorgabe etwas offen ließ, gilt:
 - **Bilderrahmen:** Die Bildfläche (`schild`) liegt bei Y −0,012: hochkant 0,25 × 0,35 m hinter einem Passepartout,
   quer 0,55 × 0,35 m ohne Passepartout.
 - **Fußmatte:** Kokos mit dunkler Linie auf einem Gummirand.
+- **Sofa und Sessel:** Lehne an der +Y-Seite, Sitzkissen-Oberkante bei Z 0,46, Füße aus Holz. Die Rückenkissen sind
+  um 14° nach hinten geneigt; die Zierkissen sind fest (keine eigenen Modelle).
+- **Couchtisch:** Die Platte (Z 0,42) bleibt frei; auf der Ablage unten liegen zwei Zeitschriften.
+- **TV-Board und Fernseher:** Das TV-Board ist oben frei (Z 0,50); im offenen Mittelfach stehen Receiver,
+  Spielkonsole und Lautsprecher, links und rechts sind feste Türen. Die Bildfläche des Fernsehers (`leuchtend`,
+  emit 0, UV 0–1) ist 1,23 × 0,675 m groß, liegt bei Y −0,021 und reicht von Z 0,065 bis 0,74. Der Standfuß
+  bleibt innerhalb der Tiefe von 0,08.
+- **Fernbedienung:** liegt mit den Tasten nach oben, das Infrarotfenster zeigt nach −Y.
+- **Bücherregal:** Die Bücher stehen als Reihen aus breiten Blöcken (`buecher`, Rücken nach −Y, 3 cm hinter der
+  Vorderkante der Böden); die Höhenstufen sind gebaut, die einzelnen Rücken legt das Spiel auf. Jede Reihe hat
+  ihre eigene UV-Gruppe: u läuft in Metern ohne Sprung von links nach rechts, v beginnt auf dem Boden des Fachs.
+  In den Vorschaubildern zeichnet Blender Beispielrücken, exportiert wird nur die Grundfarbe. Liegende und
+  angelehnte Bücher haben einen Leineneinband (`stoff`). Die Rückseite an der Wand hat keine Flächen.
+- **Stehlampe:** Nur der Schirm samt Birne ist `leuchtend` (emit 0).
+- **Zimmerpflanze:** Drachenbaum mit drei Stämmen im Terrakottatopf; Blätter oben `blatt`, unten etwas dunkler.
+- **Großer Teppich:** 2,30 × 1,70 m, dazu Fransen an den Schmalseiten (zusammen 2,40 m). Das Muster liegt
+  1 mm erhaben auf dem Teppich.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-87 von 115 Modellen, zusammen 28.094 Dreiecke, `models.json` 1,46 MB.
+97 von 115 Modellen, zusammen 33.476 Dreiecke, `models.json` 1,74 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -294,6 +311,21 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/brot.png" width="128" alt="Brot"> | **Brot**<br>`brot` | 122 / 400 | 0,12 × 0,28 × 0,11 | pflanze |
 | <img src="previews/messerblock.png" width="128" alt="Messerblock"> | **Messerblock**<br>`messerblock` | 226 / 400 | 0,12 × 0,20 × 0,26 | holz, metall, plastik |
 
+### Wohnzimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/sofa.png" width="128" alt="Sofa"> | **Sofa**<br>`sofa` | 972 / 1200 | 2,22 × 0,97 × 0,87 | holz, stoff |
+| <img src="previews/sessel.png" width="128" alt="Sessel"> | **Sessel**<br>`sessel` | 552 / 1200 | 0,92 × 0,92 × 0,88 | holz, stoff |
+| <img src="previews/couchtisch.png" width="128" alt="Couchtisch"> | **Couchtisch**<br>`couchtisch` | 316 / 1200 | 1,10 × 0,60 × 0,42 | holz, plastik |
+| <img src="previews/tv_board.png" width="128" alt="TV-Board"> | **TV-Board**<br>`tv_board` | 428 / 1200 | 1,80 × 0,42 × 0,50 | holz, lack, metall, plastik |
+| <img src="previews/fernseher.png" width="128" alt="Fernseher"> | **Fernseher**<br>`fernseher` | 164 / 1200 | 1,250 × 0,080 × 0,750 | leuchtend, metall, plastik |
+| <img src="previews/fernbedienung.png" width="128" alt="Fernbedienung"> | **Fernbedienung**<br>`fernbedienung` | 348 / 1200 | 0,050 × 0,171 × 0,020 | plastik |
+| <img src="previews/buecherregal.png" width="128" alt="Bücherregal"> | **Bücherregal**<br>`buecherregal` | 930 / 1200 | 1,00 × 0,32 × 2,00 | buecher, holz, keramik, pflanze, stoff |
+| <img src="previews/stehlampe.png" width="128" alt="Stehlampe"> | **Stehlampe**<br>`stehlampe` | 524 / 1200 | 0,40 × 0,40 × 1,65 | leuchtend, metall |
+| <img src="previews/zimmerpflanze.png" width="128" alt="Zimmerpflanze"> | **Zimmerpflanze**<br>`zimmerpflanze` | 978 / 1200 | 0,53 × 0,55 × 1,08 | holz, keramik, pflanze |
+| <img src="previews/teppich_gross.png" width="128" alt="Großer Teppich"> | **Großer Teppich**<br>`teppich_gross` | 170 / 1200 | 2,400 × 1,700 × 0,020 | stoff |
+
 ### Sachen zum Aufheben
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
@@ -314,7 +346,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
 
-Noch nicht fertig (28): `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+Noch nicht fertig (18): `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte

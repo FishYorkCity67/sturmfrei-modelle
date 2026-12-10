@@ -171,6 +171,70 @@ def _material_einrichten(mat, typ, hx, emit, alpha=1.0):
         inp["Emission Strength"].default_value = emit * VORSCHAU_EMIT if emit > 0 else 0.0
     if "Alpha" in inp:
         inp["Alpha"].default_value = alpha
+    if typ == "buecher":
+        _buchruecken_vorschau(nt, bsdf)
+
+
+# Farben der Buchrücken, nur für die Vorschaubilder (das Spiel legt seine eigenen Rücken auf)
+_BUCH_FARBEN = ["#7a2e33", "#2b3c58", "#bd893f", "#3f6a4d", "#d9cdb0", "#5b3a29", "#262626", "#2f5c63",
+                "#a8432f", "#6a84a0"]
+
+
+def _buchruecken_vorschau(nt, bsdf):
+    """Nur für Blender-Vorschauen: Buchrücken wie im Spiel (u in Metern, v 0–1 über 0,32 m), also bunte Rücken
+    mit dunklen Fugen und hellem Titelfeld. Exportiert wird weiter nur die Grundfarbe (Base Color)."""
+    for n in [n for n in nt.nodes if n.name.startswith("BR_")]:
+        nt.nodes.remove(n)
+    N, L = nt.nodes, nt.links
+
+    def knoten(typ, name, x, y):
+        n = N.new(typ)
+        n.name = "BR_" + name
+        n.location = (x, y)
+        return n
+
+    def mathe(op, name, x, y, *werte):
+        n = knoten("ShaderNodeMath", name, x, y)
+        n.operation = op
+        for i, w in enumerate(werte):
+            if isinstance(w, (int, float)):
+                n.inputs[i].default_value = w
+            else:
+                L.new(w, n.inputs[i])
+        return n.outputs[0]
+
+    uv = knoten("ShaderNodeUVMap", "uv", -1500, 300)
+    uv.uv_map = "UVMap"
+    sep = knoten("ShaderNodeSeparateXYZ", "sep", -1300, 300)
+    L.new(uv.outputs[0], sep.inputs[0])
+    u = mathe('DIVIDE', "u", -1100, 400, sep.outputs[0], 0.031)
+    idx = mathe('FLOOR', "idx", -900, 500, u)
+    rausch = knoten("ShaderNodeTexWhiteNoise", "rausch", -700, 500)
+    rausch.noise_dimensions = '1D'
+    L.new(idx, rausch.inputs["W"])
+    rampe = knoten("ShaderNodeValToRGB", "rampe", -500, 500)
+    cr = rampe.color_ramp
+    cr.interpolation = 'CONSTANT'
+    k = len(_BUCH_FARBEN)
+    cr.elements[0].position = 0.0
+    cr.elements[-1].position = (k - 1) / k
+    for i in range(1, k - 1):
+        cr.elements.new(i / k)
+    for el, f in zip(sorted(cr.elements, key=lambda e: e.position), _BUCH_FARBEN):
+        el.color = (*hex_lin(f), 1.0)
+    L.new(rausch.outputs["Value"], rampe.inputs[0])
+    fr = mathe('FRACT', "fr", -900, 300, u)
+    fuge = mathe('GREATER_THAN', "fuge", -500, 300,
+                 mathe('ABSOLUTE', "abs", -700, 300, mathe('SUBTRACT', "mitte", -800, 250, fr, 0.5)), 0.44)
+    v = sep.outputs[1]
+    band = mathe('MULTIPLY', "band", -500, 100, mathe('GREATER_THAN', "b0", -700, 150, v, 0.60),
+                 mathe('LESS_THAN', "b1", -700, 50, v, 0.67))
+    f = mathe('MULTIPLY_ADD', "f", -300, 200, fuge, -0.6, mathe('MULTIPLY_ADD', "f0", -400, 150, band, 0.35, 1.0))
+    mal = knoten("ShaderNodeVectorMath", "mal", -200, 400)
+    mal.operation = 'SCALE'
+    L.new(rampe.outputs["Color"], mal.inputs[0])
+    L.new(f, mal.inputs["Scale"])
+    L.new(mal.outputs["Vector"], bsdf.inputs["Base Color"])
 
 
 # ------------------------------------------------------------------------------
