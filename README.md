@@ -219,12 +219,29 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Z 0 unter der Sitzmitte; Sitz- und Rückenkissen sind `stoff`.
 - **Möbel unter einem Laken:** nur das Laken, als Hülle über einem Ohrensessel (Sitz, Armlehnen, Ohren) mit Falten bis
   auf den Boden. Darunter ist nichts gebaut; von unten ist die Hülle offen.
+- **Mülltonne:** 240-Liter-Tonne für Restmüll. Räder, Griff und Deckelscharniere hinten (+Y), vorne die Griffleiste
+  am Deckel, der Schüttungskamm und ein Etikett (`schild`). Die Tiefe von 0,74 schließt die Griffleiste ein.
+- **Gartenstuhl und Gartentisch:** Lattenmöbel aus Holz. Die Stuhllehne steht hinten (+Y) und ist um 15° geneigt.
+  Der Tisch hat sieben Latten quer zu Y, vier Beine mit H-Strebe und in der Mitte einen Stopfen fürs Schirmloch.
+- **Außenlampe:** Laterne an einem Arm mit Zierstrebe, die Scheiben werden nach oben weiter. Nur die drei Scheiben
+  vorne und an den Seiten sind `leuchtend` (emit 0), die Rückwand zur Mauer ist Metall. Unterkante Z 1,90, Oberkante
+  (Knauf) Z 2,20.
+- **Briefkasten:** Einwurf oben unter der Klappe, darunter die Entnahmetür mit Namensschild (`schild`), Sichtschlitzen,
+  Scharnieren und Schloss. Die Klappe hat eine offene Rückkante, damit keine Fläche zur Wand zeigt.
+- **Gartenzaun und Hecke:** Beide sind genau 2,00 m lang (X −1,00 … +1,00) und lassen sich im 2-m-Raster
+  lückenlos aneinanderreihen. Beim Zaun stehen die Pfosten bei X ±0,50, so bleibt der Pfostenabstand auch über die
+  Stückgrenze 1 m. Die Querriegel laufen über die ganze Länge und sind an den Enden offen. Die 20 Latten haben ein
+  Raster von 0,10 m und an beiden Enden eine halbe Lücke. Die unregelmäßige Oberfläche der Hecke wiederholt sich
+  alle 2 m, die Ränder bei X −1,00 und +1,00 sind gleich. Die Stirnseiten sind geschlossen, damit das Ende einer
+  Reihe nicht hohl aussieht.
+- **Baum:** Laubbaum ohne Blätter, Stamm mit Wurzelansätzen, Mitteltrieb, fünf Hauptäste, Seitenäste und Zweige,
+  alles `holz`. Der Stamm steht im Ursprung, die Krone füllt 2,50 × 2,50 × 5,00 aus.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-107 von 115 Modellen, zusammen 41.963 Dreiecke, `models.json` 2,21 MB.
+115 von 115 Modellen, zusammen 46.463 Dreiecke, `models.json` 2,52 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -373,6 +390,19 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/schaukelstuhl.png" width="128" alt="Schaukelstuhl"> | **Schaukelstuhl**<br>`schaukelstuhl` | 906 / 1200 | 0,60 × 0,90 × 1,05 | holz, stoff |
 | <img src="previews/laken_moebel.png" width="128" alt="Möbel unter einem Laken"> | **Möbel unter einem Laken**<br>`laken_moebel` | 1043 / 1200 | 1,00 × 0,80 × 1,20 | stoff |
 
+### Draußen
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/muelltonne.png" width="128" alt="Mülltonne"> | **Mülltonne**<br>`muelltonne` | 872 / 1200 | 0,58 × 0,74 × 1,07 | metall, plastik, schild |
+| <img src="previews/gartenstuhl.png" width="128" alt="Gartenstuhl"> | **Gartenstuhl**<br>`gartenstuhl` | 708 / 1200 | 0,55 × 0,60 × 0,86 | holz, metall |
+| <img src="previews/gartentisch.png" width="128" alt="Gartentisch"> | **Gartentisch**<br>`gartentisch` | 586 / 1200 | 0,90 × 0,90 × 0,72 | holz, plastik |
+| <img src="previews/aussenlampe.png" width="128" alt="Außenlampe"> | **Außenlampe**<br>`aussenlampe` | 226 / 1200 | 0,18 × 0,22 × 0,30 | leuchtend, metall |
+| <img src="previews/briefkasten.png" width="128" alt="Briefkasten"> | **Briefkasten**<br>`briefkasten` | 166 / 1200 | 0,30 × 0,10 × 0,40 | chrom, lack, plastik, schild |
+| <img src="previews/gartenzaun_stueck.png" width="128" alt="Gartenzaun"> | **Gartenzaun**<br>`gartenzaun_stueck` | 392 / 1200 | 2,000 × 0,060 × 1,000 | holz |
+| <img src="previews/hecke_stueck.png" width="128" alt="Hecke"> | **Hecke**<br>`hecke_stueck` | 880 / 1200 | 2,00 × 0,60 × 1,60 | pflanze |
+| <img src="previews/baum.png" width="128" alt="Kahler Baum"> | **Kahler Baum**<br>`baum` | 670 / 700 | 2,50 × 2,50 × 5,00 | holz |
+
 ### Sachen zum Aufheben
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
@@ -392,8 +422,6 @@ Wo die Vorgabe etwas offen ließ, gilt:
 |---|---|---:|---|---|
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
-
-Noch nicht fertig (8): `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte
