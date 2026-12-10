@@ -183,21 +183,48 @@ Wo die Vorgabe etwas offen ließ, gilt:
   emit 0, UV 0–1) ist 1,23 × 0,675 m groß, liegt bei Y −0,021 und reicht von Z 0,065 bis 0,74. Der Standfuß
   bleibt innerhalb der Tiefe von 0,08.
 - **Fernbedienung:** liegt mit den Tasten nach oben, das Infrarotfenster zeigt nach −Y.
-- **Bücherregal:** Die Bücher stehen als Reihen aus breiten Blöcken (`buecher`, Rücken nach −Y, 3 cm hinter der
-  Vorderkante der Böden); die Höhenstufen sind gebaut, die einzelnen Rücken legt das Spiel auf. Jede Reihe hat
-  ihre eigene UV-Gruppe: u läuft in Metern ohne Sprung von links nach rechts, v beginnt auf dem Boden des Fachs.
-  In den Vorschaubildern zeichnet Blender Beispielrücken, exportiert wird nur die Grundfarbe. Liegende und
-  angelehnte Bücher haben einen Leineneinband (`stoff`). Die Rückseite an der Wand hat keine Flächen.
+- **Bücherregal:** Die Bücher stehen als Reihen aus breiten Blöcken, Rücken nach −Y, 3 cm hinter der
+  Vorderkante der Böden; die Höhenstufen sind gebaut, die einzelnen Rücken legt das Spiel auf. Nur die
+  Rückenflächen sind `buecher`, Ober- und Stirnseiten der Blöcke sind schlichtes `stoff` (im Kinderregal `lack`).
+  Jede Reihe hat ihre eigene UV-Gruppe: u läuft in Metern ohne Sprung von links nach rechts, v beginnt auf dem
+  Boden des Fachs. In den Vorschaubildern zeichnet Blender Beispielrücken, exportiert wird nur die Grundfarbe.
+  Liegende und angelehnte Bücher haben einen Leineneinband (`stoff`). Die Rückseite an der Wand hat keine Flächen.
 - **Stehlampe:** Nur der Schirm samt Birne ist `leuchtend` (emit 0).
 - **Zimmerpflanze:** Drachenbaum mit drei Stämmen im Terrakottatopf; Blätter oben `blatt`, unten etwas dunkler.
 - **Großer Teppich:** 2,30 × 1,70 m, dazu Fransen an den Schmalseiten (zusammen 2,40 m). Das Muster liegt
   1 mm erhaben auf dem Teppich.
+- **Waschmaschine:** Frontlader. Hinter dem gewölbten Bullauge (`glas`) sitzen Gummimanschette und Trommel mit drei
+  Rippen; ihre Flächen zeigen nach innen. Die Vorgabe nennt keinen emit-Wert, darum leuchtet nichts: Die Anzeige
+  ist dunkles `plastik`.
+- **Kellerregal:** Steckregal aus verzinktem Stahl mit fünf Böden (Oberkanten Z 0,10 / 0,52 / 0,94 / 1,36 / 1,80)
+  und Kreuzstreben hinten. Darauf stehen Umzugskartons (`stoff` wie der einzelne Karton), Farbeimer mit
+  Papieretikett (`schild`) und Einmachgläser mit rotem Inhalt (`plastik`). Der oberste Boden bleibt frei.
+- **Heizkessel:** Standkessel, Gehäuse 1,22 m hoch, Bedienfeld mit Anzeige (`leuchtend`, emit 0,5). Oben kommen drei
+  Kupferleitungen, die Gasleitung und das Abgasrohr heraus und biegen nach hinten (+Y) zur Wand ab, alles innerhalb
+  von 0,60 × 0,60 × 1,40.
+- **Werkbank:** Die Arbeitsplatte liegt genau auf Z 0,90. Der Schraubstock vorne links mit eingespannter Leiste ragt
+  bis Z 0,995 hinaus, darum steht in der Liste H 1,00. Auf der Platte liegen Hammer, zwei Schraubendreher und ein
+  Maulschlüssel, der größte Teil bleibt frei; unten stehen ein Werkzeugkasten und ein paar Bretter.
+- **Umzugskarton:** zugeklappt, Klebeband längs über die Naht und an den Stirnseiten herunter, vorne ein Etikett
+  (`schild`), an den Seiten Grifflöcher.
+- **Kinderfahrrad:** 20-Zoll-Räder (0,50 m), längs zu Y, das Vorderrad bei −Y. Es steht gerade, ohne Ständer und ohne
+  Stützräder; die Breite von 0,57 ist der Lenker.
+- **Dachbodenleiter:** drei Teile aus Kiefer mit Gelenkblechen. Die Oberkante der Holme (die Kletterseite) läuft genau
+  von Y −1,30 / Z 0 nach Y 0 / Z 2,50; unten sind die Holme waagrecht abgeschnitten (schwarze Fußkappen), oben
+  senkrecht bei Y = 0. Zehn waagrechte Stufen im Abstand von 22,7 cm, mit Rillen. Luke und Rahmen gehören nicht dazu.
+  Die Leiter wird nicht mittig gesetzt, ihr Ursprung liegt auf dem Boden unter dem oberen Ende.
+- **Alter Koffer:** liegt flach, Griff und Schlösser vorne (−Y). Zwei Lederriemen mit Messingschnallen, Ecken aus
+  Messing, Aufkleber (`schild`) auf dem Deckel.
+- **Schaukelstuhl:** Lehne an der +Y-Seite, um 16° nach hinten geneigt. Die Kufen haben ihren tiefsten Punkt bei
+  Z 0 unter der Sitzmitte; Sitz- und Rückenkissen sind `stoff`.
+- **Möbel unter einem Laken:** nur das Laken, als Hülle über einem Ohrensessel (Sitz, Armlehnen, Ohren) mit Falten bis
+  auf den Boden. Darunter ist nichts gebaut; von unten ist die Hülle offen.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-97 von 115 Modellen, zusammen 33.476 Dreiecke, `models.json` 1,74 MB.
+107 von 115 Modellen, zusammen 41.963 Dreiecke, `models.json` 2,21 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -326,6 +353,26 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/zimmerpflanze.png" width="128" alt="Zimmerpflanze"> | **Zimmerpflanze**<br>`zimmerpflanze` | 978 / 1200 | 0,53 × 0,55 × 1,08 | holz, keramik, pflanze |
 | <img src="previews/teppich_gross.png" width="128" alt="Großer Teppich"> | **Großer Teppich**<br>`teppich_gross` | 170 / 1200 | 2,400 × 1,700 × 0,020 | stoff |
 
+### Keller
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/waschmaschine.png" width="128" alt="Waschmaschine"> | **Waschmaschine**<br>`waschmaschine` | 736 / 1200 | 0,60 × 0,61 × 0,85 | chrom, glas, lack, metall, plastik |
+| <img src="previews/kellerregal.png" width="128" alt="Kellerregal"> | **Kellerregal**<br>`kellerregal` | 1028 / 1200 | 1,20 × 0,41 × 1,80 | glas, metall, plastik, schild, stoff |
+| <img src="previews/heizkessel.png" width="128" alt="Heizkessel"> | **Heizkessel**<br>`heizkessel` | 1048 / 1200 | 0,60 × 0,61 × 1,40 | lack, leuchtend, metall, plastik |
+| <img src="previews/werkbank.png" width="128" alt="Werkbank"> | **Werkbank**<br>`werkbank` | 1184 / 1200 | 1,50 × 0,60 × 0,99<br>(H mit Schraubstock, Arbeitsplatte 0,90) | holz, metall, plastik |
+| <img src="previews/karton.png" width="128" alt="Umzugskarton"> | **Umzugskarton**<br>`karton` | 52 / 1200 | 0,41 × 0,30 × 0,30 | plastik, schild, stoff |
+| <img src="previews/fahrrad.png" width="128" alt="Kinderfahrrad"> | **Kinderfahrrad**<br>`fahrrad` | 1200 / 1200 | 0,57 × 1,48 × 0,95 | lack, metall, plastik |
+
+### Dachboden
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/dachbodenleiter.png" width="128" alt="Dachbodenleiter"> | **Dachbodenleiter**<br>`dachbodenleiter` | 488 / 1200 | 0,60 × 1,30 × 2,50 | holz, metall, plastik |
+| <img src="previews/alter_koffer.png" width="128" alt="Alter Koffer"> | **Alter Koffer**<br>`alter_koffer` | 802 / 1200 | 0,68 × 0,45 × 0,25 | metall, plastik, schild |
+| <img src="previews/schaukelstuhl.png" width="128" alt="Schaukelstuhl"> | **Schaukelstuhl**<br>`schaukelstuhl` | 906 / 1200 | 0,60 × 0,90 × 1,05 | holz, stoff |
+| <img src="previews/laken_moebel.png" width="128" alt="Möbel unter einem Laken"> | **Möbel unter einem Laken**<br>`laken_moebel` | 1043 / 1200 | 1,00 × 0,80 × 1,20 | stoff |
+
 ### Sachen zum Aufheben
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
@@ -346,7 +393,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
 
-Noch nicht fertig (18): `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+Noch nicht fertig (8): `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte

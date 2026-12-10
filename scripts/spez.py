@@ -175,7 +175,8 @@ _LISTE = [
     _m("waschmaschine", "Waschmaschine", B_KELLER, "frei", 1200, (0.60, 0.60, 0.85)),
     _m("kellerregal", "Kellerregal", B_KELLER, "frei", 1200, (1.20, 0.40, 1.80)),
     _m("heizkessel", "Heizkessel", B_KELLER, "frei", 1200, (0.60, 0.60, 1.40), emit=(0.5,)),
-    _m("werkbank", "Werkbank", B_KELLER, "frei", 1200, (1.50, 0.60, 0.90)),
+    # Arbeitsplatte auf 0,90 wie verlangt; der Schraubstock mit eingespannter Leiste ragt darüber hinaus
+    _m("werkbank", "Werkbank", B_KELLER, "frei", 1200, (1.50, 0.60, 1.00), hinweis="H mit Schraubstock, Arbeitsplatte 0,90"),
     _m("karton", "Umzugskarton", B_KELLER, "frei", 1200, (0.40, 0.30, 0.30)),
     _m("fahrrad", "Kinderfahrrad", B_KELLER, "frei", 1200, (0.55, 1.50, 0.95)),
     # --- Dachboden ----------------------------------------------------------------------------------

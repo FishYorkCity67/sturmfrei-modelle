@@ -269,6 +269,9 @@ VORSCHAU = {
     "sichtwinkel": 34.0,        # Grad
 }
 
+# Blickwinkel der Vorschau (Grad ab vorne, positiv = von rechts); schmale, lange Modelle eher von der Seite
+VORSCHAU_AZ = {"fahrrad": 64}
+
 
 def _hex_lin(h):
     h = h.lstrip("#")
@@ -411,7 +414,7 @@ def vorschau_rendern(coll, pfad, st, alle, art=None, hinten=False):
     if art == "decke":
         d = _blick(28 + dreh, -24)               # von vorne unten
     else:
-        d = _blick(32 + dreh, 30)                # schräg von vorne oben (Kamera bei −Y, etwas rechts)
+        d = _blick(VORSCHAU_AZ.get(mid, 32) + dreh, 30)   # schräg von vorne oben (Kamera bei −Y, etwas rechts)
     rot = (-d).to_track_quat('-Z', 'Y')
     Rm = rot.to_matrix()
     rechts, oben, vor = Rm @ Vector((1, 0, 0)), Rm @ Vector((0, 1, 0)), Rm @ Vector((0, 0, -1))
@@ -427,7 +430,8 @@ def vorschau_rendern(coll, pfad, st, alle, art=None, hinten=False):
     cam.rotation_euler = rot.to_euler()
     cam.location = mitte + d * ab
     # Stehlampe: links vorne, etwas über dem Modell; weiches Licht (großer Schirm)
-    ld = _blick(-48 + dreh, 34 if art != "decke" else -10)
+    # bei der Leiter bleibt die Lampe unter der Decke, sonst wirft die Deckenplatte Schatten auf alles
+    ld = _blick(-48 + dreh, {"decke": -10, "leiter": 10}.get(art, 34))
     lampe.location = mitte + ld * (0.85 * ab)
     lampe.rotation_euler = (-ld).to_track_quat('-Z', 'Y').to_euler()
     lampe.data.energy = VORSCHAU["lampe_kraft"] * ab * ab

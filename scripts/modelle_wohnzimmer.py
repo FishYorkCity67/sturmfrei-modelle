@@ -189,13 +189,14 @@ def fernbedienung(m):
 # ------------------------------------------------------------------------------
 
 
-def _reihe(m, x0, z0, bloecke, mat, y0=-0.29, y1=-0.07):
-    """Bücherreihe aus Blöcken [(Breite, Höhe), …], Rücken nach −Y. Das Spiel legt die Buchrücken auf (u in Metern);
-    eine UV-Gruppe pro Reihe, damit u ohne Sprung über die ganze Reihe läuft."""
+def _reihe(m, x0, z0, bloecke, mat, seiten, y0=-0.29, y1=-0.07):
+    """Bücherreihe aus Blöcken [(Breite, Höhe), …], Rücken nach −Y. Nur die Rücken sind buecher (das Spiel legt sie
+    auf, u in Metern) – eine UV-Gruppe pro Reihe, damit u ohne Sprung durchläuft. Oberseite und Stirnseiten: seiten."""
     g = m.neue_gruppe()
     x = x0
     for b, h in bloecke:
-        m.quader((x, y0, z0), (x + b, y1, z0 + h), mat, ohne="+y -z", gruppe=g)
+        m.quader((x, y0, z0), (x + b, y1, z0 + h), seiten, ohne="+y -z -y")
+        m.rf("-y", y0, (x, x + b), (z0, z0 + h), mat, gruppe=g)
         x += b
     return x
 
@@ -229,11 +230,11 @@ def buecherregal(m):
         m.quader((-B + w, -TI, z), (B - w, -0.006, z + w), holz, fase=0.002, kanten="-y", ohne="-x +x +y")
     m.rf("-y", -0.006, (-B + w, B - w), (0.08, 2.0 - w), holz)
     # Fach 1 (unten): große Bücher, Stoffbox, liegende Bildbände
-    _reihe(m, -0.47, 0.08, [(0.14, 0.31), (0.11, 0.29), (0.07, 0.30)], buch, y0=-0.30)
+    _reihe(m, -0.47, 0.08, [(0.14, 0.31), (0.11, 0.29), (0.07, 0.30)], buch, box, y0=-0.30)
     m.kissen(-0.12, -0.29, 0.20, -0.04, 0.08, 0.30, 0.02, box, seg=1, wulst=0.004)
     _stapel(m, 0.24, 0.46, 0.08, [0.035, 0.03, 0.04], [einband, box])
     # Fach 2: Bücherreihe, ein angelehntes Buch, Vase
-    x = _reihe(m, -0.47, 0.46, [(0.10, 0.26), (0.08, 0.24), (0.12, 0.27), (0.06, 0.25)], buch)
+    x = _reihe(m, -0.47, 0.46, [(0.10, 0.26), (0.08, 0.24), (0.12, 0.27), (0.06, 0.25)], buch, box)
     with m.trafo(T(x + 0.077, 0.0, 0.46) @ R(-18, "Y")):
         m.quader((0.0, -0.28, 0.0), (0.03, -0.08, 0.25), einband, fase=0.002, kanten="-y", ohne="+y")
     m.dreh([(0.0, 0.0), (0.045, 0.0), (0.062, 0.05), (0.06, 0.11), (0.04, 0.17), (0.026, 0.21), (0.03, 0.24),
@@ -244,17 +245,17 @@ def buecherregal(m):
     for k in range(9):
         _blatt(m, (-0.36, -0.17, 0.93), 40.0 * k + 20, 52 - 8 * (k % 3), 0.095 + 0.012 * (k % 2), 0.03, 70,
                blatt, blatt)
-    _reihe(m, -0.24, 0.84, [(0.12, 0.28), (0.09, 0.25), (0.14, 0.27), (0.08, 0.24)], buch)
+    _reihe(m, -0.24, 0.84, [(0.12, 0.28), (0.09, 0.25), (0.14, 0.27), (0.08, 0.24)], buch, box)
     _stapel(m, 0.26, 0.45, 0.84, [0.04, 0.03, 0.035], [box, einband])
     # Fach 4: Bücher bis zur Mitte, Holzkiste mit Deckel
-    _reihe(m, -0.47, 1.22, [(0.15, 0.27), (0.10, 0.25), (0.12, 0.29), (0.09, 0.24), (0.06, 0.26)], buch)
+    _reihe(m, -0.47, 1.22, [(0.15, 0.27), (0.10, 0.25), (0.12, 0.29), (0.09, 0.24), (0.06, 0.26)], buch, box)
     m.quader((0.17, -0.27, 1.22), (0.43, -0.08, 1.35), holz, fase=0.003, kanten="z", ohne="-z +z +y")
     m.quader((0.165, -0.275, 1.35), (0.435, -0.075, 1.38), holz, fase=0.003, kanten="+z", ohne="+y")
     # Fach 5 (oben): Stapel mit Schale links, Bücherreihe rechts
     z = _stapel(m, -0.46, -0.27, 1.60, [0.03, 0.04, 0.025], [einband, box])
     m.dreh([(0.0, 0.0), (0.03, 0.0), (0.045, 0.04), (0.04, 0.09), (0.035, 0.09), (0.038, 0.045), (0.0, 0.02)], 8,
            vase, M=T(-0.365, -0.18, z), glatt=50)
-    _reihe(m, -0.20, 1.60, [(0.14, 0.28), (0.10, 0.25), (0.15, 0.30), (0.09, 0.26), (0.12, 0.27)], buch)
+    _reihe(m, -0.20, 1.60, [(0.14, 0.28), (0.10, 0.25), (0.15, 0.30), (0.09, 0.26), (0.12, 0.27)], buch, box)
 
 
 # ------------------------------------------------------------------------------

@@ -341,11 +341,14 @@ def kleiderschrank_tuer(m):
         m.zyl((x, -D, z), (x, -D - 0.022, z), 0.005, 6, griff, deckel=(False, False))
 
 
-def _buecher(m, x0, z0, liste, mat, y0=-0.23, y1=-0.02):
-    """Bücher stehend nebeneinander: liste = [(Breite, Höhe), …]; Rücken zeigen nach −Y."""
+def _buecher(m, x0, z0, liste, mat, seiten, y0=-0.23, y1=-0.02):
+    """Bücher stehend nebeneinander: liste = [(Breite, Höhe), …]; Rücken zeigen nach −Y. Nur die Rücken sind buecher
+    (eine UV-Gruppe pro Reihe, u läuft durch), Oberseite und Stirnseiten sind seiten."""
+    g = m.neue_gruppe()
     x = x0
     for b, h in liste:
-        m.quader((x, y0, z0), (x + b, y1, z0 + h), mat, ohne="+y -z")
+        m.quader((x, y0, z0), (x + b, y1, z0 + h), seiten, ohne="+y -z -y")
+        m.rf("-y", y0, (x, x + b), (z0, z0 + h), mat, gruppe=g)
         x += b
     return x
 
@@ -371,16 +374,16 @@ def regal_kind(m):
     m.kissen(-0.37, -0.27, -0.01, -0.03, 0.08, 0.36, 0.02, senf, seg=1, wulst=0.006)
     m.kissen(0.01, -0.27, 0.37, -0.03, 0.08, 0.36, 0.02, salbei, seg=1, wulst=0.006)
     # Bücher, Ball, Spiele, Globus, Teddy
-    _buecher(m, -0.37, 0.44, [(0.09, 0.26), (0.05, 0.22), (0.11, 0.25), (0.04, 0.19)], buch)
+    _buecher(m, -0.37, 0.44, [(0.09, 0.26), (0.05, 0.22), (0.11, 0.25), (0.04, 0.19)], buch, korpus)
     m.kugel((0.20, -0.14, 0.525), 0.085, 8, 4, rot)
-    _buecher(m, -0.37, 0.80, [(0.06, 0.24), (0.13, 0.27), (0.07, 0.21)], buch)
+    _buecher(m, -0.37, 0.80, [(0.06, 0.24), (0.13, 0.27), (0.07, 0.21)], buch, korpus)
     for x0, x1, z0, z1, mat in ((0.02, 0.34, 0.80, 0.85, blau), (0.04, 0.33, 0.85, 0.89, rot),
                                 (0.03, 0.31, 0.89, 0.945, blau)):
         m.quader((x0, -0.27, z0), (x1, -0.05, z1), mat, fase=0.002, kanten="+z", ohne="-z +y")
-    _buecher(m, -0.37, 1.16, [(0.10, 0.25), (0.08, 0.22)], buch)
+    _buecher(m, -0.37, 1.16, [(0.10, 0.25), (0.08, 0.22)], buch, korpus)
     m.dreh([(0.05, 1.16), (0.05, 1.168), (0.012, 1.175), (0.012, 1.192)], 8, korpus, M=T(0.17, -0.14, 0.0), w0=0.0)
     m.kugel((0.17, -0.14, 1.265), 0.075, 10, 5, blau)
-    _buecher(m, -0.37, 1.50, [(0.12, 0.24)], buch)
+    _buecher(m, -0.37, 1.50, [(0.12, 0.24)], buch, korpus)
     # Teddy (sitzend)
     tx, ty, tz = 0.18, -0.14, 1.50
     m.kugel((tx, ty, tz + 0.065), 0.06, 8, 4, senf, rz=0.065)
