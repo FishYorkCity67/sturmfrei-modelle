@@ -164,12 +164,23 @@ Wo die Vorgabe etwas offen ließ, gilt:
 - **Duschvorhang:** zugezogen, mit zehn Ringen an der Stange. Der Stoff ist eine einzelne Fläche, die nach −Y zeigt;
   von hinten (von der Wand aus) ist er unsichtbar.
 - **Handtuchhalter:** Das Handtuch hängt vorne lang (bis Z 0,90) und hinten kurz über der Stange.
+- **Garderobe und Jacke:** Die Garderobe hat fünf Haken bei X −0,36, −0,18, 0, 0,18 und 0,36. Die Jacke hängt mit
+  ihrer Schlaufe über einem Haken: an dieselbe Wandstelle setzen, mit X auf einen der Haken, Höhe wie gebaut.
+- **Schuhregal:** zwei Lattenböden; unten Lederschuhe (Ferse nach vorne) und Kinderschuhe mit Klettriemen, in der
+  Mitte Turnschuhe. Die Deckplatte bleibt frei.
+- **Festnetztelefon:** Tastentelefon mit Hörer und Spiralkabel. Die Anzeige (`leuchtend`, emit 0,4) liegt über dem
+  Tastenfeld; Ziffern auf den Tasten sind nicht gebaut.
+- **Wanduhr:** Das Ziffernblatt ist ein Zwölfeck mit Ecken auf den Achsen, UV 0–1 über das Quadrat von 0,26 m. Die
+  Mitte für die Zeiger liegt bei Z 1,95; das Blatt sitzt bei Y −0,021, davor sind 2,9 cm Platz bis zur Rahmenkante.
+- **Bilderrahmen:** Die Bildfläche (`schild`) liegt bei Y −0,012: hochkant 0,25 × 0,35 m hinter einem Passepartout,
+  quer 0,55 × 0,35 m ohne Passepartout.
+- **Fußmatte:** Kokos mit dunkler Linie auf einem Gummirand.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-77 von 115 Modellen, zusammen 23.190 Dreiecke, `models.json` 1,21 MB.
+87 von 115 Modellen, zusammen 28.094 Dreiecke, `models.json` 1,46 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -235,6 +246,21 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/duschvorhang.png" width="128" alt="Duschvorhang"> | **Duschvorhang**<br>`duschvorhang` | 916 / 1200 | 1,700 × 0,040 × 1,900 | chrom, stoff |
 | <img src="previews/handtuchhalter.png" width="128" alt="Handtuchhalter"> | **Handtuchhalter**<br>`handtuchhalter` | 284 / 1200 | 0,600 × 0,099 × 0,450 | chrom, stoff |
 
+### Flur
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/garderobe_wand.png" width="128" alt="Garderobe"> | **Garderobe**<br>`garderobe_wand` | 888 / 1200 | 0,90 × 0,12 × 0,10 | holz, metall |
+| <img src="previews/jacke_haengend.png" width="128" alt="Jacke am Haken"> | **Jacke am Haken**<br>`jacke_haengend` | 746 / 1200 | 0,49 × 0,15 × 0,80 | stoff |
+| <img src="previews/schuhregal.png" width="128" alt="Schuhregal"> | **Schuhregal**<br>`schuhregal` | 1164 / 1200 | 0,80 × 0,30 × 0,50 | holz, plastik, stoff |
+| <img src="previews/kommode_flur.png" width="128" alt="Flurkommode"> | **Flurkommode**<br>`kommode_flur` | 576 / 1200 | 0,90 × 0,35 × 0,80 | holz, lack, metall |
+| <img src="previews/festnetztelefon.png" width="128" alt="Festnetztelefon"> | **Festnetztelefon**<br>`festnetztelefon` | 802 / 1200 | 0,199 × 0,202 × 0,089 | leuchtend, plastik |
+| <img src="previews/schluesselbrett.png" width="128" alt="Schlüsselbrett"> | **Schlüsselbrett**<br>`schluesselbrett` | 446 / 1200 | 0,300 × 0,030 × 0,200 | holz, metall |
+| <img src="previews/wanduhr.png" width="128" alt="Wanduhr"> | **Wanduhr**<br>`wanduhr` | 130 / 1200 | 0,300 × 0,050 × 0,300 | holz, schild |
+| <img src="previews/bilderrahmen.png" width="128" alt="Bilderrahmen (hoch)"> | **Bilderrahmen (hoch)**<br>`bilderrahmen` | 50 / 80 | 0,400 × 0,030 × 0,500 | holz, plastik, schild |
+| <img src="previews/bilderrahmen_quer.png" width="128" alt="Bilderrahmen (quer)"> | **Bilderrahmen (quer)**<br>`bilderrahmen_quer` | 42 / 80 | 0,600 × 0,030 × 0,400 | lack, schild |
+| <img src="previews/fussmatte.png" width="128" alt="Fußmatte"> | **Fußmatte**<br>`fussmatte` | 60 / 1200 | 0,600 × 0,400 × 0,015 | plastik, stoff |
+
 ### Küche
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
@@ -288,7 +314,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
 
-Noch nicht fertig (38): `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+Noch nicht fertig (28): `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte
