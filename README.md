@@ -122,8 +122,8 @@ Wo die Vorgabe etwas offen ließ, gilt:
 - **Fenster:** Die Glasfläche ist genau X −0,60 … +0,60 und Z 0,90 … 2,15 auf Y = 0. Der 6 cm breite Rahmen
   liegt außen um das Glas (die Fensterbank ersetzt unten den Rahmen), Mittelpfosten und Flügelrahmen liegen
   vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00.
-- **Küchenzeile und Waschbecken:** Arbeitsplatte bzw. Beckenrand liegen auf der angegebenen Höhe (0,90 bzw. 0,85);
-  der Wasserhahn ragt darüber hinaus.
+- **Küchenzeile, Waschbecken und Badewanne:** Arbeitsplatte, Beckenrand und Wannenrand liegen auf der angegebenen
+  Höhe (0,90, 0,85 und 0,58); Wasserhahn und Wannenarmatur ragen darüber hinaus.
 - **Küchenzeile:** 2,40 m, von links: drei Schubladen, Spüle mit zwei Türen darunter, Geschirrspüler, Tür und
   Schublade. Fronten und die Türen des Hängeschranks sind fest (keine eigenen Modelle).
 - **Herd:** Nur die vier Kochzonen sind das Teil `leuchtend` (emit 0); zum Einschalten emit hochsetzen. Das
@@ -155,12 +155,21 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Boden und biegt zur Seite, daher die Tiefe von 0,45.
 - **Gestalt:** steht und schaut nach −Y; Kapuzenjacke mit Reißverschluss, Hose, Schuhe und Handschuhe, alles
   `stoff` und fast schwarz. Die Kapuze ist innen schwarz, das Gesicht ist nur diese dunkle Fläche.
+- **Doppelbett:** Das Kopfteil steht an der +Y-Seite. Die Decke liegt glatt, ist oben umgeschlagen und hängt an den
+  Seiten und am Fußende herunter; quer über dem Fußende liegt ein Plaid.
+- **Standspiegel:** Der Spiegel ist um 5° nach hinten gekippt, die Spiegelfläche (`chrom`) zeigt nach −Y.
+- **Bad:** Der Spiegelschrank hat zwei Spiegeltüren über die ganze Front; sie sind fest (keine eigenen Modelle). Die
+  Badewanne steht frei: Kopfende mit schräger Rückenlehne bei −Y, Abfluss, Überlauf und Armatur (Auslauf, zwei
+  Griffe, Handbrause) am Fußende (+Y).
+- **Duschvorhang:** zugezogen, mit zehn Ringen an der Stange. Der Stoff ist eine einzelne Fläche, die nach −Y zeigt;
+  von hinten (von der Wand aus) ist er unsichtbar.
+- **Handtuchhalter:** Das Handtuch hängt vorne lang (bis Z 0,90) und hinten kurz über der Stange.
 <!-- /ANNAHMEN -->
 
 ## Modelle
 
 <!-- MODELLE -->
-68 von 115 Modellen, zusammen 18.484 Dreiecke, `models.json` 0,97 MB.
+77 von 115 Modellen, zusammen 23.190 Dreiecke, `models.json` 1,21 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -206,6 +215,25 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/poster.png" width="128" alt="Poster"> | **Poster**<br>`poster` | 50 / 80 | 0,600 × 0,010 × 0,850 | metall, schild |
 | <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 156 / 1200 | 1,600 × 1,600 × 0,020 | stoff |
 | <img src="previews/rucksack.png" width="128" alt="Schulrucksack"> | **Schulrucksack**<br>`rucksack` | 278 / 1200 | 0,31 × 0,21 × 0,45 | plastik, stoff |
+
+### Schlafzimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/doppelbett.png" width="128" alt="Doppelbett"> | **Doppelbett**<br>`doppelbett` | 830 / 1200 | 1,81 × 2,10 × 0,60 | holz, stoff |
+| <img src="previews/kommode.png" width="128" alt="Kommode"> | **Kommode**<br>`kommode` | 422 / 1200 | 1,01 × 0,45 × 0,85 | chrom, holz |
+| <img src="previews/standspiegel.png" width="128" alt="Standspiegel"> | **Standspiegel**<br>`standspiegel` | 456 / 1200 | 0,50 × 0,40 × 1,70 | chrom, holz, metall |
+
+### Bad
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/toilette.png" width="128" alt="Toilette"> | **Toilette**<br>`toilette` | 542 / 1200 | 0,38 × 0,65 × 0,81 | chrom, keramik, plastik |
+| <img src="previews/waschbecken.png" width="128" alt="Waschbecken"> | **Waschbecken**<br>`waschbecken` | 580 / 1200 | 0,60 × 0,45 × 0,98<br>(H mit Wasserhahn, Beckenrand 0,85) | chrom, holz, keramik, plastik |
+| <img src="previews/spiegelschrank.png" width="128" alt="Spiegelschrank"> | **Spiegelschrank**<br>`spiegelschrank` | 66 / 1200 | 0,60 × 0,15 × 0,70 | chrom, lack |
+| <img src="previews/badewanne.png" width="128" alt="Badewanne"> | **Badewanne**<br>`badewanne` | 610 / 1200 | 0,75 × 1,70 × 0,69<br>(H mit Armatur, Wannenrand 0,58) | chrom, keramik |
+| <img src="previews/duschvorhang.png" width="128" alt="Duschvorhang"> | **Duschvorhang**<br>`duschvorhang` | 916 / 1200 | 1,700 × 0,040 × 1,900 | chrom, stoff |
+| <img src="previews/handtuchhalter.png" width="128" alt="Handtuchhalter"> | **Handtuchhalter**<br>`handtuchhalter` | 284 / 1200 | 0,600 × 0,099 × 0,450 | chrom, stoff |
 
 ### Küche
 
@@ -260,7 +288,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
 
-Noch nicht fertig (47): `doppelbett`, `kommode`, `standspiegel`, `toilette`, `waschbecken`, `spiegelschrank`, `badewanne`, `duschvorhang`, `handtuchhalter`, `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
+Noch nicht fertig (38): `garderobe_wand`, `jacke_haengend`, `schuhregal`, `kommode_flur`, `festnetztelefon`, `schluesselbrett`, `wanduhr`, `bilderrahmen`, `bilderrahmen_quer`, `fussmatte`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`, `buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`, `werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`, `gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`
 <!-- /MODELLE -->
 
 ## Skripte

@@ -142,10 +142,11 @@ _LISTE = [
     _m("standspiegel", "Standspiegel", B_SCHLAF, "frei", 1200, (0.50, 0.40, 1.70)),
     # --- Bad -----------------------------------------------------------------------------------------
     _m("toilette", "Toilette", B_BAD, "wand", 1200, (0.38, 0.65, 0.80), z0=0.0),
-    # Waschtisch-Oberkante 0,85; der Wasserhahn ragt darüber (Höhe wird nicht geprüft)
+    # Vorgabe 0,85 ist die Waschtisch-Oberkante; der Wasserhahn ragt darüber (Gesamthöhe 0,99)
     _m("waschbecken", "Waschbecken", B_BAD, "wand", 1200, (0.60, 0.45, 0.99), z0=0.0, tol=0.08, hinweis="H mit Wasserhahn, Beckenrand 0,85"),
     _m("spiegelschrank", "Spiegelschrank", B_BAD, "wand", 1200, (0.60, 0.15, 0.70), z0=1.15),
-    _m("badewanne", "Badewanne", B_BAD, "frei", 1200, (0.75, 1.70, 0.58)),
+    # Vorgabe 0,58 ist der Wannenrand; die Armatur auf dem Rand ragt darüber (Gesamthöhe 0,69)
+    _m("badewanne", "Badewanne", B_BAD, "frei", 1200, (0.75, 1.70, 0.69), tol=0.08, hinweis="H mit Armatur, Wannenrand 0,58"),
     _m("duschvorhang", "Duschvorhang", B_BAD, "wand", 1200, (1.70, 0.04, 1.90), z1=2.00),
     _m("handtuchhalter", "Handtuchhalter", B_BAD, "wand", 1200, (0.60, 0.10, 0.45), z0=0.90),
     # --- Flur ---------------------------------------------------------------------------------------
