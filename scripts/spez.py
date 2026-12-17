@@ -319,7 +319,31 @@ _NEU = [
     _m("bilderrahmen_alt", "Alter Bilderrahmen (angelehnt)", B_K_DACH, "wand", 0, (0.6, 0.203, 0.786), z0=0.0,
        tol=0.25),
 ]
-_LISTE = _LISTE + _NEU
+
+# --- Neu (Punkt 5): außen ---------------------------------------------------------------------------
+# Ursprung unten in der Mitte, Vorderseite −Y (Autos: Front nach −Y, Länge entlang Y; Häuser: Haustür nach −Y).
+B_AUSSEN = "Außen"
+_AUSSEN = [
+    _m("auto_kombi", "Kombi", B_AUSSEN, "frei", 0, (2.04, 4.70, 1.50), emit=(0,), tol=0.05,
+       hinweis="B mit Außenspiegeln, Karosserie 1,80"),
+    _m("auto_klein", "Kleinwagen", B_AUSSEN, "frei", 0, (1.94, 3.80, 1.50), emit=(0,), tol=0.05,
+       hinweis="B mit Außenspiegeln, Karosserie 1,70"),
+    _m("nachbarhaus_1", "Nachbarhaus (traufständig)", B_AUSSEN, "frei", 0, (10.0, 9.0, 6.0), emit=(1.2,), tol=0.1,
+       hinweis="H 6,0 statt 8 wegen der Formatgrenze 6000 mm"),
+    _m("nachbarhaus_2", "Nachbarhaus (giebelständig)", B_AUSSEN, "frei", 0, (10.0, 9.0, 6.0), emit=(1.2,), tol=0.1,
+       hinweis="H 6,0 statt 8 wegen der Formatgrenze 6000 mm"),
+    _m("strassenlaterne", "Straßenlaterne", B_AUSSEN, "frei", 0, (0.5, 0.5, 5.5), emit=(2.0,), tol=0.1),
+    _m("bordstein", "Bordstein", B_AUSSEN, "frei", 0, (1, 0.15, 0.3), tol=0.05),
+    _m("gully", "Gully", B_AUSSEN, "frei", 0, (0.5, 0.5, 0.06), tol=0.2),
+    _m("verkehrsschild", "Verkehrsschild Tempo-30-Zone", B_AUSSEN, "frei", 0, (0.42, 0.076, 2.6), tol=0.2),
+    _m("gartenhaus", "Gartenhaus", B_AUSSEN, "frei", 0, (2.518, 2.16, 2.179), tol=0.1),
+    _m("blumenkuebel", "Blumenkübel (vertrocknet)", B_AUSSEN, "frei", 0, (0.544, 0.544, 0.784), tol=0.2),
+    _m("gartenschlauch", "Schlauchwagen", B_AUSSEN, "frei", 0, (0.58, 0.502, 0.866), tol=0.25),
+    _m("tanne", "Tanne", B_AUSSEN, "frei", 0, (2.88, 3.071, 6), tol=0.15),
+    _m("laubbaum_kahl", "Laubbaum im Winter", B_AUSSEN, "frei", 0, (5.0, 5.0, 6.0), tol=0.15,
+       hinweis="H 6,0 statt 7 wegen der Formatgrenze 6000 mm"),
+]
+_LISTE = _LISTE + _NEU + _AUSSEN
 
 SPEZ = dict(_LISTE)
 REIHENFOLGE = [mid for mid, _ in _LISTE]
@@ -332,7 +356,8 @@ DATEI_FUER_BLOCK = {B_KIND: "models_zimmer.json", B_WOHN: "models_zimmer.json", 
                     B_BAUTEILE: "models_bauteile.json",
                     B_K_FLUR: "models_kram.json", B_K_KUECHE: "models_kram.json", B_K_WOHN: "models_kram.json",
                     B_K_KIND: "models_kram.json", B_K_SCHLAF: "models_kram.json", B_K_BAD: "models_kram.json",
-                    B_K_ARBEIT: "models_kram.json", B_K_KELLER: "models_kram.json", B_K_DACH: "models_kram.json"}
+                    B_K_ARBEIT: "models_kram.json", B_K_KELLER: "models_kram.json", B_K_DACH: "models_kram.json",
+                    B_AUSSEN: "models_aussen.json"}
 ALT = set(ALT_IDS)
 for _mid in SPEZ:
     SPEZ[_mid]["datei"] = DATEI_FUER_BLOCK.get(SPEZ[_mid]["block"], "models.json")
@@ -356,7 +381,7 @@ _hoechstwerte()
 BLOECKE = [B_TUEREN, B_KIND, B_SCHLAF, B_BAD, B_FLUR, B_KUECHE, B_KLEIN, B_WOHN, B_KELLER,
            B_DACH, B_DRAUSSEN, B_AUFHEBEN, B_LEBEN,
            B_BAUTEILE, B_K_FLUR, B_K_KUECHE, B_K_WOHN, B_K_KIND, B_K_SCHLAF, B_K_BAD, B_K_ARBEIT, B_K_KELLER,
-           B_K_DACH]
+           B_K_DACH, B_AUSSEN]
 
 
 def ids_im_block(*bloecke):

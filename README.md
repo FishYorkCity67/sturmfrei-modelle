@@ -274,7 +274,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
-194 von 194 Modellen, zusammen 102.614 Dreiecke; `models.json` 1,77 MB, `models_bauteile.json` 0,06 MB, `models_kram.json` 1,57 MB, `models_zimmer.json` 1,72 MB.
+207 von 207 Modellen, zusammen 116.660 Dreiecke; `models.json` 1,77 MB, `models_aussen.json` 0,80 MB, `models_bauteile.json` 0,06 MB, `models_kram.json` 1,57 MB, `models_zimmer.json` 1,72 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -584,6 +584,24 @@ Wo die Vorgabe etwas offen ließ, gilt:
 | <img src="previews/kisten_stapel.png" width="128" alt="Kistenstapel"> | **Kistenstapel**<br>`kisten_stapel` | 156 / 2500 | 0,61 × 0,46 × 0,80 | papier, plastik, schild |
 | <img src="previews/stehlampe_alt.png" width="128" alt="Alte Stehlampe (ohne Schirm)"> | **Alte Stehlampe (ohne Schirm)**<br>`stehlampe_alt` | 1200 / 2500 | 0,33 × 0,33 × 1,66 | leuchtend, metall, plastik |
 | <img src="previews/bilderrahmen_alt.png" width="128" alt="Alter Bilderrahmen (angelehnt)"> | **Alter Bilderrahmen (angelehnt)**<br>`bilderrahmen_alt` | 84 / 2500 | 0,60 × 0,20 × 0,79 | holz, metall, schild |
+
+### Außen
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/auto_kombi.png" width="128" alt="Kombi"> | **Kombi**<br>`auto_kombi` | 1894 / 2500 | 2,04 × 4,76 × 1,48<br>(B mit Außenspiegeln, Karosserie 1,80) | glas, gummi, lack, leuchtend, metall, plastik, schild |
+| <img src="previews/auto_klein.png" width="128" alt="Kleinwagen"> | **Kleinwagen**<br>`auto_klein` | 1942 / 2500 | 1,94 × 3,86 × 1,48<br>(B mit Außenspiegeln, Karosserie 1,70) | glas, gummi, lack, leuchtend, metall, plastik, schild |
+| <img src="previews/nachbarhaus_1.png" width="128" alt="Nachbarhaus (traufständig)"> | **Nachbarhaus (traufständig)**<br>`nachbarhaus_1` | 2262 / 4000 | 10,00 × 9,57 × 6,00<br>(H 6,0 statt 8 wegen der Formatgrenze 6000 mm) | beton, glas, lack, leuchtend, metall |
+| <img src="previews/nachbarhaus_2.png" width="128" alt="Nachbarhaus (giebelständig)"> | **Nachbarhaus (giebelständig)**<br>`nachbarhaus_2` | 2262 / 4000 | 10,15 × 9,50 × 6,00<br>(H 6,0 statt 8 wegen der Formatgrenze 6000 mm) | beton, glas, lack, leuchtend, metall |
+| <img src="previews/strassenlaterne.png" width="128" alt="Straßenlaterne"> | **Straßenlaterne**<br>`strassenlaterne` | 604 / 2500 | 0,49 × 0,49 × 5,50 | leuchtend, metall |
+| <img src="previews/bordstein.png" width="128" alt="Bordstein"> | **Bordstein**<br>`bordstein` | 16 / 2500 | 1,00 × 0,15 × 0,30 | beton |
+| <img src="previews/gully.png" width="128" alt="Gully"> | **Gully**<br>`gully` | 222 / 2500 | 0,500 × 0,500 × 0,060 | metall, plastik |
+| <img src="previews/verkehrsschild.png" width="128" alt="Verkehrsschild Tempo-30-Zone"> | **Verkehrsschild Tempo-30-Zone**<br>`verkehrsschild` | 266 / 2500 | 0,420 × 0,076 × 2,600 | metall, schild |
+| <img src="previews/gartenhaus.png" width="128" alt="Gartenhaus"> | **Gartenhaus**<br>`gartenhaus` | 622 / 2500 | 2,52 × 2,16 × 2,18 | glas, gummi, holz, metall |
+| <img src="previews/blumenkuebel.png" width="128" alt="Blumenkübel (vertrocknet)"> | **Blumenkübel (vertrocknet)**<br>`blumenkuebel` | 714 / 2500 | 0,54 × 0,54 × 0,78 | beton, pflanze |
+| <img src="previews/gartenschlauch.png" width="128" alt="Schlauchwagen"> | **Schlauchwagen**<br>`gartenschlauch` | 1700 / 2500 | 0,58 × 0,50 × 0,87 | gummi, plastik |
+| <img src="previews/tanne.png" width="128" alt="Tanne"> | **Tanne**<br>`tanne` | 656 / 2500 | 2,88 × 3,07 × 6,00 | holz, pflanze |
+| <img src="previews/laubbaum_kahl.png" width="128" alt="Laubbaum im Winter"> | **Laubbaum im Winter**<br>`laubbaum_kahl` | 886 / 2500 | 5,00 × 5,00 × 5,98<br>(H 6,0 statt 7 wegen der Formatgrenze 6000 mm) | holz |
 <!-- /MODELLE -->
 
 ## Skripte

@@ -2,6 +2,49 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 5: außen (13 Modelle)
+
+Neue Datei **`models_aussen.json`** (13 Modelle, 14.046 Dreiecke, 0,80 MB). `python pruefen.py` meldet OK.
+Zusammen jetzt **207 Modelle, 116.660 Dreiecke**. Alle mit Ursprung unten in der Mitte, Vorderseite −Y.
+
+| id | Größe X × Y × Z (m) | Dreiecke | was |
+|---|---|---:|---|
+| `auto_kombi` | 2,04 × 4,76 × 1,48 | 1.894 | Kombi ohne Marke, Front nach −Y, Lack nass glänzend (rau 0,2) |
+| `auto_klein` | 1,94 × 3,86 × 1,48 | 1.942 | Kleinwagen ohne Marke |
+| `nachbarhaus_1` | 10,0 × 9,6 × 6,0 | 3.070 | traufständig, heller Putz, dunkles Dach, grüne Haustür |
+| `nachbarhaus_2` | 10,1 × 9,6 × 6,0 | 3.084 | giebelständig, beiger Putz, braunes Dach |
+| `strassenlaterne` | 0,49 × 0,49 × 5,50 | 604 | Aufsatzleuchte auf konischem Mast |
+| `bordstein` | 1,00 × 0,15 × 0,30 | 16 | Hochbord, Fase zur Straße (−Y) |
+| `gully` | 0,50 × 0,50 × 0,06 | 222 | Gussrost mit dunklem Schacht |
+| `verkehrsschild` | 0,42 × 0,08 × 2,60 | 266 | Tempo-30-Zone, Schild 42 × 60 cm |
+| `gartenhaus` | 2,52 × 2,16 × 2,18 | 622 | Bretterhaus, Dachpappe, Tür mit Z-Strebe, Seitenfenster |
+| `blumenkuebel` | 0,54 × 0,54 × 0,78 | 714 | Betonkübel, vertrocknete Pflanze, Laub |
+| `gartenschlauch` | 0,58 × 0,50 × 0,87 | 1.700 | Schlauchwagen mit aufgewickeltem Schlauch |
+| `tanne` | 2,88 × 3,07 × 6,00 | 656 | acht Astetagen |
+| `laubbaum_kahl` | 5,00 × 5,00 × 5,98 | 886 | Stamm, sechs Hauptäste, Seitenäste, Zweige |
+
+**Lichter**
+
+- Autos: Scheinwerfer (`#e8e6df`) und Rückleuchten (`#7a1d18`) sind `leuchtend` mit **emit 0** – zum Einschalten
+  hochsetzen. Kennzeichen vorn und hinten sind `schild` (UV 0–1, 52 × 11 cm) – Schrift legt das Spiel auf.
+- Nachbarhäuser: einzelne Fenster und die Türlampe sind `leuchtend` mit **emit 1,2** in warmem Licht (`#e9c48a`),
+  die übrigen Fenster dunkles `glas`. Einige Rollläden sind halb oder ganz unten.
+- Straßenlaterne: Leuchtenglas `leuchtend` mit **emit 2,0** (an).
+- Verkehrsschild: Vorderseite `schild` (UV 0–1) – das Tempo-30-Zone-Bild legt das Spiel auf.
+
+**Abweichungen von der Vorgabe (bitte beachten)**
+
+- **Höhe der Häuser 6,0 m statt etwa 8 m und Laubbaum 6,0 m statt 7 m:** Das Format erlaubt für jede Koordinate
+  höchstens ±6000 mm (Ursprung unten). Darum sind die Nachbarhäuser anderthalbgeschossig (Obergeschoss-Fenster in
+  den Giebeln, First 6,0 m) und der Baum 6 m hoch. Wer sie größer will, kann sie im Spiel einheitlich skalieren
+  (Haus × 1,3 ergibt 7,8 m, Baum × 1,17 ergibt 7 m).
+- **Autos:** Länge entlang Y (Front −Y). Die Breite in der Liste ist mit Außenspiegeln; die Karosserie selbst ist
+  1,80 m (Kombi) bzw. 1,70 m (Kleinwagen) breit, Länge 4,70 bzw. 3,80 m (mit Stoßfängern und Kennzeichen 4,76 bzw.
+  3,86 m), Höhe 1,48 m.
+- Das Walmdach für `nachbarhaus_2` ist durch ein Satteldach mit Giebel zur Straße ersetzt (ein Walmdach hätte
+  bei 6 m Höhe keinen Platz für das Obergeschoss gelassen).
+- Rauheit nass: Autolack 0,2, Dächer 0,3, Dachpappe 0,5, Laternenmast 0,35.
+
 ## 2026-12-17 – Punkt 4: neue Bauteile und Kram (79 Modelle)
 
 `python pruefen.py` meldet OK. Zusammen jetzt **194 Modelle, 102.614 Dreiecke**.
