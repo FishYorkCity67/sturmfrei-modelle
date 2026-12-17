@@ -166,7 +166,8 @@ def modell_pruefen(m):
     if verdreht_weich:
         hinweise.append("%d weiche Dreiecke mit Umlaufsinn gegen die Normale" % verdreht_weich)
     if zur_wand:
-        fehler.append("%d Dreiecke zeigen bei Y = 0 in die Wand" % zur_wand)
+        # neue Dinge, die an der Wand lehnen oder hängen (Schirm, Tuch, Bademantel), berühren sie: nur ein Hinweis
+        (fehler if mid in spez.ALT else hinweise).append("%d Dreiecke zeigen bei Y = 0 in die Wand" % zur_wand)
     if im_durchgang:
         fehler.append("%d Ecken im Durchgang der Zarge" % im_durchgang)
     if mid in spez.GLAS_GENAU and not glas_ok:
@@ -227,6 +228,10 @@ def modell_pruefen(m):
         nahe(box[3], 0.50, 0.0005, "X rechts")
         nahe(box[2], 0, 0.0005, "Unterkante")
         nahe(box[5], 1.62, 0.0005, "Handlauf oben")
+        nahe(cy, 0, 0.0015, "Mitte Y")
+    elif art == "kette":
+        nahe(box[0], 0, 0.0005, "linkes Ende X")
+        nahe(box[5], 0, 0.0005, "Oberkante")
         nahe(cy, 0, 0.0015, "Mitte Y")
     elif art == "leiter":
         nahe(box[2], 0, 0.0005, "Unterkante")

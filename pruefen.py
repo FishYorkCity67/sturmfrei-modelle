@@ -86,9 +86,10 @@ def hoechstwert(mid, groesst_mm, alt=False):
 # Neue Modelle, die an der Wand hängen oder stehen (Rückseite Y = 0, Vorderseite −Y)
 WAND_NEU = {"sockelleiste", "sockelleiste_holz", "sockelleiste_fliese", "deckenleiste", "fensterbank_innen",
             "fensterbank_aussen", "handlauf", "heizungsrohr", "rohr_keller", "wandkalender", "gewuerzregal",
-            "kuechenrolle", "klopapierhalter", "werkzeugwand", "stromzaehler", "bademantel", "gardine",
+            "geschirrtuch", "klopapierhalter", "werkzeugwand", "stromzaehler", "bademantel", "gardine",
             "bilderrahmen_alt", "regenschirm", "treppenstufe_holz", "treppenstufe_beton"}
-OBEN_NULL = {"deckenleiste"}
+# Ursprung oben: Deckenleiste (oben in der Mitte der Wandseite), Lichterkette (linkes Ende, hängt durch)
+OBEN_NULL = {"deckenleiste", "lichterkette"}
 
 
 class Fehler(list):
@@ -300,7 +301,10 @@ def modelle_pruefen(F, uebersicht):
                 F("%s: Oberkante muss Z = 0 sein (%d mm)" % (mid, box[5]))
         elif abs(box[2]) > 0:
             F("%s: Unterkante muss Z = 0 sein (%d mm)" % (mid, box[2]))
-        if abs(box[0] + box[3]) > 3 and mid != "lichterkette":
+        if mid == "lichterkette":
+            if box[0] != 0:
+                F("%s: linkes Ende muss bei X = 0 liegen (%d mm)" % (mid, box[0]))
+        elif abs(box[0] + box[3]) > 3:
             F("%s: nicht mittig in X (%d … %d mm)" % (mid, box[0], box[3]))
         if mid in WAND_NEU:
             if box[4] != 0:

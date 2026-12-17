@@ -481,7 +481,7 @@ def vorschau_rendern(coll, pfad, st, alle, art=None, hinten=False):
     fuell.data.shadow_soft_size = 0.5 * ab
     off = Vector(coll.instance_offset)
     st["boden"].location = (mitte.x, mitte.y, off.z)
-    st["boden"].hide_render = art == "decke"
+    st["boden"].hide_render = art == "decke" or mx.z <= off.z + 0.002          # hängt unter dem Ursprung
     st["wand"].hide_render = art not in ("wand",) or hinten
     st["wand"].location = (mitte.x, off.y, off.z)
     st["decke"].hide_render = art not in ("decke", "leiter")

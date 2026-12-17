@@ -2,6 +2,57 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 4: neue Bauteile und Kram (79 Modelle)
+
+`python pruefen.py` meldet OK. Zusammen jetzt **194 Modelle, 102.614 Dreiecke**.
+
+| Datei | Inhalt | Modelle | Dreiecke | Größe |
+|---|---|---:|---:|---:|
+| `models_bauteile.json` | Bauteile zum Aufreihen | 11 | 1.258 | 0,06 MB |
+| `models_kram.json` | Kram für alle Räume | 68 | 32.427 | 1,57 MB |
+
+Alle neuen Modelle haben AO, gefaste Kanten, Material-Rauheit wie oben und sehen auch ohne Texturen gut aus.
+Bilder: `previews/<id>.png`, Liste mit Größen in der README.
+
+**Lage (wichtig für den Einbau)**
+
+- **Bauteile:** Ursprung unten in der Mitte der Wandseite, Wand bei Y = 0, Vorderseite −Y, Länge entlang X
+  (−0,5 … +0,5 m, Fensterbänke −0,7 … +0,7). Zum Strecken nur X skalieren. Profile sind entlang X gezogen, die
+  UVs laufen in Metern; beim Strecken also u mitskalieren oder die Kachelung anpassen.
+  Ausnahme **`deckenleiste`**: Ursprung **oben** (Z = 0 an der Decke), das Profil hängt bis Z −0,08.
+- **Kram:** Ursprung unten in der Mitte. Was an der Wand hängt oder lehnt (`regenschirm`, `geschirrtuch`,
+  `gewuerzregal`, `wandkalender`, `gardine`, `bademantel`, `klopapierhalter`, `werkzeugwand`, `stromzaehler`,
+  `bilderrahmen_alt`), liegt mit der Rückseite genau auf Y = 0 und steht bzw. hängt ab Z = 0 – das Spiel setzt
+  es auf die passende Höhe (Bademantel: Schlaufe oben bei Z 1,10 an einen Haken; Geschirrtuch: Falz oben bei
+  Z 0,40 über einen Griff, dessen Vorderkante etwa 2 cm vor der Front liegt).
+- **`lichterkette`**: Ursprung am **linken Ende oben**; das Kabel läuft entlang +X bis X 2,00 und hängt in der
+  Mitte 15 cm durch (Z 0 … −0,18). 20 Birnen sind `leuchtend` mit emit 1,5.
+- **`laptop`**: Bildschirm `leuchtend` emit 1,2 (UV 0–1). **`schreibtischlampe`**, **`stehlampe_alt`**: Birne
+  `leuchtend` emit 0 (zum Einschalten hochsetzen).
+
+**Neue ids**
+
+| Gruppe | ids |
+|---|---|
+| Bauteile | `sockelleiste`, `sockelleiste_holz`, `sockelleiste_fliese`, `deckenleiste`, `fensterbank_innen`, `fensterbank_aussen`, `treppenstufe_holz`, `treppenstufe_beton`, `handlauf`, `heizungsrohr`, `rohr_keller` |
+| Flur | `schuhe_sneaker`, `schuhe_stiefel`, `hausschuhe`, `regenschirm`, `post_stapel` |
+| Küche | `obstschale`, `kaffeemaschine`, `kuechenrolle`, `geschirrtuch`, `spuelmittel`, `schneidebrett`, `tasse`, `gewuerzregal`, `wandkalender`, `kraeutertopf`, `geschirr_spuele`, `brotkasten` |
+| Wohnzimmer | `kissen_sofa`, `decke_gefaltet`, `zeitschriften`, `vase_blumen`, `fotorahmen_tisch`, `spielkonsole`, `controller`, `lautsprecher`, `kabel_boden`, `gardine` |
+| Dein Zimmer | `kleidung_haufen`, `ball`, `kopfhoerer`, `lichterkette`, `getraenkedose`, `chipstuete`, `spielzeugkiste`, `schulbuecher`, `turnschuhe`, `kissen_bett` |
+| Schlafzimmer | `waeschekorb`, `bademantel`, `buch_offen`, `brille` |
+| Bad und Gäste-WC | `zahnputzbecher`, `seifenspender`, `shampoo`, `klopapierhalter`, `badematte`, `handtuch_gefaltet` |
+| Arbeitszimmer | `drucker`, `laptop`, `ordner_reihe`, `papierstapel`, `schreibtischlampe`, `stiftebecher` |
+| Keller | `werkzeugwand`, `farbeimer`, `klappleiter`, `waeschestaender`, `eimer_mopp`, `staubsauger`, `getraenkekiste`, `einmachglaeser`, `konserven`, `kartoffelsack`, `stromzaehler` |
+| Dachboden | `schaukelpferd`, `kisten_stapel`, `stehlampe_alt`, `bilderrahmen_alt` |
+
+**Bilder und Schrift, die das Spiel auflegen kann (`schild`, UV 0–1):** Adressfenster (`post_stapel`),
+Etiketten (`spuelmittel`, `shampoo`, `farbeimer`, `ordner_reihe`, `chipstuete`, `kisten_stapel`), Kalenderbild
+(`wandkalender`, das Kalendarium darunter ist `papier` mit Linien), Foto (`fotorahmen_tisch`), Zeitschriften-Titel
+(`zeitschriften`), bedrucktes Blatt (`papierstapel`), Zählerschild (`stromzaehler`), Ölbild (`bilderrahmen_alt`).
+
+**Dreieck-Grenzen:** Kleine Dinge (größte Abmessung bis 0,35 m) höchstens 600, alles andere 2.500 – `pruefen.py`
+erkennt das an der Größe.
+
 ## 2026-12-17 – Punkt 3 (erster Stand): alle 115 Modelle überarbeitet
 
 `python pruefen.py` meldet OK. Alle 115 alten ids sind da, keine umbenannt, Maße innerhalb von 1 cm (kleine

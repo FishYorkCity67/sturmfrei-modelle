@@ -36,7 +36,8 @@ if SKRIPTE not in sys.path:
 
 MODULE = ["modelle_tueren", "modelle_kinderzimmer", "modelle_kueche", "modelle_klein", "modelle_aufheben",
           "modelle_lebewesen", "modelle_schlafzimmer", "modelle_bad", "modelle_flur", "modelle_wohnzimmer",
-          "modelle_keller", "modelle_dachboden", "modelle_draussen"]
+          "modelle_keller", "modelle_dachboden", "modelle_draussen", "modelle_bauteile", "modelle_kram_a",
+          "modelle_kram_b", "modelle_aussen"]
 
 ABSTAND = 6.0
 

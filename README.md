@@ -274,7 +274,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
-115 von 115 Modellen, zusammen 68.929 Dreiecke; `models.json` 1,77 MB, `models_zimmer.json` 1,72 MB.
+194 von 194 Modellen, zusammen 102.614 Dreiecke; `models.json` 1,77 MB, `models_bauteile.json` 0,06 MB, `models_kram.json` 1,57 MB, `models_zimmer.json` 1,72 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
@@ -455,6 +455,135 @@ Wo die Vorgabe etwas offen ließ, gilt:
 |---|---|---:|---|---|
 | <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 888 / 3000 | 0,20 × 0,46 × 0,28 | plastik, stoff |
 | <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1570 / 3000 | 0,55 × 0,35 × 1,85 | stoff |
+
+### Bauteile
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/sockelleiste.png" width="128" alt="Sockelleiste"> | **Sockelleiste**<br>`sockelleiste` | 26 / 2500 | 1,000 × 0,015 × 0,060 | lack |
+| <img src="previews/sockelleiste_holz.png" width="128" alt="Sockelleiste Holz"> | **Sockelleiste Holz**<br>`sockelleiste_holz` | 38 / 2500 | 1,000 × 0,015 × 0,060 | holz |
+| <img src="previews/sockelleiste_fliese.png" width="128" alt="Sockelfliese"> | **Sockelfliese**<br>`sockelleiste_fliese` | 26 / 2500 | 1,000 × 0,010 × 0,080 | fliese |
+| <img src="previews/deckenleiste.png" width="128" alt="Deckenleiste (Stuck)"> | **Deckenleiste (Stuck)**<br>`deckenleiste` | 34 / 2500 | 1,000 × 0,080 × 0,080 | lack |
+| <img src="previews/fensterbank_innen.png" width="128" alt="Fensterbank innen"> | **Fensterbank innen**<br>`fensterbank_innen` | 30 / 2500 | 1,400 × 0,220 × 0,030 | stein |
+| <img src="previews/fensterbank_aussen.png" width="128" alt="Fensterbank außen"> | **Fensterbank außen**<br>`fensterbank_aussen` | 78 / 2500 | 1,400 × 0,181 × 0,020<br>(H mit Tropfkante) | metall, plastik |
+| <img src="previews/treppenstufe_holz.png" width="128" alt="Treppenstufe Holz"> | **Treppenstufe Holz**<br>`treppenstufe_holz` | 34 / 2500 | 1,000 × 0,300 × 0,040 | holz |
+| <img src="previews/treppenstufe_beton.png" width="128" alt="Treppenstufe Beton"> | **Treppenstufe Beton**<br>`treppenstufe_beton` | 18 / 2500 | 1,00 × 0,28 × 0,18 | beton |
+| <img src="previews/handlauf.png" width="128" alt="Handlauf"> | **Handlauf**<br>`handlauf` | 524 / 2500 | 1,000 × 0,082 × 0,100<br>(T und H mit Wandhaltern) | holz, metall |
+| <img src="previews/heizungsrohr.png" width="128" alt="Heizungsrohr"> | **Heizungsrohr**<br>`heizungsrohr` | 158 / 2500 | 0,026 × 0,043 × 1,000<br>(B und T mit Rohrschelle) | lack, plastik |
+| <img src="previews/rohr_keller.png" width="128" alt="Kellerrohr"> | **Kellerrohr**<br>`rohr_keller` | 292 / 2500 | 1,000 × 0,060 × 0,040<br>(T und H mit Rohrschellen) | metall |
+
+### Kram: Flur
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/schuhe_sneaker.png" width="128" alt="Sneaker (Paar)"> | **Sneaker (Paar)**<br>`schuhe_sneaker` | 540 / 600 | 0,26 × 0,28 × 0,11 | gummi, leder, stoff |
+| <img src="previews/schuhe_stiefel.png" width="128" alt="Winterstiefel (Paar)"> | **Winterstiefel (Paar)**<br>`schuhe_stiefel` | 580 / 600 | 0,27 × 0,29 × 0,33 | gummi, leder, stoff |
+| <img src="previews/hausschuhe.png" width="128" alt="Hausschuhe"> | **Hausschuhe**<br>`hausschuhe` | 320 / 600 | 0,227 × 0,273 × 0,074 | gummi, stoff |
+| <img src="previews/regenschirm.png" width="128" alt="Regenschirm (angelehnt)"> | **Regenschirm (angelehnt)**<br>`regenschirm` | 562 / 2500 | 0,056 × 0,326 × 0,875 | holz, metall, plastik, stoff |
+| <img src="previews/post_stapel.png" width="128" alt="Post"> | **Post**<br>`post_stapel` | 67 / 600 | 0,244 × 0,178 × 0,018 | papier, schild |
+
+### Kram: Küche
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/obstschale.png" width="128" alt="Obstschale"> | **Obstschale**<br>`obstschale` | 570 / 600 | 0,27 × 0,27 × 0,12 | keramik, pflanze |
+| <img src="previews/kaffeemaschine.png" width="128" alt="Filterkaffeemaschine"> | **Filterkaffeemaschine**<br>`kaffeemaschine` | 562 / 600 | 0,20 × 0,24 × 0,33 | glas, metall, plastik |
+| <img src="previews/kuechenrolle.png" width="128" alt="Küchenrolle"> | **Küchenrolle**<br>`kuechenrolle` | 540 / 600 | 0,14 × 0,14 × 0,32 | holz, metall, papier |
+| <img src="previews/geschirrtuch.png" width="128" alt="Geschirrtuch (über dem Griff)"> | **Geschirrtuch (über dem Griff)**<br>`geschirrtuch` | 336 / 2500 | 0,220 × 0,045 × 0,396 | stoff |
+| <img src="previews/spuelmittel.png" width="128" alt="Spülmittel"> | **Spülmittel**<br>`spuelmittel` | 262 / 600 | 0,068 × 0,046 × 0,220 | plastik, schild |
+| <img src="previews/schneidebrett.png" width="128" alt="Schneidebrett"> | **Schneidebrett**<br>`schneidebrett` | 252 / 2500 | 0,400 × 0,250 × 0,022 | holz |
+| <img src="previews/tasse.png" width="128" alt="Becher"> | **Becher**<br>`tasse` | 288 / 600 | 0,114 × 0,078 × 0,095 | keramik, pflanze |
+| <img src="previews/gewuerzregal.png" width="128" alt="Gewürzregal"> | **Gewürzregal**<br>`gewuerzregal` | 1706 / 2500 | 0,400 × 0,090 × 0,250 | glas, holz, metall, pflanze |
+| <img src="previews/wandkalender.png" width="128" alt="Wandkalender"> | **Wandkalender**<br>`wandkalender` | 348 / 2500 | 0,300 × 0,010 × 0,450 | metall, papier, schild |
+| <img src="previews/kraeutertopf.png" width="128" alt="Kräutertopf"> | **Kräutertopf**<br>`kraeutertopf` | 463 / 600 | 0,13 × 0,14 × 0,20 | keramik, pflanze |
+| <img src="previews/geschirr_spuele.png" width="128" alt="Geschirr in der Spüle"> | **Geschirr in der Spüle**<br>`geschirr_spuele` | 456 / 2500 | 0,357 × 0,253 × 0,098 | keramik, pflanze |
+| <img src="previews/brotkasten.png" width="128" alt="Brotkasten"> | **Brotkasten**<br>`brotkasten` | 198 / 2500 | 0,40 × 0,28 × 0,21 | holz, lack, plastik |
+
+### Kram: Wohnzimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/kissen_sofa.png" width="128" alt="Sofakissen"> | **Sofakissen**<br>`kissen_sofa` | 220 / 2500 | 0,47 × 0,14 × 0,47 | stoff |
+| <img src="previews/decke_gefaltet.png" width="128" alt="Gefaltete Decke"> | **Gefaltete Decke**<br>`decke_gefaltet` | 518 / 2500 | 0,415 × 0,351 × 0,093 | stoff |
+| <img src="previews/zeitschriften.png" width="128" alt="Zeitschriften"> | **Zeitschriften**<br>`zeitschriften` | 42 / 600 | 0,275 × 0,325 × 0,021 | papier, schild |
+| <img src="previews/vase_blumen.png" width="128" alt="Vase mit Blumen"> | **Vase mit Blumen**<br>`vase_blumen` | 856 / 2500 | 0,23 × 0,24 × 0,43 | keramik, pflanze |
+| <img src="previews/fotorahmen_tisch.png" width="128" alt="Fotorahmen"> | **Fotorahmen**<br>`fotorahmen_tisch` | 56 / 600 | 0,150 × 0,078 × 0,196 | holz, papier, schild |
+| <img src="previews/spielkonsole.png" width="128" alt="Spielkonsole"> | **Spielkonsole**<br>`spielkonsole` | 160 / 600 | 0,300 × 0,250 × 0,061 | plastik |
+| <img src="previews/controller.png" width="128" alt="Controller"> | **Controller**<br>`controller` | 388 / 600 | 0,150 × 0,079 × 0,048 | gummi, plastik |
+| <img src="previews/lautsprecher.png" width="128" alt="Lautsprecher"> | **Lautsprecher**<br>`lautsprecher` | 414 / 600 | 0,15 × 0,23 × 0,30 | holz, metall, plastik |
+| <img src="previews/kabel_boden.png" width="128" alt="Kabel (2 m)"> | **Kabel (2 m)**<br>`kabel_boden` | 664 / 2500 | 1,020 × 0,445 × 0,022 | metall, plastik |
+| <img src="previews/gardine.png" width="128" alt="Gardine (Store)"> | **Gardine (Store)**<br>`gardine` | 1568 / 2500 | 1,400 × 0,053 × 2,300 | stoff |
+
+### Kram: Dein Zimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/kleidung_haufen.png" width="128" alt="Kleiderhaufen"> | **Kleiderhaufen**<br>`kleidung_haufen` | 418 / 2500 | 0,53 × 0,33 × 0,18 | stoff |
+| <img src="previews/ball.png" width="128" alt="Fußball"> | **Fußball**<br>`ball` | 528 / 600 | 0,22 × 0,22 × 0,22 | leder |
+| <img src="previews/kopfhoerer.png" width="128" alt="Kopfhörer"> | **Kopfhörer**<br>`kopfhoerer` | 532 / 600 | 0,216 × 0,154 × 0,091 | leder, metall, plastik |
+| <img src="previews/lichterkette.png" width="128" alt="Lichterkette (2 m)"> | **Lichterkette (2 m)**<br>`lichterkette` | 1528 / 2500 | 2,001 × 0,022 × 0,177 | leuchtend, plastik |
+| <img src="previews/getraenkedose.png" width="128" alt="Getränkedose"> | **Getränkedose**<br>`getraenkedose` | 324 / 600 | 0,066 × 0,066 × 0,115 | lack, metall |
+| <img src="previews/chipstuete.png" width="128" alt="Chipstüte"> | **Chipstüte**<br>`chipstuete` | 234 / 600 | 0,186 × 0,258 × 0,060 | plastik, schild |
+| <img src="previews/spielzeugkiste.png" width="128" alt="Spielzeugkiste"> | **Spielzeugkiste**<br>`spielzeugkiste` | 530 / 2500 | 0,50 × 0,35 × 0,34 | holz, lack, plastik |
+| <img src="previews/schulbuecher.png" width="128" alt="Schulbücher"> | **Schulbücher**<br>`schulbuecher` | 184 / 600 | 0,270 × 0,226 × 0,095 | papier |
+| <img src="previews/turnschuhe.png" width="128" alt="Turnschuhe (Paar)"> | **Turnschuhe (Paar)**<br>`turnschuhe` | 540 / 600 | 0,26 × 0,28 × 0,11 | gummi, stoff |
+| <img src="previews/kissen_bett.png" width="128" alt="Kopfkissen"> | **Kopfkissen**<br>`kissen_bett` | 124 / 2500 | 0,62 × 0,42 × 0,10 | stoff |
+
+### Kram: Schlafzimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/waeschekorb.png" width="128" alt="Wäschekorb"> | **Wäschekorb**<br>`waeschekorb` | 536 / 2500 | 0,43 × 0,34 × 0,52 | plastik, stoff |
+| <img src="previews/bademantel.png" width="128" alt="Bademantel (hängend)"> | **Bademantel (hängend)**<br>`bademantel` | 463 / 2500 | 0,73 × 0,15 × 1,10 | stoff |
+| <img src="previews/buch_offen.png" width="128" alt="Offenes Buch"> | **Offenes Buch**<br>`buch_offen` | 28 / 600 | 0,300 × 0,200 × 0,034 | papier, stoff |
+| <img src="previews/brille.png" width="128" alt="Brille"> | **Brille**<br>`brille` | 272 / 600 | 0,124 × 0,077 × 0,018 | glas, metall, plastik |
+
+### Kram: Bad und Gäste-WC
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/zahnputzbecher.png" width="128" alt="Zahnputzbecher"> | **Zahnputzbecher**<br>`zahnputzbecher` | 328 / 600 | 0,079 × 0,078 × 0,195 | keramik, plastik |
+| <img src="previews/seifenspender.png" width="128" alt="Seifenspender"> | **Seifenspender**<br>`seifenspender` | 306 / 600 | 0,066 × 0,068 × 0,174 | chrom, keramik, plastik |
+| <img src="previews/shampoo.png" width="128" alt="Shampoo (3 Flaschen)"> | **Shampoo (3 Flaschen)**<br>`shampoo` | 474 / 600 | 0,210 × 0,043 × 0,221 | plastik, schild |
+| <img src="previews/klopapierhalter.png" width="128" alt="Klopapierhalter"> | **Klopapierhalter**<br>`klopapierhalter` | 352 / 600 | 0,15 × 0,13 × 0,17 | chrom, papier |
+| <img src="previews/badematte.png" width="128" alt="Badematte"> | **Badematte**<br>`badematte` | 196 / 2500 | 0,800 × 0,500 × 0,015 | teppich |
+| <img src="previews/handtuch_gefaltet.png" width="128" alt="Handtuch (gefaltet)"> | **Handtuch (gefaltet)**<br>`handtuch_gefaltet` | 76 / 600 | 0,300 × 0,259 × 0,098 | stoff |
+
+### Kram: Arbeitszimmer
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/drucker.png" width="128" alt="Drucker"> | **Drucker**<br>`drucker` | 298 / 2500 | 0,42 × 0,41 × 0,28 | papier, plastik |
+| <img src="previews/laptop.png" width="128" alt="Laptop (aufgeklappt)"> | **Laptop (aufgeklappt)**<br>`laptop` | 392 / 600 | 0,33 × 0,27 × 0,23 | leuchtend, metall, plastik |
+| <img src="previews/ordner_reihe.png" width="128" alt="Ordner (5)"> | **Ordner (5)**<br>`ordner_reihe` | 380 / 2500 | 0,40 × 0,29 × 0,33 | papier, plastik, schild |
+| <img src="previews/papierstapel.png" width="128" alt="Papierstapel"> | **Papierstapel**<br>`papierstapel` | 86 / 600 | 0,225 × 0,315 × 0,050 | metall, papier, schild |
+| <img src="previews/schreibtischlampe.png" width="128" alt="Schreibtischlampe"> | **Schreibtischlampe**<br>`schreibtischlampe` | 740 / 2500 | 0,15 × 0,36 × 0,41 | leuchtend, metall |
+| <img src="previews/stiftebecher.png" width="128" alt="Stiftebecher"> | **Stiftebecher**<br>`stiftebecher` | 364 / 600 | 0,072 × 0,072 × 0,177 | holz, metall, plastik |
+
+### Kram: Keller
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/werkzeugwand.png" width="128" alt="Werkzeugwand"> | **Werkzeugwand**<br>`werkzeugwand` | 918 / 2500 | 1,000 × 0,065 × 0,600 | holz, metall, plastik |
+| <img src="previews/farbeimer.png" width="128" alt="Farbeimer"> | **Farbeimer**<br>`farbeimer` | 418 / 2500 | 0,30 × 0,30 × 0,35 | lack, metall, plastik, schild |
+| <img src="previews/klappleiter.png" width="128" alt="Klappleiter"> | **Klappleiter**<br>`klappleiter` | 716 / 2500 | 0,46 × 0,72 × 1,22 | gummi, metall, plastik |
+| <img src="previews/waeschestaender.png" width="128" alt="Wäscheständer"> | **Wäscheständer**<br>`waeschestaender` | 944 / 2500 | 1,10 × 0,52 × 0,89 | lack, stoff |
+| <img src="previews/eimer_mopp.png" width="128" alt="Eimer mit Mopp"> | **Eimer mit Mopp**<br>`eimer_mopp` | 530 / 2500 | 0,35 × 0,27 × 1,20 | glas, metall, plastik, stoff |
+| <img src="previews/staubsauger.png" width="128" alt="Staubsauger"> | **Staubsauger**<br>`staubsauger` | 464 / 2500 | 0,34 × 0,49 × 0,85 | metall, plastik |
+| <img src="previews/getraenkekiste.png" width="128" alt="Getränkekiste"> | **Getränkekiste**<br>`getraenkekiste` | 1372 / 2500 | 0,40 × 0,30 × 0,29 | glas, metall, plastik |
+| <img src="previews/einmachglaeser.png" width="128" alt="Einmachgläser"> | **Einmachgläser**<br>`einmachglaeser` | 552 / 600 | 0,298 × 0,092 × 0,179 | glas, gummi, metall, pflanze |
+| <img src="previews/konserven.png" width="128" alt="Konserven"> | **Konserven**<br>`konserven` | 432 / 600 | 0,172 × 0,072 × 0,209 | metall, papier |
+| <img src="previews/kartoffelsack.png" width="128" alt="Kartoffelsack"> | **Kartoffelsack**<br>`kartoffelsack` | 444 / 2500 | 0,48 × 0,32 × 0,45 | pflanze, stoff |
+| <img src="previews/stromzaehler.png" width="128" alt="Stromzähler"> | **Stromzähler**<br>`stromzaehler` | 142 / 2500 | 0,30 × 0,16 × 0,45 | glas, metall, plastik, schild |
+
+### Kram: Dachboden
+
+| Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
+|---|---|---:|---|---|
+| <img src="previews/schaukelpferd.png" width="128" alt="Schaukelpferd"> | **Schaukelpferd**<br>`schaukelpferd` | 886 / 2500 | 0,34 × 0,85 × 0,73 | holz, leder, stoff |
+| <img src="previews/kisten_stapel.png" width="128" alt="Kistenstapel"> | **Kistenstapel**<br>`kisten_stapel` | 156 / 2500 | 0,61 × 0,46 × 0,80 | papier, plastik, schild |
+| <img src="previews/stehlampe_alt.png" width="128" alt="Alte Stehlampe (ohne Schirm)"> | **Alte Stehlampe (ohne Schirm)**<br>`stehlampe_alt` | 1200 / 2500 | 0,33 × 0,33 × 1,66 | leuchtend, metall, plastik |
+| <img src="previews/bilderrahmen_alt.png" width="128" alt="Alter Bilderrahmen (angelehnt)"> | **Alter Bilderrahmen (angelehnt)**<br>`bilderrahmen_alt` | 84 / 2500 | 0,60 × 0,20 × 0,79 | holz, metall, schild |
 <!-- /MODELLE -->
 
 ## Skripte

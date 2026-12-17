@@ -205,6 +205,122 @@ _LISTE = [
     _m("baum", "Kahler Baum", B_DRAUSSEN, "frei", 700, (2.50, 2.50, 5.00)),
 ]
 
+ALT_IDS = [mid for mid, _ in _LISTE]
+
+# --- Neu (Punkt 4): Bauteile und Kram ---------------------------------------------------------------
+# Bauteile: Ursprung unten in der Mitte der Wandseite (Wand bei Y = 0, Vorderseite −Y); die Deckenleiste hat ihren
+# Ursprung oben. Kram: Ursprung unten in der Mitte; was an der Wand hängt oder lehnt, liegt mit der Rückseite auf
+# Y = 0. Die Lichterkette hat ihren Ursprung am linken Ende (oben). Größen B × T × H (X × Y × Z) in Metern.
+B_BAUTEILE = "Bauteile"
+B_K_FLUR = "Kram: Flur"
+B_K_KUECHE = "Kram: Küche"
+B_K_WOHN = "Kram: Wohnzimmer"
+B_K_KIND = "Kram: Dein Zimmer"
+B_K_SCHLAF = "Kram: Schlafzimmer"
+B_K_BAD = "Kram: Bad und Gäste-WC"
+B_K_ARBEIT = "Kram: Arbeitszimmer"
+B_K_KELLER = "Kram: Keller"
+B_K_DACH = "Kram: Dachboden"
+
+_NEU = [
+    # --- Bauteile --------------------------------------------------------------------------------------
+    _m("sockelleiste", "Sockelleiste", B_BAUTEILE, "wand", 0, (1.00, 0.015, 0.06), z0=0.0),
+    _m("sockelleiste_holz", "Sockelleiste Holz", B_BAUTEILE, "wand", 0, (1.00, 0.015, 0.06), z0=0.0),
+    _m("sockelleiste_fliese", "Sockelfliese", B_BAUTEILE, "wand", 0, (1.00, 0.01, 0.08), z0=0.0),
+    _m("deckenleiste", "Deckenleiste (Stuck)", B_BAUTEILE, "wand", 0, (1.00, 0.08, 0.08), z1=0.0),
+    _m("fensterbank_innen", "Fensterbank innen", B_BAUTEILE, "wand", 0, (1.40, 0.22, 0.03), z0=0.0),
+    _m("fensterbank_aussen", "Fensterbank außen", B_BAUTEILE, "wand", 0, (1.40, 0.18, 0.02), z0=0.0, tol=0.3,
+       hinweis="H mit Tropfkante"),
+    _m("treppenstufe_holz", "Treppenstufe Holz", B_BAUTEILE, "wand", 0, (1.00, 0.30, 0.04), z0=0.0),
+    _m("treppenstufe_beton", "Treppenstufe Beton", B_BAUTEILE, "wand", 0, (1.00, 0.28, 0.18), z0=0.0),
+    _m("handlauf", "Handlauf", B_BAUTEILE, "wand", 0, (1, 0.082, 0.1), z0=0.0, tol=0.3,
+       hinweis="T und H mit Wandhaltern"),
+    _m("heizungsrohr", "Heizungsrohr", B_BAUTEILE, "wand", 0, (0.026, 0.043, 1), z0=0.0, tol=0.3,
+       hinweis="B und T mit Rohrschelle"),
+    _m("rohr_keller", "Kellerrohr", B_BAUTEILE, "wand", 0, (1, 0.06, 0.04), z0=0.0, tol=0.3,
+       hinweis="T und H mit Rohrschellen"),
+    # --- Kram: Flur ------------------------------------------------------------------------------------
+    _m("schuhe_sneaker", "Sneaker (Paar)", B_K_FLUR, "frei", 0, (0.30, 0.28, 0.12), tol=0.15),
+    _m("schuhe_stiefel", "Winterstiefel (Paar)", B_K_FLUR, "frei", 0, (0.265, 0.295, 0.332), tol=0.15),
+    _m("hausschuhe", "Hausschuhe", B_K_FLUR, "frei", 0, (0.227, 0.273, 0.074), tol=0.2),
+    _m("regenschirm", "Regenschirm (angelehnt)", B_K_FLUR, "wand", 0, (0.056, 0.326, 0.9), z0=0.0, tol=0.3),
+    _m("post_stapel", "Post", B_K_FLUR, "frei", 0, (0.244, 0.178, 0.018), tol=0.3),
+    # --- Kram: Küche -----------------------------------------------------------------------------------
+    _m("obstschale", "Obstschale", B_K_KUECHE, "frei", 0, (0.28, 0.28, 0.14), tol=0.2),
+    _m("kaffeemaschine", "Filterkaffeemaschine", B_K_KUECHE, "frei", 0, (0.2, 0.241, 0.33), tol=0.15),
+    _m("kuechenrolle", "Küchenrolle", B_K_KUECHE, "frei", 0, (0.138, 0.139, 0.323), tol=0.15),
+    _m("geschirrtuch", "Geschirrtuch (über dem Griff)", B_K_KUECHE, "wand", 0, (0.22, 0.045, 0.396), z0=0.0, tol=0.3),
+    _m("spuelmittel", "Spülmittel", B_K_KUECHE, "frei", 0, (0.068, 0.046, 0.22), tol=0.2),
+    _m("schneidebrett", "Schneidebrett", B_K_KUECHE, "frei", 0, (0.4, 0.25, 0.022), tol=0.15),
+    _m("tasse", "Becher", B_K_KUECHE, "frei", 0, (0.114, 0.078, 0.095), tol=0.2),
+    _m("gewuerzregal", "Gewürzregal", B_K_KUECHE, "wand", 0, (0.4, 0.09, 0.25), z0=0.0, tol=0.2),
+    _m("wandkalender", "Wandkalender", B_K_KUECHE, "wand", 0, (0.3, 0.01, 0.45), z0=0.0, tol=0.2),
+    _m("kraeutertopf", "Kräutertopf", B_K_KUECHE, "frei", 0, (0.13, 0.138, 0.198), tol=0.25),
+    _m("geschirr_spuele", "Geschirr in der Spüle", B_K_KUECHE, "frei", 0, (0.357, 0.253, 0.098), tol=0.25),
+    _m("brotkasten", "Brotkasten", B_K_KUECHE, "frei", 0, (0.4, 0.284, 0.215), tol=0.15),
+    # --- Kram: Wohnzimmer ------------------------------------------------------------------------------
+    _m("kissen_sofa", "Sofakissen", B_K_WOHN, "frei", 0, (0.45, 0.15, 0.45), tol=0.15),
+    _m("decke_gefaltet", "Gefaltete Decke", B_K_WOHN, "frei", 0, (0.415, 0.351, 0.093), tol=0.2),
+    _m("zeitschriften", "Zeitschriften", B_K_WOHN, "frei", 0, (0.275, 0.325, 0.021), tol=0.3),
+    _m("vase_blumen", "Vase mit Blumen", B_K_WOHN, "frei", 0, (0.228, 0.238, 0.43), tol=0.3),
+    _m("fotorahmen_tisch", "Fotorahmen", B_K_WOHN, "frei", 0, (0.15, 0.078, 0.196), tol=0.25),
+    _m("spielkonsole", "Spielkonsole", B_K_WOHN, "frei", 0, (0.3, 0.25, 0.061), tol=0.15),
+    _m("controller", "Controller", B_K_WOHN, "frei", 0, (0.15, 0.079, 0.048), tol=0.2),
+    _m("lautsprecher", "Lautsprecher", B_K_WOHN, "frei", 0, (0.15, 0.234, 0.3), tol=0.15),
+    _m("kabel_boden", "Kabel (2 m)", B_K_WOHN, "frei", 0, (1.02, 0.445, 0.022), tol=0.4),
+    _m("gardine", "Gardine (Store)", B_K_WOHN, "wand", 0, (1.40, 0.06, 2.30), z0=0.0, tol=0.15),
+    # --- Kram: Dein Zimmer -----------------------------------------------------------------------------
+    _m("kleidung_haufen", "Kleiderhaufen", B_K_KIND, "frei", 0, (0.532, 0.334, 0.177), tol=0.3),
+    _m("ball", "Fußball", B_K_KIND, "frei", 0, (0.22, 0.22, 0.22), tol=0.05),
+    _m("kopfhoerer", "Kopfhörer", B_K_KIND, "frei", 0, (0.216, 0.154, 0.091), tol=0.25),
+    _m("lichterkette", "Lichterkette (2 m)", B_K_KIND, "kette", 0, (2.00, 0.03, 0.15), emit=(1.5,), tol=0.4),
+    _m("getraenkedose", "Getränkedose", B_K_KIND, "frei", 0, (0.066, 0.066, 0.115), tol=0.1),
+    _m("chipstuete", "Chipstüte", B_K_KIND, "frei", 0, (0.186, 0.258, 0.059), tol=0.25),
+    _m("spielzeugkiste", "Spielzeugkiste", B_K_KIND, "frei", 0, (0.5, 0.35, 0.345), tol=0.2),
+    _m("schulbuecher", "Schulbücher", B_K_KIND, "frei", 0, (0.27, 0.226, 0.095), tol=0.25),
+    _m("turnschuhe", "Turnschuhe (Paar)", B_K_KIND, "frei", 0, (0.26, 0.281, 0.114), tol=0.15),
+    _m("kissen_bett", "Kopfkissen", B_K_KIND, "frei", 0, (0.62, 0.42, 0.1), tol=0.15),
+    # --- Kram: Schlafzimmer ----------------------------------------------------------------------------
+    _m("waeschekorb", "Wäschekorb", B_K_SCHLAF, "frei", 0, (0.435, 0.339, 0.522), tol=0.15),
+    _m("bademantel", "Bademantel (hängend)", B_K_SCHLAF, "wand", 0, (0.73, 0.147, 1.104), z0=0.0, tol=0.25),
+    _m("buch_offen", "Offenes Buch", B_K_SCHLAF, "frei", 0, (0.3, 0.2, 0.034), tol=0.3),
+    _m("brille", "Brille", B_K_SCHLAF, "frei", 0, (0.124, 0.077, 0.018), tol=0.3),
+    # --- Kram: Bad und Gäste-WC ------------------------------------------------------------------------
+    _m("zahnputzbecher", "Zahnputzbecher", B_K_BAD, "frei", 0, (0.079, 0.078, 0.195), tol=0.25),
+    _m("seifenspender", "Seifenspender", B_K_BAD, "frei", 0, (0.066, 0.068, 0.174), tol=0.25),
+    _m("shampoo", "Shampoo (3 Flaschen)", B_K_BAD, "frei", 0, (0.21, 0.043, 0.221), tol=0.25),
+    _m("klopapierhalter", "Klopapierhalter", B_K_BAD, "wand", 0, (0.15, 0.123, 0.169), z0=0.0, tol=0.25),
+    _m("badematte", "Badematte", B_K_BAD, "frei", 0, (0.80, 0.50, 0.015), tol=0.2),
+    _m("handtuch_gefaltet", "Handtuch (gefaltet)", B_K_BAD, "frei", 0, (0.3, 0.259, 0.098), tol=0.2),
+    # --- Kram: Arbeitszimmer ---------------------------------------------------------------------------
+    _m("drucker", "Drucker", B_K_ARBEIT, "frei", 0, (0.42, 0.415, 0.275), tol=0.15),
+    _m("laptop", "Laptop (aufgeklappt)", B_K_ARBEIT, "frei", 0, (0.33, 0.269, 0.228), emit=(1.2,), tol=0.15),
+    _m("ordner_reihe", "Ordner (5)", B_K_ARBEIT, "frei", 0, (0.401, 0.291, 0.325), tol=0.15),
+    _m("papierstapel", "Papierstapel", B_K_ARBEIT, "frei", 0, (0.225, 0.315, 0.05), tol=0.2),
+    _m("schreibtischlampe", "Schreibtischlampe", B_K_ARBEIT, "frei", 0, (0.154, 0.358, 0.41), emit=(0,), tol=0.25),
+    _m("stiftebecher", "Stiftebecher", B_K_ARBEIT, "frei", 0, (0.072, 0.072, 0.177), tol=0.25),
+    # --- Kram: Keller ----------------------------------------------------------------------------------
+    _m("werkzeugwand", "Werkzeugwand", B_K_KELLER, "wand", 0, (1, 0.065, 0.6), z0=0.0, tol=0.25),
+    _m("farbeimer", "Farbeimer", B_K_KELLER, "frei", 0, (0.302, 0.3, 0.355), tol=0.15),
+    _m("klappleiter", "Klappleiter", B_K_KELLER, "frei", 0, (0.46, 0.72, 1.218), tol=0.2),
+    _m("waeschestaender", "Wäscheständer", B_K_KELLER, "frei", 0, (1.1, 0.518, 0.893), tol=0.2),
+    _m("eimer_mopp", "Eimer mit Mopp", B_K_KELLER, "frei", 0, (0.346, 0.266, 1.202), tol=0.25),
+    _m("staubsauger", "Staubsauger", B_K_KELLER, "frei", 0, (0.34, 0.49, 0.85), tol=0.25),
+    _m("getraenkekiste", "Getränkekiste", B_K_KELLER, "frei", 0, (0.4, 0.3, 0.293), tol=0.15),
+    _m("einmachglaeser", "Einmachgläser", B_K_KELLER, "frei", 0, (0.298, 0.092, 0.179), tol=0.25),
+    _m("konserven", "Konserven", B_K_KELLER, "frei", 0, (0.172, 0.072, 0.209), tol=0.3),
+    _m("kartoffelsack", "Kartoffelsack", B_K_KELLER, "frei", 0, (0.484, 0.322, 0.45), tol=0.2),
+    _m("stromzaehler", "Stromzähler", B_K_KELLER, "wand", 0, (0.3, 0.164, 0.45), z0=0.0, tol=0.2),
+    # --- Kram: Dachboden -------------------------------------------------------------------------------
+    _m("schaukelpferd", "Schaukelpferd", B_K_DACH, "frei", 0, (0.34, 0.847, 0.732), tol=0.2),
+    _m("kisten_stapel", "Kistenstapel", B_K_DACH, "frei", 0, (0.606, 0.455, 0.802), tol=0.2),
+    _m("stehlampe_alt", "Alte Stehlampe (ohne Schirm)", B_K_DACH, "frei", 0, (0.326, 0.326, 1.655), emit=(0,),
+       tol=0.25),
+    _m("bilderrahmen_alt", "Alter Bilderrahmen (angelehnt)", B_K_DACH, "wand", 0, (0.6, 0.203, 0.786), z0=0.0,
+       tol=0.25),
+]
+_LISTE = _LISTE + _NEU
+
 SPEZ = dict(_LISTE)
 REIHENFOLGE = [mid for mid, _ in _LISTE]
 
@@ -212,8 +328,12 @@ REIHENFOLGE = [mid for mid, _ in _LISTE]
 # in models.json (Türen/Fenster/Licht, Küche, Kleinteile, Aufheben, Lebewesen, Flur, Bad, Schlafzimmer) und
 # models_zimmer.json (Kinderzimmer, Wohnzimmer, Keller, Dachboden, Draußen); ids bleiben gleich.
 DATEI_FUER_BLOCK = {B_KIND: "models_zimmer.json", B_WOHN: "models_zimmer.json", B_KELLER: "models_zimmer.json",
-                    B_DACH: "models_zimmer.json", B_DRAUSSEN: "models_zimmer.json"}
-ALT = set(SPEZ)
+                    B_DACH: "models_zimmer.json", B_DRAUSSEN: "models_zimmer.json",
+                    B_BAUTEILE: "models_bauteile.json",
+                    B_K_FLUR: "models_kram.json", B_K_KUECHE: "models_kram.json", B_K_WOHN: "models_kram.json",
+                    B_K_KIND: "models_kram.json", B_K_SCHLAF: "models_kram.json", B_K_BAD: "models_kram.json",
+                    B_K_ARBEIT: "models_kram.json", B_K_KELLER: "models_kram.json", B_K_DACH: "models_kram.json"}
+ALT = set(ALT_IDS)
 for _mid in SPEZ:
     SPEZ[_mid]["datei"] = DATEI_FUER_BLOCK.get(SPEZ[_mid]["block"], "models.json")
 
@@ -234,7 +354,9 @@ _hoechstwerte()
 
 # Reihenfolge der Abschnitte in der README
 BLOECKE = [B_TUEREN, B_KIND, B_SCHLAF, B_BAD, B_FLUR, B_KUECHE, B_KLEIN, B_WOHN, B_KELLER,
-           B_DACH, B_DRAUSSEN, B_AUFHEBEN, B_LEBEN]
+           B_DACH, B_DRAUSSEN, B_AUFHEBEN, B_LEBEN,
+           B_BAUTEILE, B_K_FLUR, B_K_KUECHE, B_K_WOHN, B_K_KIND, B_K_SCHLAF, B_K_BAD, B_K_ARBEIT, B_K_KELLER,
+           B_K_DACH]
 
 
 def ids_im_block(*bloecke):
@@ -266,6 +388,8 @@ def soll_box(mid):
         return (-0.50, -t / 2, 0.0, 0.50, t / 2, 1.62)
     if art == "leiter":
         return (-hb, -1.30, 0.0, hb, 0.0, DECKE)
+    if art == "kette":
+        return (0.0, -t / 2, -h, b, t / 2, 0.0)
     raise ValueError(art)
 
 

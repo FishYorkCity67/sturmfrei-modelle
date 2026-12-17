@@ -1067,6 +1067,34 @@ class Modell:
                 else:
                     l[uvl].uv = (u, v)
 
+    def ausrichten(self, x="mitte", y=None, z="unten"):
+        """Alles verschieben: x = "mitte" | "links" (kleinstes X = 0); y = None | "mitte" | "hinten" (größtes Y = 0);
+        z = "unten" (kleinstes Z = 0) | "oben" (größtes Z = 0). Auf ganze Millimeter, wie der Export rundet."""
+        if not self.bm.verts:
+            return
+        co = [v.co for v in self.bm.verts]
+        d = [0.0, 0.0, 0.0]
+        if x == "mitte":
+            d[0] = -(min(c.x for c in co) + max(c.x for c in co)) / 2
+        elif x == "links":
+            d[0] = -min(c.x for c in co)
+        if y == "mitte":
+            d[1] = -(min(c.y for c in co) + max(c.y for c in co)) / 2
+        elif y == "hinten":
+            d[1] = -max(c.y for c in co)
+        if z == "unten":
+            d[2] = -min(c.z for c in co)
+        elif z == "oben":
+            d[2] = -max(c.z for c in co)
+        # auf ganze mm: die Kante liegt nach dem Runden genau auf 0
+        for i in range(3):
+            if d[i]:
+                d[i] = round(d[i] * 1000) / 1000 if i == 0 and x == "mitte" else d[i]
+        for v in self.bm.verts:
+            v.co.x += d[0]
+            v.co.y += d[1]
+            v.co.z += d[2]
+
     def zentrieren(self):
         """Grundfläche (Begrenzungsrechteck in XY) mittig um den Ursprung legen."""
         if not self.bm.verts:
