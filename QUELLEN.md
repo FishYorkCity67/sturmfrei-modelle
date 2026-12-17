@@ -35,6 +35,11 @@ Lizenztexte: Poly Haven <https://polyhaven.com/license> · ambientCG <https://do
 | `rasen` | Poly Haven Leafy Grass | Charlotte Baglioni | <https://polyhaven.com/a/leafy_grass> | CC0 1.0 | gedeckter Winterton, nass |
 | `asphalt` | Poly Haven Clean Asphalt | Dimitrios Savva | <https://polyhaven.com/a/clean_asphalt> | CC0 1.0 | nass |
 
+## Modelle und Decals
+
+Alle Modelle und die Schmutz-Aufkleber (`texturen/decals.png`) sind selbst erzeugt (Skripte in `scripts/`),
+ohne fremde Modelle oder Bilder.
+
 ## Material-Texturen (`texturen/`)
 
 Alle in Grau umgerechnet (Mittelwert 128), große Helligkeitswolken entfernt.

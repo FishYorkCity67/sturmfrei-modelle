@@ -20,6 +20,8 @@ Texturen stammen aus CC0-Scans (Poly Haven, ambientCG, siehe `QUELLEN.md`) oder 
 | `models_<gruppe>.json` | weitere Modelle (Bauteile, Kram, außen), gleiches Format |
 | `models/<id>.json` | jedes Modell einzeln, gleiches Format |
 | `texturen/<mat>_*.jpg`, `texturen/texturen.json` | Material-Texturen für die Modelle (grau, Normal, Rauheit) |
+| `texturen/decals.png`, `texturen/decals.json` | 16 Schmutz-Aufkleber (Wasserfleck, Fingerspuren, Spinnweben …) |
+| `models_bauteile.json`, `models_kram.json`, `models_aussen.json` | neue Bauteile, Kram für alle Räume, außen |
 | `andockpunkte.json` | wo Türblätter und Schranktüren an ihrem Rahmen sitzen |
 | `previews/<id>.png` | Vorschaubild 512 × 512 |
 | `blender/sturmfrei_modelle.blend` | die Blender-Datei, jedes Modell in einer Collection mit dem Namen der id |

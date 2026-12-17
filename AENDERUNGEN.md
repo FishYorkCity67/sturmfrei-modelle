@@ -2,6 +2,34 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 6: Schmutz-Aufkleber (Decals)
+
+Neue Dateien `texturen/decals.png` (1024 × 1024, RGBA, 4 × 4 Felder à 256 px, 0,45 MB) und
+`texturen/decals.json`, gebaut von `scripts/decals_bauen.py` (alles per Formel, keine fremden Quellen).
+`python pruefen.py` meldet OK. Jedes Feld läuft zum Rand hin ganz durchsichtig aus; Farben sind gerade
+(nicht vormultipliziert) gespeichert. Bild oben = oben an der Wand. Spalte und Zeile zählen ab oben links.
+
+| name | Feld (Spalte, Zeile) | Größe (m) | wofür |
+|---|---|---|---|
+| `wasserfleck` | 0, 0 | 0,8 × 0,8 | Decke: Wasserfleck mit Trockenrändern |
+| `schmutz_wand` | 1, 0 | 1,0 × 0,25 | unten an der Wand, über der Sockelleiste |
+| `kratzer` | 2, 0 | 0,4 × 0,3 | Wand oder Möbelkante |
+| `fingerspuren` | 3, 0 | 0,25 × 0,25 | um den Lichtschalter (Mitte frei für den Schalter) |
+| `bildabdruck` | 0, 1 | 0,45 × 0,55 | heller Fleck eines abgehängten Bildes, mit Nagelloch |
+| `spinnweben` | 1, 1 | 0,4 × 0,4 | Raumecke oben links (Netz geht von der Feldecke oben links aus) |
+| `rostspur` | 2, 1 | 0,2 × 0,6 | unter Rohren, Schrauben, Geländern |
+| `kinderzeichnung` | 3, 1 | 0,4 × 0,4 | Wachsmalstift an der Wand (Haus, Sonne, Baum) |
+| `schimmel` | 0, 2 | 0,5 × 0,5 | Kellerecke |
+| `wasserlauf` | 1, 2 | 0,3 × 0,6 | Laufspuren unter der Fensterbank |
+| `schuhabrieb` | 2, 2 | 0,5 × 0,15 | schwarze Streifen am Sockel |
+| `kaffeefleck` | 3, 2 | 0,15 × 0,15 | Tisch oder Boden |
+| `fussspuren_nass` | 0, 3 | 0,3 × 0,6 | nasse Fußspuren auf Fliesen (Bad, Flur) |
+| `staub` | 1, 3 | 0,6 × 0,6 | Staub in Ecken und unter Möbeln |
+| `klebereste` | 2, 3 | 0,2 × 0,2 | Tesafilm-Reste (Poster abgenommen) |
+| `riss_putz` | 3, 3 | 0,5 × 0,5 | Riss im Putz |
+
+**Damit ist der Auftrag (Punkte 1–6) erledigt.**
+
 ## 2026-12-17 – Punkt 5: außen (13 Modelle)
 
 Neue Datei **`models_aussen.json`** (13 Modelle, 14.046 Dreiecke, 0,80 MB). `python pruefen.py` meldet OK.
