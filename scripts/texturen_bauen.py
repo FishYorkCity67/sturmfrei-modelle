@@ -67,8 +67,29 @@ def bild(p, modus="RGB"):
     im = im.convert(modus)
     a = np.asarray(im, dtype=np.float32) / 255.0
     if a.shape[0] != a.shape[1]:
-        raise ValueError("%s ist nicht quadratisch %s" % (p, a.shape))
+        h, w = a.shape[:2]
+        if abs(h - w) > 0.01 * max(h, w):
+            raise ValueError("%s ist nicht quadratisch %s" % (p, a.shape))
+        a = _quadrat(a, max(h, w))                      # fast quadratisch (z. B. 2048 × 2052): ganz strecken
     return a
+
+
+def _quadrat(a, n):
+    """Periodisches Bild auf n × n strecken (umlaufender Rand, bleibt nahtlos)."""
+    zwei = a.ndim == 2
+    if zwei:
+        a = a[..., None]
+    h, w = a.shape[:2]
+    r = 8
+    p = np.pad(a, ((r, r), (r, r), (0, 0)), mode="wrap")
+    fy, fx = h / n, w / n
+    out = []
+    for c in range(a.shape[2]):
+        im = Image.fromarray(np.ascontiguousarray(p[..., c]).astype(np.float32))
+        box = (r - 4 * fx, r - 4 * fy, r + w + 4 * fx, r + h + 4 * fy)
+        out.append(np.asarray(im.resize((n + 8, n + 8), Image.LANCZOS, box=box), np.float32)[4:4 + n, 4:4 + n])
+    o = np.stack(out, -1)
+    return o[..., 0] if zwei else o
 
 
 def skalieren(a, n):

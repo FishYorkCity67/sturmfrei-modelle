@@ -2,6 +2,39 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 2: Material-Texturen
+
+**Neue Dateien:** `texturen/<mat>_farbe.jpg`, `texturen/<mat>_normal.jpg`, `texturen/<mat>_rau.jpg` für 12 Materialien,
+`texturen/texturen.json`, `scripts/texturen_material.py`. Alle 512 × 512, nahtlos, JPG, jedes höchstens 100 KB
+(zusammen 2,11 MB). `python pruefen.py` meldet OK.
+
+| mat | meter | staerke | Struktur | Streuung Grau | Mittel `_rau` |
+|---|---:|---:|---|---:|---:|
+| `holz` | 1,0 | 0,6 | Nussbaum-Furnier, Maserung **entlang v** | 16,6 | 0,60 |
+| `lack` | 0,5 | 0,3 | Orangenhaut, feine Putzkratzer | 3,4 | 0,35 |
+| `metall` | 0,4 | 0,5 | gebürstet **entlang u**, Kratzer, Wischspuren | 8,0 | 0,45 |
+| `plastik` | 0,5 | 0,4 | leicht fleckig, feine Spritzguss-Narbung | 4,1 | 0,50 |
+| `stoff` | 0,27 | 0,8 | Leinen-Gewebe | 17,8 | 0,95 |
+| `leder` | 0,4 | 0,7 | Narbung mit feinen Falten | 14,0 | 0,50 |
+| `teppich` | 0,35 | 0,8 | Schlingen | 17,7 | 1,00 |
+| `papier` | 0,3 | 0,4 | Fasern, Körnung | 5,0 | 0,90 |
+| `stein` | 0,6 | 0,4 | Granit, gesprenkelt | 21,7 | 0,40 |
+| `keramik` | 0,5 | 0,25 | Glasur, winzige Poren | 2,6 | 0,15 |
+| `gummi` | 0,4 | 0,6 | feine Körnung | 10,2 | 0,85 |
+| `beton` | 1,5 | 0,7 | Beton mit Kratzern | 17,7 | 0,90 |
+
+**Hinweise für den Einbau**
+
+- `_farbe` ist reines Grau mit Mittelwert 128 (Streuung siehe Tabelle, auf der 0–255-Skala). Gedacht ist
+  `Farbe = Teil-Farbe × Bild / 128` (also × 2 bei Werten 0–1), dann bleibt die Teil-Farbe im Mittel gleich.
+- `_rau` hat als Mittelwert genau die Standard-Rauheit des Materials. Hat ein Teil ein eigenes `rau`, passt
+  `rau_teil × bild / mittel` (Mittel siehe Tabelle); ohne `rau` kann das Bild direkt benutzt werden.
+- Die Modelle haben UVs in Metern (Box-Projektion: auf senkrechten Flächen läuft v nach oben). Darum ist die
+  Holzmaserung entlang v gelegt: senkrecht auf Türen, Schränken und Regalseiten; auf Tischplatten läuft sie
+  entlang Y.
+- Material-Texturen für `chrom`, `glas`, `spiegel`, `pflanze`, `buecher`, `schild` und `leuchtend` gibt es
+  nicht (glatt bzw. vom Spiel gezeichnet). `fliese` kann `keramik` benutzen.
+
 ## 2026-12-17 – Punkt 1: Raum-Texturen
 
 **Neue Dateien**

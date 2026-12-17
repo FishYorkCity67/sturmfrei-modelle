@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "texturen": {
+  "holz": {
+   "meter": 1.0,
+   "staerke": 0.6
+  },
+  "lack": {
+   "meter": 0.5,
+   "staerke": 0.3
+  },
+  "metall": {
+   "meter": 0.4,
+   "staerke": 0.5
+  },
+  "plastik": {
+   "meter": 0.5,
+   "staerke": 0.4
+  },
+  "stoff": {
+   "meter": 0.27,
+   "staerke": 0.8
+  },
+  "leder": {
+   "meter": 0.4,
+   "staerke": 0.7
+  },
+  "teppich": {
+   "meter": 0.35,
+   "staerke": 0.8
+  },
+  "papier": {
+   "meter": 0.3,
+   "staerke": 0.4
+  },
+  "stein": {
+   "meter": 0.6,
+   "staerke": 0.4
+  },
+  "keramik": {
+   "meter": 0.5,
+   "staerke": 0.25
+  },
+  "gummi": {
+   "meter": 0.4,
+   "staerke": 0.6
+  },
+  "beton": {
+   "meter": 1.5,
+   "staerke": 0.7
+  }
+ }
+}

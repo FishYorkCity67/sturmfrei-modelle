@@ -34,3 +34,22 @@ Lizenztexte: Poly Haven <https://polyhaven.com/license> · ambientCG <https://do
 | `pflaster` | Poly Haven Concrete Pavers | Amal Kumar | <https://polyhaven.com/a/concrete_pavers> | CC0 1.0 | grau, nass |
 | `rasen` | Poly Haven Leafy Grass | Charlotte Baglioni | <https://polyhaven.com/a/leafy_grass> | CC0 1.0 | gedeckter Winterton, nass |
 | `asphalt` | Poly Haven Clean Asphalt | Dimitrios Savva | <https://polyhaven.com/a/clean_asphalt> | CC0 1.0 | nass |
+
+## Material-Texturen (`texturen/`)
+
+Alle in Grau umgerechnet (Mittelwert 128), große Helligkeitswolken entfernt.
+
+| Textur | Quelle | Autor | Link | Lizenz | was geändert ist |
+|---|---|---|---|---|---|
+| `holz` | Poly Haven Black Walnut Veneer 02 | Jenelle van Heerden | <https://polyhaven.com/a/black_walnut_veneer_02> | CC0 1.0 | grau, um 90° gedreht (Maserung entlang v) |
+| `lack` | – (selbst erzeugt) | – | – | – | Orangenhaut und feine Putzkratzer per Formel |
+| `metall` | – (selbst erzeugt) | – | – | – | gebürstet, Kratzer, Wischspuren per Formel |
+| `plastik` | ambientCG Plastic 018 A | Lennart Demes (ambientCG) | <https://ambientcg.com/a/Plastic018A> | CC0 1.0 | grau, feine Narbung dazu |
+| `stoff` | Poly Haven Rough Linen | Rico Cilliers, colormass | <https://polyhaven.com/a/rough_linen> | CC0 1.0 | grau |
+| `leder` | Poly Haven Brown Leather | Rob Tuytel | <https://polyhaven.com/a/brown_leather> | CC0 1.0 | grau |
+| `teppich` | ambientCG Carpet 016 | Lennart Demes (ambientCG) | <https://ambientcg.com/a/Carpet016> | CC0 1.0 | grau |
+| `papier` | – (selbst erzeugt) | – | – | – | Fasern und Körnung per Formel |
+| `stein` | ambientCG Granite 007 A | Lennart Demes (ambientCG) | <https://ambientcg.com/a/Granite007A> | CC0 1.0 | grau |
+| `keramik` | – (selbst erzeugt) | – | – | – | Glasur-Welligkeit und Poren per Formel |
+| `gummi` | ambientCG Rubber 004 | Lennart Demes (ambientCG) | <https://ambientcg.com/a/Rubber004> | CC0 1.0 | grau |
+| `beton` | Poly Haven Concrete Floor Worn 001 | Dimitrios Savva, Rico Cilliers | <https://polyhaven.com/a/concrete_floor_worn_001> | CC0 1.0 | grau |
