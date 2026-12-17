@@ -20,6 +20,11 @@ ohne Bilddateien, ohne fremde Modelle.
 | `previews/<id>.png` | Vorschaubild 512 × 512 |
 | `blender/sturmfrei_modelle.blend` | die Blender-Datei, jedes Modell in einer Collection mit dem Namen der id |
 | `scripts/` | Bau-, Export- und Prüfskripte (siehe unten) |
+| `texturen/raum/`, `texturen/raum.json` | Texturen für Wände, Böden, Decken und außen (Farbe, Normal, Rauheit) |
+| `pruefen.py` | prüft das ganze Repo nach den Regeln des Auftrags (`python pruefen.py`) |
+| `masse_vorher.json` | Maße aller Modelle vor der Überarbeitung (Vergleich in `pruefen.py`) |
+| `AENDERUNGEN.md` | was wann neu ist |
+| `QUELLEN.md` | fremde Quellen (nur CC0) mit Link und Lizenz |
 
 ## Format
 

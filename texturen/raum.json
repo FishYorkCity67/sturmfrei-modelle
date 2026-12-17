@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "raum": {
+  "wand_raufaser": {
+   "meter": 0.5,
+   "staerke": 0.7
+  },
+  "wand_tapete": {
+   "meter": 1.06,
+   "staerke": 0.45
+  },
+  "wand_farbe_kind": {
+   "meter": 3.0,
+   "staerke": 0.35
+  },
+  "wand_farbe_schlaf": {
+   "meter": 3.0,
+   "staerke": 0.3
+  },
+  "wand_fliese_bad": {
+   "meter": 0.9,
+   "staerke": 0.8
+  },
+  "wand_fliese_kueche": {
+   "meter": 0.6,
+   "staerke": 0.85
+  },
+  "wand_putz_keller": {
+   "meter": 2.5,
+   "staerke": 0.8
+  },
+  "wand_holz_dach": {
+   "meter": 1.89,
+   "staerke": 0.8
+  },
+  "boden_parkett": {
+   "meter": 1.7,
+   "staerke": 0.55
+  },
+  "boden_laminat": {
+   "meter": 1.7,
+   "staerke": 0.45
+  },
+  "boden_teppich": {
+   "meter": 0.35,
+   "staerke": 0.75
+  },
+  "boden_fliese": {
+   "meter": 1.2,
+   "staerke": 0.75
+  },
+  "boden_beton": {
+   "meter": 3.0,
+   "staerke": 0.6
+  },
+  "boden_dielen": {
+   "meter": 2.0,
+   "staerke": 0.85
+  },
+  "decke_putz": {
+   "meter": 2.0,
+   "staerke": 0.5
+  },
+  "decke_beton": {
+   "meter": 2.0,
+   "staerke": 0.6
+  },
+  "fassade_putz": {
+   "meter": 2.0,
+   "staerke": 0.7
+  },
+  "dach_ziegel": {
+   "meter": 4.0,
+   "staerke": 1.0
+  },
+  "pflaster": {
+   "meter": 1.92,
+   "staerke": 0.9
+  },
+  "rasen": {
+   "meter": 2.0,
+   "staerke": 0.8
+  },
+  "asphalt": {
+   "meter": 2.1,
+   "staerke": 0.7
+  }
+ }
+}
