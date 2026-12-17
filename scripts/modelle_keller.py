@@ -147,14 +147,31 @@ def kellerregal(m):
     etikett = material("schild", "papier", "etikett")
     glas = material("glas", "#c9d6dc", "einmachglas", alpha=0.35)
     inhalt = material("plastik", "#b4462e", "eingemachtes")
-    # vier Winkelpfosten (L-Profil), fünf Böden, Kreuzverband hinten
+    gummi = material("gummi", "schwarz")
+    # vier Winkelpfosten (L-Profil) auf Kunststofffüßen, fünf Blechböden, Kreuzverband hinten
     for sx in (-1, 1):
         for sy in (-1, 1):
             prof = [(0.0, 0.0), (0.035, 0.0), (0.035, 0.003), (0.003, 0.003), (0.003, 0.035), (0.0, 0.035)]
-            m.sweep([(sx * 0.60, sy * 0.20, 0.0), (sx * 0.60, sy * 0.20, 1.80)], [(-sx * a, -sy * b) for a, b in prof],
-                    stahl, normale=(0, 1, 0), deckel=(False, True))
+            m.sweep([(sx * 0.60, sy * 0.20, 0.008), (sx * 0.60, sy * 0.20, 1.80)],
+                    [(-sx * a, -sy * b) for a, b in prof], stahl, normale=(0, 1, 0), deckel=(False, True))
+            xa, xb = sorted((sx * 0.60, sx * 0.563))
+            ya, yb = sorted((sy * 0.20, sy * 0.163))
+            m.quader((xa, ya, 0.0), (xb, yb, 0.008), gummi, fase=0.0, ohne="-z")
+    # Böden aus Blech: Oberseite, ringsum 30 mm nach unten gekantet, unten 12 mm Rücklauf nach innen
+    kante = [(0.0, 0.0), (0.0, -0.03), (0.012, -0.03), (0.012, -0.0285), (0.0015, -0.0285), (0.0015, -0.0015)]
+    x0, x1, y0, y1 = -0.597, 0.597, -0.197, 0.197
     for zt in (0.10, 0.52, 0.94, 1.36, 1.80):
-        m.quader((-0.597, -0.197, zt - 0.03), (0.597, 0.197, zt), stahl)
+        m.rf("+z", zt, (x0, x1), (y0, y1), stahl)
+        m.sweep([(x0, y0, zt), (x1, y0, zt), (x1, y1, zt), (x0, y1, zt)], kante, stahl, normale=(0, 0, 1), zu=True,
+                offen=True)
+        m.rf("-z", zt - 0.0015, (x0 + 0.0015, x1 - 0.0015), (y0 + 0.0015, y1 - 0.0015), stahl)
+        # Schrauben an den Pfosten: außen an der Seite, vorne zusätzlich an der Front
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                m.dreh([(0.0045, 0.0), (0.0045, 0.002), (0.0035, 0.003), (0.0, 0.003)], 6, stahl, roh=True,
+                       M=T(sx * 0.60, sy * 0.182, zt - 0.015) @ R(sx * 90, "Y"))
+            m.dreh([(0.0045, 0.0), (0.0045, 0.002), (0.0035, 0.003), (0.0, 0.003)], 6, stahl, roh=True,
+                   M=T(sx * 0.582, -0.20, zt - 0.015) @ R(90, "X"))
     m.stab((-0.58, 0.201, 0.12), (0.58, 0.201, 1.32), 0.02, 0.002, stahl, normale=(0, 1, 0))
     m.stab((0.58, 0.204, 0.12), (-0.58, 0.204, 1.32), 0.02, 0.002, stahl, normale=(0, 1, 0))
     # unten zwei Umzugskartons und eine große Farbdose

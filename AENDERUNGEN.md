@@ -2,6 +2,31 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 3 (Nacharbeit): Schränke, Regale, Geländer, Lampen
+
+Zwölf Modelle einzeln überarbeitet. Größe, Ursprung, Ausrichtung und Andockpunkte bleiben, `python pruefen.py`
+meldet OK. Zusammen jetzt **207 Modelle, 124.561 Dreiecke**; `models.json` 1,86 MB, `models_zimmer.json` 2,03 MB.
+
+| id | Dreiecke vorher → jetzt | was neu ist |
+|---|---:|---|
+| `kleiderschrank` | 826 → 2.939 | Kleidung mit Kragen, schrägen Schultern, runden Kanten und leicht gewelltem Saum (Hemden, Mäntel, eine Hose über dem Hosensteg); Drahthaken um die Stange; zwei leere Holzbügel; runde Stangenhalter; oben gefaltete Pullover, zwei Jeans und eine Stoffbox. Unten bleibt der Schrank frei. |
+| `kleiderschrank_tuer` | 148 → 268 | zwei Topfscharniere auf der Rückseite (2 mm flach, Tiefe jetzt 0,049 statt 0,047) |
+| `spiegelschrank` | 66 → 470 | zwei Spiegeltüren mit 4 mm Glas und gefaster, grünlicher Glaskante; unten eine offene Ablage mit Cremetiegel und Flakon; LED-Leiste unter dem Zwischenboden |
+| `sicherungskasten` | 740 → 1.072 | Reiheneinbaugeräte je 17,5 mm: Hauptschalter (3 Pole), FI-Schutzschalter mit Prüftaste, 15 Leitungsschutzschalter (drei ausgelöst), Blindabdeckungen, dunkle Fuge im Ausschnitt, Aufdrucke, vier Schnellverschlüsse an der Abdeckung |
+| `regal_kind` | 944 → 1.836 | Teddy mit Schnauze, Nase, Augen, Ohren (innen hell), Armen und ausgestreckten Beinen mit Sohlen; Globus mit 23,5° geneigter Achse und halbem Meridian |
+| `kellerregal` | 1.520 → 2.460 | Böden aus gekantetem Blech (von unten hohl, mit Rücklauf), Schrauben an den Pfosten, Kunststofffüße. Breite 1,206 m statt 1,20 m (Schraubenköpfe). |
+| `gelaender_gerade`, `gelaender_treppe` | 216 → 246 | Handlauf mit Griffkehle und runder Oberseite auf einem Obergurt, Untergurt oben gefast, Stäbe 22 mm; anreihbar wie vorher, Handlauf-Oberkante unverändert |
+| `kellerlampe` | 216 → 1.504 | runde Glühbirne (Ø 60 mm) mit E27-Gewindesockel, Fassung mit Rillen und Zugentlastung, runde Deckendose mit Kabeltülle |
+| `nachttischlampe` | 370 → 1.276 | gewölbter Keramikfuß, Fassung mit Drehschalter, Birne, Schirmträger mit Knauf, Schirm mit 32 Segmenten und Messingrändern |
+| `stehlampe` | 850 → 1.696 | Fuß mit Hals, Fassung und Drehschalter neu, birnenförmige Birne, Schirm mit 32 Segmenten und Messingrändern |
+| `deckenlampe` | 352 → 352 | Ring jetzt `lack` statt `metall` (sauber weiß statt gebürstet) |
+
+**Für das Spiel:** `spiegelschrank` hat jetzt ein Teil `leuchtend` (emit 0, die LED-Leiste). Es kann wie die
+Lampen eingeschaltet werden; bleibt es aus, ist es eine weiße Leiste. `spez.py` ist angepasst.
+
+Nicht einzeln verändert, weil schon ausreichend detailliert: `kommode`, `kommode_flur`, `nachttisch`, `tv_board`,
+`haengeschrank`, `buecherregal`, `schuhregal`, `aussenlampe`, `schreibtischlampe`, `stehlampe_alt`.
+
 ## 2026-12-17 – Punkt 6: Schmutz-Aufkleber (Decals)
 
 Neue Dateien `texturen/decals.png` (1024 × 1024, RGBA, 4 × 4 Felder à 256 px, 0,45 MB) und
@@ -208,7 +233,7 @@ Griffe aus Edelstahl `metall` statt `chrom`.
   Plaid, Kochzonen (`#4a2a22`, aus).
 
 **Noch offen in Punkt 3:** weitere Einzelarbeit an Schränken, Regalen, Geländern, Lampen und dem Rest (bisher nur die
-allgemeinen Verbesserungen oben). Folgt in den nächsten Einträgen.
+allgemeinen Verbesserungen oben). Erledigt im Eintrag „Punkt 3 (Nacharbeit)“ ganz oben.
 
 ## 2026-12-17 – Punkt 2: Material-Texturen
 

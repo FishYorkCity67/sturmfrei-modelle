@@ -142,11 +142,50 @@ def waschbecken(m):
 def spiegelschrank(m):
     korpus = material("lack", "reinweiss")
     spiegel = material("spiegel", "#c9ccce", "spiegelglas")
-    z0, z1 = 1.15, 1.85
-    m.quader((-0.30, -0.13, z0), (0.30, 0.0, z1), korpus, fase=0.004, ohne="+y")
-    # zwei Spiegeltüren (die ganze Front ist Spiegel)
-    for x0, x1 in ((-0.298, -0.002), (0.002, 0.298)):
-        m.quader((x0, -0.15, z0 + 0.004), (x1, -0.13, z1 - 0.004), spiegel, fase=0.002, kanten="-y", ohne="+y")
+    kante = material("plastik", "#a9b7b0", "spiegelkante", rau=0.2)
+    led = material("leuchtend", "#f3efe6", "spiegel_led", emit=0)
+    tiegel = material("keramik", "weiss")
+    flakon = material("glas", "#b7c3bf", "flakon", alpha=0.5)
+    chrom = material("metall", "chrom")
+    z0, z1, TI, w = 1.15, 1.85, 0.13, 0.016
+    zn = 1.29                                     # unten eine offene Ablage bis hier, darüber die Spiegeltüren
+    # Korpus: Seiten, Deckel, Boden, Zwischenboden über der Ablage, Rückwand der Ablage
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.30, sx * (0.30 - w)))
+        m.quader((xa, -TI, z0), (xb, 0.0, z1), korpus, fase=0.002, kanten="-y", ohne="+y")
+    m.quader((-0.30 + w, -TI, z1 - w), (0.30 - w, 0.0, z1), korpus, fase=0.002, kanten="-y&+z", ohne="+y -x +x")
+    m.quader((-0.30 + w, -TI, z0), (0.30 - w, 0.0, z0 + w), korpus, fase=0.002, kanten="-y&+z -y&-z",
+             ohne="+y -x +x")
+    m.quader((-0.30 + w, -TI, zn - w), (0.30 - w, 0.0, zn), korpus, ohne="+y -x +x +z")
+    m.rf("-y", -0.004, (-0.30 + w, 0.30 - w), (z0 + w, zn - w), korpus)
+    # LED-Leiste unter dem Zwischenboden (leuchtet, wenn das Spiel sie einschaltet)
+    m.rf("-z", zn - w - 0.0012, (-0.27, 0.27), (-TI + 0.008, -TI + 0.022), led)
+    # zwei Spiegeltüren: weißer Träger, davor 4 mm Spiegelglas mit polierter, leicht gefaster Kante
+    for xa, xb in ((-0.2985, -0.0015), (0.0015, 0.2985)):
+        za, zb = zn + 0.002, z1 - 0.002
+        m.quader((xa + 0.001, -0.146, za + 0.001), (xb - 0.001, -TI, zb - 0.001), korpus, fase=0.0, ohne="+y -y")
+        f = 0.001
+        m.rf("-y", -0.15, (xa + f, xb - f), (za + f, zb - f), spiegel)
+        vorn = [(xa + f, -0.15, za + f), (xb - f, -0.15, za + f), (xb - f, -0.15, zb - f), (xa + f, -0.15, zb - f)]
+        hinten = [(xa, -0.149, za), (xb, -0.149, za), (xb, -0.149, zb), (xa, -0.149, zb)]
+        mitte = ((xa + xb) / 2, -0.15, (za + zb) / 2)
+        for i in range(4):
+            j = (i + 1) % 4
+            aussen = tuple(((vorn[i][k] + vorn[j][k]) / 2 - mitte[k]) for k in range(3))
+            m.poly([vorn[i], vorn[j], hinten[j], hinten[i]], kante, (aussen[0], -0.5, aussen[2]))
+        m.rf("-z", za, (xa, xb), (-0.149, -0.146), kante)
+        m.rf("+z", zb, (xa, xb), (-0.149, -0.146), kante)
+        m.rf("-x", xa, (-0.149, -0.146), (za, zb), kante)
+        m.rf("+x", xb, (-0.149, -0.146), (za, zb), kante)
+    # in der Ablage: Cremetiegel und ein Flakon mit Chromdeckel
+    zb_ = z0 + w
+    m.dreh([(0.028, 0.0), (0.030, 0.004), (0.030, 0.026), (0.029, 0.028)], 24, tiegel, M=T(-0.17, -0.065, zb_),
+           roh=True, glatt=45)
+    m.dreh([(0.0305, 0.028), (0.0305, 0.040), (0.029, 0.044), (0.0, 0.045)], 24, chrom, M=T(-0.17, -0.065, zb_),
+           roh=True, glatt=45)
+    m.quader((0.10, -0.08, zb_), (0.145, -0.055, zb_ + 0.065), flakon, fase=0.003)
+    m.zyl((0.1225, -0.0675, zb_ + 0.065), (0.1225, -0.0675, zb_ + 0.085), 0.009, 16, chrom, deckel=(False, True),
+          roh=True)
 
 
 # ------------------------------------------------------------------------------

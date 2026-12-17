@@ -7,7 +7,7 @@ import math
 
 from mathutils import Matrix
 
-from bau import R, T, V, material, modell, rechteck, ring, rund_rechteck
+from bau import R, S, T, V, material, modell, rechteck, ring, rund_rechteck
 from modelle_tueren import rechteck_pfad
 
 
@@ -78,13 +78,28 @@ def nachttischlampe(m):
     fuss = material("keramik", "salbei")
     messing = material("metall", "messing")
     schirm = material("leuchtend", "#e9dcc6", "lampenschirm", emit=0)
-    m.dreh([(0.075, 0.0), (0.075, 0.014), (0.06, 0.028), (0.0, 0.032)], 10, fuss, w0=0.0, glatt=40)
-    m.zyl((0, 0, 0.03), (0, 0, 0.20), 0.007, 8, messing, deckel=(False, False))
-    m.zyl((0, 0, 0.20), (0, 0, 0.22), 0.014, 8, messing, deckel=(False, True))
+    # Keramikfuß, flach gewölbt
+    m.dreh([(0.074, 0.0), (0.075, 0.004), (0.074, 0.010), (0.069, 0.017), (0.058, 0.024), (0.040, 0.029),
+            (0.022, 0.032), (0.0, 0.034)], 24, fuss, w0=0.0, glatt=40, roh=True)
+    # Messingstab, Fassung mit Drehschalter
+    m.zyl((0, 0, 0.033), (0, 0, 0.19), 0.0065, 12, messing, deckel=(False, False), roh=True)
+    m.dreh([(0.0065, 0.19), (0.013, 0.193), (0.014, 0.197), (0.014, 0.219), (0.012, 0.223), (0.0, 0.224)], 16,
+           messing, glatt=50, roh=True)
+    m.zyl((0, -0.013, 0.207), (0, -0.021, 0.207), 0.0022, 8, messing, deckel=(False, False), roh=True)
+    m.zyl((0, -0.021, 0.207), (0, -0.026, 0.207), 0.0045, 12, messing, roh=True)
     # Birne im selben Teil wie der Schirm: es gibt genau ein leuchtendes Teil
-    m.kugel((0, 0, 0.245), 0.027, 8, 4, schirm)
-    # Schirm als dünne Schale (außen, oberer Rand, innen, unterer Rand) – leuchtet beim Einschalten innen und außen
-    m.dreh([(0.09, 0.17), (0.068, 0.35), (0.065, 0.35), (0.087, 0.17), (0.09, 0.17)], 12, schirm, w0=0.0, glatt=40)
+    m.dreh([(0.009, 0.224), (0.012, 0.232), (0.022, 0.243), (0.026, 0.254), (0.025, 0.265), (0.018, 0.276),
+            (0.009, 0.281), (0.0, 0.282)], 16, schirm, glatt=70, roh=True)
+    # Schirmträger (Bügel) und Knauf oben
+    for sx in (-1, 1):
+        m.rohr([(sx * 0.012, 0.0, 0.212), (sx * 0.045, 0.0, 0.262), (sx * 0.042, 0.0, 0.31), (sx * 0.012, 0.0, 0.338),
+                (0.0, 0.0, 0.341)], 0.0014, 4, messing, roh=True)
+    m.kugel((0, 0, 0.343), 0.0055, 10, 5, messing, roh=True)
+    # Schirm als dünne Schale (außen, oberer Rand, innen, unterer Rand) – leuchtet beim Einschalten innen und außen;
+    # oben und unten ein schmaler Messingrand
+    m.dreh([(0.088, 0.17), (0.0873, 0.176), (0.0687, 0.344), (0.068, 0.35), (0.0655, 0.35), (0.0855, 0.17),
+            (0.088, 0.17)], 32, schirm, w0=0.0, glatt=40, roh=True,
+           mats=[messing, schirm, messing, schirm, schirm, schirm])
 
 
 @modell("wecker")
@@ -277,20 +292,63 @@ def pc_tower(m):
 # ------------------------------------------------------------------------------
 
 
-def _kleidungsstueck(m, x, y_halb, z_unten, dicke, mat, z_schulter=1.50):
-    """Hängendes Kleidungsstück (Jacke, Hemd, Mantel), schmal in X, breit in Y."""
-    h = z_schulter - z_unten
-    ringe = [ring(x - dicke * 0.6, -y_halb * 0.92, x + dicke * 0.6, y_halb * 0.92, dicke * 0.5, z_unten, seg=1),
-             ring(x - dicke, -y_halb, x + dicke, y_halb, dicke * 0.9, z_unten + h * 0.55, seg=1),
-             ring(x - dicke * 0.8, -y_halb, x + dicke * 0.8, y_halb, dicke * 0.7, z_schulter, seg=1),
-             ring(x - dicke * 0.5, -0.07, x + dicke * 0.5, 0.07, dicke * 0.45, z_schulter + 0.045, seg=1)]
-    m.loft(ringe, mat, deckel=(True, True), glatt=60)
+STANGE_Z, STANGE_R = 1.60, 0.0125              # Kleiderstange im Kleiderschrank (läuft entlang X)
+BUEGEL_Z = 1.548                                # Unterkante des Bügelhakens = Mitte oben am Bügel
+
+
+def _haken(m, x, mat):
+    """Bügelhaken aus Draht: kommt mittig unter der Stange hoch, biegt vorne um die Stange herum und endet hinten."""
+    r = STANGE_R + 0.0018
+    pfad = [(x, 0.0, BUEGEL_Z - 0.012), (x, 0.0, 1.566), (x, -0.006, 1.578)]
+    for grad in (225, 180, 135, 90, 45, 0, -30):
+        a = math.radians(grad)
+        pfad.append((x, r * math.cos(a), STANGE_Z + r * math.sin(a)))
+    m.rohr(pfad, 0.0018, 4, mat, roh=True)
+
+
+def _buegel_holz(m, x, holz, metall, steg=True):
+    """Holzbügel unter dem Haken: zwei schräge Arme, darunter ein Hosensteg aus Draht."""
+    z = BUEGEL_Z - 0.012
+    m.sweep([(x, -0.19, z - 0.042), (x, 0.0, z), (x, 0.19, z - 0.042)], rechteck(-0.012, -0.006, 0.012, 0.006, 0.002),
+            holz, normale=(1, 0, 0))
+    if steg:
+        m.rohr([(x, -0.175, z - 0.045), (x, -0.172, z - 0.085), (x, 0.172, z - 0.085), (x, 0.175, z - 0.045)],
+               0.0022, 4, metall, roh=True, start_oben=(1, 0, 0))
+
+
+def _kleid(m, x, laenge, breite, dicke, mat, art="hemd", dreh=0.0):
+    """Hängendes Kleidungsstück, flach in der YZ-Ebene (Breite in Y), oben am Bügel. art: "hemd" (Kragen, schräge
+    Schultern), "mantel" (unten etwas weiter), "hose" (über dem Hosensteg gefaltet). Fünf Umrisse
+    nebeneinander (außen kleiner) geben einen weichen, leicht bauchigen Stoffkörper; der Saum ist leicht gewellt."""
+    b = breite / 2
+    welle = (0.0, 0.007, -0.004, 0.006, 0.0)       # Saum leicht gewellt
+
+    def saum(w):
+        return [(-w + 2 * w * k / 4, -laenge + welle[k]) for k in range(5)]
+
+    if art == "hose":
+        zo = -0.075
+        umriss = saum(b * 0.92) + [(b, -laenge * 0.55), (b, zo - 0.016), (b * 0.88, zo), (-b * 0.88, zo),
+                                   (-b, zo - 0.016), (-b, -laenge * 0.55)]
+    else:
+        weit = 1.07 if art == "mantel" else 0.96
+        rechts = [(b * weit, -laenge + 0.014), (b * 0.99, -laenge * 0.5), (b, -0.12), (b * 0.96, -0.062),
+                  (b * 0.78, -0.03), (0.036, 0.0)]
+        umriss = saum(b * weit * 0.97) + rechts + [(0.0, -0.018)] + [(-y, z) for y, z in reversed(rechts)]
+    zc = sum(z for _, z in umriss) / len(umriss)
+    ringe = []
+    # fünf Umrisse quer durch den Stoff: außen schmaler → runde Kanten
+    for dx, s in ((-1.0, 0.80), (-0.6, 0.95), (0.0, 1.0), (0.6, 0.95), (1.0, 0.80)):
+        ringe.append([(dx * dicke, y * s, BUEGEL_Z - 0.004 + zc + (z - zc) * (0.96 + 0.04 * s)) for y, z in umriss])
+    with m.trafo(T(x, 0.0, 0.0) @ R(dreh, "Z")):
+        m.loft(ringe, mat, deckel=(True, True), glatt=60)
 
 
 @modell("kleiderschrank")
 def kleiderschrank(m):
     korpus = material("lack", "reinweiss")
     stange = material("metall", "chrom")
+    holz = material("holz", "buche")
     s1 = material("stoff", "petrol")
     s2 = material("stoff", "senf")
     s3 = material("stoff", "weinrot")
@@ -305,17 +363,37 @@ def kleiderschrank(m):
     m.quader((-B + w, -TI, 0.06), (B - w, TI - 0.01, 0.08), korpus, ohne="-x +x -z +y")
     m.rf("-y", TI - 0.01, (-B + w, B - w), (0.08, H - w), korpus)
     m.rf("+y", TI, (-B + w, B - w), (0.0, H - w), korpus)
-    # Innen: ein Boden über die ganze Breite (darauf ein Stapel Pullover), darunter die Kleiderstange
-    # mit ein paar Kleidungsstücken; unten bleibt der Schrank frei
-    m.quader((-B + w, -TI + 0.02, 1.66), (B - w, TI - 0.01, 1.68), korpus, ohne="-x +x +y")
-    m.quader((-0.66, -0.22, 1.68), (-0.30, 0.18, 1.84), s4, fase=0.008, kanten="+z z", ohne="-z +y")
-    m.zyl((-B + w, 0.0, 1.60), (B - w, 0.0, 1.60), 0.012, 8, stange, deckel=(False, False))
-    for x, yh, zu, d, mat in ((-0.60, 0.21, 0.80, 0.045, s1), (-0.47, 0.19, 1.00, 0.03, s3),
-                              (-0.34, 0.20, 0.92, 0.05, s2), (-0.10, 0.21, 0.55, 0.045, s4),
-                              (0.05, 0.18, 0.78, 0.03, s1), (0.20, 0.20, 0.95, 0.04, s3),
-                              (0.46, 0.20, 1.02, 0.035, s2)):
-        _kleidungsstueck(m, x, yh, zu, d, mat)
-        m.stab((x, 0.0, 1.54), (x, 0.0, 1.612), 0.005, 0.005, stange, normale=(0, 1, 0), deckel=(False, False))
+    # Innen: ein Boden über die ganze Breite (darauf gefaltete Wäsche und eine Stoffbox), darunter die
+    # Kleiderstange in zwei runden Haltern; unten bleibt der Schrank frei
+    m.quader((-B + w, -TI + 0.02, 1.66), (B - w, TI - 0.01, 1.68), korpus, fase=0.002, kanten="-y", ohne="-x +x +y")
+    m.zyl((-B + w, 0.0, STANGE_Z), (B - w, 0.0, STANGE_Z), STANGE_R, 16, stange, deckel=(False, False), roh=True)
+    for sx in (-1, 1):
+        m.dreh([(0.022, 0.0), (0.022, 0.003), (0.016, 0.007), (0.0, 0.007)], 16, stange, roh=True, glatt=45,
+               M=T(sx * (B - w), 0.0, STANGE_Z) @ R(-sx * 90, "Y"))
+    # gefaltete Pullover (links), zwei Jeans (Mitte), Stoffbox (rechts)
+    z = 1.68
+    for i, (mat, h) in enumerate(((s4, 0.055), (s1, 0.05), (s2, 0.06), (s3, 0.05))):
+        dx, dy = (0.006, -0.004, 0.009, -0.002)[i], (0.004, -0.006, 0.002, -0.003)[i]
+        m.kissen(-0.66 + dx, -0.20 + dy, -0.34 + dx, 0.12 + dy, z, z + h, 0.014, mat, seg=1, wulst=0.004)
+        z += h
+    z = 1.68
+    for i in range(2):
+        m.kissen(-0.24 + 0.008 * i, -0.18, 0.06 + 0.008 * i, 0.10, z, z + 0.045, 0.012, s1, seg=1, wulst=0.003)
+        z += 0.045
+    m.kissen(0.22, -0.22, 0.66, 0.16, 1.68, 1.88, 0.012, s4, seg=1, wulst=0.006)
+    # Kleidung auf Holzbügeln, zwei leere Bügel ganz rechts
+    for x, laenge, breite, dicke, mat, art, dreh in (
+            (-0.62, 1.04, 0.44, 0.032, s1, "mantel", -3.0), (-0.49, 0.74, 0.40, 0.022, s3, "hemd", 4.0),
+            (-0.37, 0.71, 0.40, 0.020, s4, "hemd", -2.0), (-0.23, 0.70, 0.44, 0.030, s2, "mantel", 3.0),
+            (-0.07, 0.56, 0.30, 0.018, s1, "hose", -4.0), (0.08, 0.73, 0.40, 0.020, s2, "hemd", 2.0),
+            (0.23, 0.98, 0.44, 0.030, s4, "mantel", -3.0), (0.38, 0.90, 0.38, 0.020, s3, "hemd", 5.0)):
+        _kleid(m, x, laenge, breite, dicke, mat, art, dreh)
+        _haken(m, x, stange)
+        if art == "hose":
+            _buegel_holz(m, x, holz, stange)
+    for x in (0.53, 0.62):
+        _haken(m, x, stange)
+        _buegel_holz(m, x, holz, stange)
     # Türen: Scharnier links unten, Rückseite an der Korpusvorderkante
     m.punkt("kleiderschrank_tuer", (-0.75, -TI, 0.08))
     m.punkt("kleiderschrank_tuer_2", (-0.25, -TI, 0.08))
@@ -336,6 +414,11 @@ def kleiderschrank_tuer(m):
     m.zyl((x, -D - 0.022, 0.80), (x, -D - 0.022, 1.10), 0.006, 8, griff)
     for z in (0.83, 1.07):
         m.zyl((x, -D, z), (x, -D - 0.022, z), 0.005, 6, griff, deckel=(False, False))
+    # Topfscharniere auf der Rückseite an der Bandseite: runder Topf (Ø 35 mm) mit flachem Arm
+    for z in (0.10, H - 0.10):
+        m.dreh([(0.0175, 0.0), (0.0175, 0.0012), (0.0, 0.0012)], 16, griff, M=T(0.0215, 0.0, z) @ R(-90, "X"),
+               roh=True)
+        m.quader((0.010, 0.0, z - 0.008), (0.040, 0.002, z + 0.008), griff, fase=0.0)
 
 
 def _buecher(m, x0, z0, liste, mat, seiten, y0=-0.23, y1=-0.02):
@@ -358,6 +441,8 @@ def regal_kind(m):
     salbei = material("stoff", "salbei")
     rot = material("plastik", "rot")
     blau = material("plastik", "blau")
+    dunkel = material("plastik", "tiefschwarz")
+    creme = material("stoff", "creme")
     B, TI, H, w = 0.40, 0.30, 1.80, 0.02
     for sx in (-1, 1):
         x0, x1 = sorted((sx * B, sx * (B - w)))
@@ -378,16 +463,40 @@ def regal_kind(m):
                                 (0.03, 0.31, 0.89, 0.945, blau)):
         m.quader((x0, -0.27, z0), (x1, -0.05, z1), mat, fase=0.002, kanten="+z", ohne="-z +y")
     _buecher(m, -0.37, 1.16, [(0.10, 0.25), (0.08, 0.22)], buch, korpus)
-    m.dreh([(0.05, 1.16), (0.05, 1.168), (0.012, 1.175), (0.012, 1.192)], 8, korpus, M=T(0.17, -0.14, 0.0), w0=0.0)
-    m.kugel((0.17, -0.14, 1.265), 0.075, 10, 5, blau)
+    # Globus: Fuß, Kugel mit 23,5° geneigter Achse, halber Meridian vom Fuß bis über den Nordpol
+    gx, gy, gz, gr = 0.17, -0.14, 1.265, 0.075
+    m.dreh([(0.05, 1.16), (0.05, 1.168), (0.012, 1.175), (0.012, 1.186)], 16, korpus, M=T(gx, gy, 0.0), w0=0.0,
+           roh=True)
+    m.kugel((gx, gy, gz), gr, 16, 8, blau, roh=True)
+    a = (math.sin(math.radians(23.5)), 0.0, math.cos(math.radians(23.5)))
+    e = (-a[2], 0.0, a[0])
+    rm = gr + 0.006
+    bogen = [(gx + rm * (a[0] * math.cos(t) + e[0] * math.sin(t)), gy,
+              gz + rm * (a[2] * math.cos(t) + e[2] * math.sin(t)))
+             for t in (math.pi * k / 8 for k in range(9))]
+    m.rohr([(gx, gy, 1.184)] + bogen[::-1], 0.0025, 6, korpus, roh=True)
+    for s in (1, -1):
+        m.zyl((gx + s * a[0] * (gr - 0.002), gy, gz + s * a[2] * (gr - 0.002)),
+              (gx + s * a[0] * rm, gy, gz + s * a[2] * rm), 0.002, 6, korpus, roh=True)
     _buecher(m, -0.37, 1.50, [(0.12, 0.24)], buch, korpus)
-    # Teddy (sitzend)
-    tx, ty, tz = 0.18, -0.14, 1.50
-    m.kugel((tx, ty, tz + 0.065), 0.06, 8, 4, senf, rz=0.065)
-    m.kugel((tx, ty - 0.01, tz + 0.17), 0.048, 8, 4, senf)
-    m.kugel((tx, ty - 0.052, tz + 0.16), 0.018, 6, 3, senf)
+    # Teddy (sitzend): Körper, Kopf mit Schnauze, Nase, Augen und Ohren, Arme nach vorn, Beine ausgestreckt
+    tx, ty, tz = 0.18, -0.13, 1.50
+    m.kugel((tx, ty, tz + 0.062), 0.052, 12, 6, senf, rz=0.062, roh=True)
+    m.kugel((tx, ty - 0.004, tz + 0.168), 0.046, 12, 6, senf, roh=True)
+    with m.trafo(T(tx, ty - 0.042, tz + 0.156) @ S(1.0, 0.8, 0.8)):
+        m.kugel((0.0, 0.0, 0.0), 0.021, 10, 5, creme, roh=True)
+    m.kugel((tx, ty - 0.0605, tz + 0.164), 0.0065, 8, 4, dunkel, roh=True)
     for sx in (-1, 1):
-        m.kugel((tx + sx * 0.035, ty - 0.01, tz + 0.21), 0.016, 6, 3, senf)
+        m.kugel((tx + sx * 0.017, ty - 0.039, tz + 0.183), 0.0045, 6, 3, dunkel, roh=True)
+        with m.trafo(T(tx + sx * 0.034, ty + 0.002, tz + 0.205) @ S(1.0, 0.55, 1.0)):
+            m.kugel((0.0, 0.0, 0.0), 0.017, 8, 4, senf, roh=True)
+            m.kugel((0.0, -0.012, -0.002), 0.010, 6, 3, creme, roh=True)
+        with m.trafo(T(tx + sx * 0.05, ty - 0.022, tz + 0.085) @ R(-sx * 15, "Y") @ R(-25, "X")):
+            m.kugel((0.0, 0.0, 0.0), 0.018, 8, 5, senf, rz=0.045, roh=True)
+        with m.trafo(T(tx + sx * 0.03, ty - 0.05, tz + 0.024) @ R(80, "X")):
+            m.kugel((0.0, 0.0, 0.0), 0.024, 8, 5, senf, rz=0.046, roh=True)
+        with m.trafo(T(tx + sx * 0.03, ty - 0.094, tz + 0.03) @ R(80, "X") @ S(1.0, 1.0, 0.35)):
+            m.kugel((0.0, 0.0, 0.0), 0.019, 8, 4, creme, roh=True)
 
 
 @modell("poster")

@@ -526,17 +526,29 @@ def haustuer_blatt(m):
 # ------------------------------------------------------------------------------
 
 
+def _handlauf_profil():
+    """Handlauf 60 × 40 mm im Querschnitt (Y, Z ab Unterkante): unten 36 mm flach (sitzt auf dem Obergurt),
+    an den Seiten eine Griffkehle, oben rund. Gegen den Uhrzeigersinn."""
+    rechts = [(0.018, 0.0), (0.021, 0.003), (0.021, 0.008), (0.025, 0.012), (0.029, 0.018), (0.030, 0.024),
+              (0.028, 0.031), (0.022, 0.037), (0.012, 0.0397), (0.0, 0.040)]
+    return rechts + [(-y, z) for y, z in reversed(rechts[:-1])]
+
+
+GURT_OBEN = rechteck(-0.02, 0.0, 0.02, 0.02, 0.002)                     # Obergurt 40 × 20 mm unter dem Handlauf
+GURT_UNTEN = rechteck(-0.025, 0.0, 0.025, 0.05, 0.004, ecken=(0, 0, 1, 1))  # Untergurt 50 × 50 mm, oben gefast
+
+
 @modell("gelaender_gerade")
 def gelaender_gerade(m):
     holz = material("holz", "eiche")
-    # Handlauf 6 × 4 cm (Oberkante 0,95), Untergurt auf dem Boden, Stäbe alle 12,5 cm: lückenlos anreihbar
-    m.sweep([(-0.50, 0, 0.93), (0.50, 0, 0.93)], rund_rechteck(-0.03, -0.02, 0.03, 0.02, 0.012, seg=2), holz,
-            normale=(0, 0, 1), glatt=40)
-    m.sweep([(-0.50, 0, 0.0), (0.50, 0, 0.0)], rechteck(-0.025, 0.0, 0.025, 0.05, 0.004), holz,
-            normale=(0, 0, 1))
+    # Handlauf (Oberkante 0,95) auf einem Obergurt, Untergurt auf dem Boden, Stäbe 22 × 22 mm alle 12,5 cm:
+    # lückenlos anreihbar
+    m.sweep([(-0.50, 0, 0.91), (0.50, 0, 0.91)], _handlauf_profil(), holz, normale=(0, 0, 1), glatt=40)
+    m.sweep([(-0.50, 0, 0.89), (0.50, 0, 0.89)], GURT_OBEN, holz, normale=(0, 0, 1))
+    m.sweep([(-0.50, 0, 0.0), (0.50, 0, 0.0)], GURT_UNTEN, holz, normale=(0, 0, 1))
     for k in range(8):
         x = -0.4375 + 0.125 * k
-        m.stab((x, 0, 0.05), (x, 0, 0.91), 0.024, 0.024, holz, fase=0.004, normale=(0, 1, 0), deckel=(False, False))
+        m.stab((x, 0, 0.05), (x, 0, 0.89), 0.022, 0.022, holz, fase=0.003, normale=(0, 1, 0), deckel=(False, False))
 
 
 @modell("gelaender_treppe")
@@ -545,27 +557,27 @@ def gelaender_treppe(m):
     st = 0.72                                   # Steigung auf 1,00 m (4 Stufen à 18 × 25 cm)
     al = math.atan(st)
     ca = math.cos(al)
-    hl, hu = 0.04, 0.05                          # Höhe Handlauf / Untergurt (senkrecht zur Steigung)
+    hl, ho, hu = 0.04, 0.02, 0.05                # Höhe Handlauf / Obergurt / Untergurt (senkrecht zur Steigung)
 
     def linie(x):                                 # Treppenlinie: Z 0 bei X −0,50, steigt um genau 0,72
         return st * (x + 0.5)
 
     senk = (1, 0, 0)
-    # Handlauf: Oberkante 0,90 senkrecht über der Treppenlinie, Enden senkrecht abgeschnitten (anreihbar)
-    za = lambda x: linie(x) + 0.90 - (hl / 2) / ca  # noqa: E731
-    m.sweep([(-0.50, 0, za(-0.50)), (0.50, 0, za(0.50))], rund_rechteck(-0.02, -0.03, 0.02, 0.03, 0.012, seg=2), holz,
-            normale=(0, 1, 0), glatt=40, schnitt=(senk, senk))
+    # Handlauf: Oberkante 0,90 senkrecht über der Treppenlinie, Enden senkrecht abgeschnitten (anreihbar);
+    # das Profil steht senkrecht zur Steigung (normale (0, 0, 1) kippt es mit)
+    zh = lambda x: linie(x) + 0.90 - hl / ca  # noqa: E731
+    m.sweep([(-0.50, 0, zh(-0.50)), (0.50, 0, zh(0.50))], _handlauf_profil(), holz, normale=(0, 0, 1), glatt=40,
+            schnitt=(senk, senk))
+    zo = lambda x: zh(x) - ho / ca  # noqa: E731
+    m.sweep([(-0.50, 0, zo(-0.50)), (0.50, 0, zo(0.50))], GURT_OBEN, holz, normale=(0, 0, 1), schnitt=(senk, senk))
     # Untergurt: Unterkante auf der Treppenlinie
-    zu = lambda x: linie(x) + (hu / 2) / ca  # noqa: E731
-    m.sweep([(-0.50, 0, zu(-0.50)), (0.50, 0, zu(0.50))], rechteck(-0.025, -hu / 2, 0.025, hu / 2, 0.004), holz,
-            normale=(0, 1, 0), schnitt=(senk, senk))
-    # senkrechte Stäbe, zwei pro Stufe, Enden parallel zu Handlauf und Untergurt
+    m.sweep([(-0.50, 0, linie(-0.50)), (0.50, 0, linie(0.50))], GURT_UNTEN, holz, normale=(0, 0, 1),
+            schnitt=(senk, senk))
+    # senkrechte Stäbe, zwei pro Stufe, Enden parallel zu Obergurt und Untergurt
     schraeg = (-math.sin(al), 0, ca)
     for k in range(8):
         x = -0.4375 + 0.125 * k
-        unten = linie(x) + hu / ca
-        oben = linie(x) + 0.90 - hl / ca
-        m.stab((x, 0, unten), (x, 0, oben), 0.024, 0.024, holz, fase=0.004, normale=(0, 1, 0),
+        m.stab((x, 0, linie(x) + hu / ca), (x, 0, zo(x)), 0.022, 0.022, holz, fase=0.003, normale=(0, 1, 0),
                deckel=(False, False), schnitt=(schraeg, schraeg))
 
 
@@ -576,9 +588,9 @@ def gelaender_treppe(m):
 
 @modell("deckenlampe")
 def deckenlampe(m):
-    ring_ = material("metall", "reinweiss")
+    ring_ = material("lack", "reinweiss")
     schirm = material("leuchtend", "#f1ebdd", "opal", emit=0)
-    # Drehkörper mit 12 Segmenten: Metallring an der Decke, darunter die flache Opalglas-Kuppel
+    # Drehkörper mit 32 Segmenten: lackierter Ring an der Decke, darunter die flache Opalglas-Kuppel
     prof = [(0.20, 2.50), (0.20, 2.483), (0.188, 2.478), (0.185, 2.468), (0.16, 2.42), (0.10, 2.39), (0.0, 2.38)]
     m.dreh(prof, 32, ring_, w0=0.0, glatt=50, mats=[ring_, ring_, schirm, schirm, schirm, schirm], roh=True)
 
@@ -588,12 +600,28 @@ def kellerlampe(m):
     weiss = material("plastik", "weiss")
     bakelit = material("plastik", "#2a2522", "bakelit")
     birne = material("leuchtend", "#f4e6c6", "gluehbirne", emit=0)
-    # Deckendose, 30 cm Kabel, Fassung, Glühbirne
-    m.dreh([(0.035, 2.50), (0.031, 2.472), (0.0, 2.466)], 8, weiss, w0=0.0, glatt=45)
-    m.zyl((0, 0, 2.466), (0, 0, 2.166), 0.003, 6, bakelit, deckel=(False, False))
-    m.dreh([(0.004, 2.166), (0.017, 2.157), (0.017, 2.114)], 8, bakelit, w0=0.0, glatt=45)
-    m.dreh([(0.017, 2.114), (0.0125, 2.098), (0.03, 2.066), (0.027, 2.036), (0.013, 2.021), (0.0, 2.018)], 8, birne,
-           w0=0.0, glatt=60, mats=[bakelit, birne, birne, birne, birne])
+    gewinde = material("metall", "alu")
+    # Deckendose (rund, mit Kabeltülle), 30 cm Kabel
+    m.dreh([(0.035, 2.50), (0.035, 2.494), (0.033, 2.487), (0.027, 2.479), (0.012, 2.475), (0.006, 2.474),
+            (0.005, 2.466), (0.0, 2.465)], 20, weiss, w0=0.0, glatt=45, roh=True)
+    m.zyl((0, 0, 2.466), (0, 0, 2.17), 0.0028, 8, bakelit, deckel=(False, False), roh=True)
+    # Fassung mit Zugentlastung oben und zwei Rillen
+    m.dreh([(0.0028, 2.172), (0.006, 2.171), (0.0075, 2.166), (0.011, 2.164), (0.0165, 2.160), (0.0165, 2.151),
+            (0.0155, 2.149), (0.0155, 2.145), (0.0165, 2.143), (0.0165, 2.122), (0.0155, 2.120), (0.0155, 2.117),
+            (0.0165, 2.115), (0.0165, 2.112), (0.0135, 2.110)], 16, bakelit, w0=0.0, glatt=35, roh=True)
+    # Glühbirne: Gewindesockel (E27) und Glaskolben, rund (Ø 60 mm)
+    sockel = [(0.0135, 2.110)]
+    for k in range(3):
+        z = 2.108 - k * 0.0045
+        sockel += [(0.0128, z), (0.0136, z - 0.00225)]
+    sockel += [(0.0125, 2.094)]
+    kolben = [(0.0128, 2.092), (0.0145, 2.087), (0.018, 2.081), (0.0225, 2.072), (0.0265, 2.062), (0.0292, 2.052),
+              (0.030, 2.044), (0.0293, 2.036), (0.027, 2.029), (0.023, 2.0235), (0.017, 2.0198), (0.009, 2.0183),
+              (0.0, 2.018)]
+    prof = sockel + kolben
+    nsock = len(sockel)
+    m.dreh(prof, 20, birne, w0=0.0, glatt=50, roh=True,
+           mats=[gewinde] * nsock + [birne] * (len(prof) - 1 - nsock))
 
 
 @modell("rauchmelder")
@@ -678,27 +706,52 @@ def sicherungskasten(m):
     m.quader((x1 - w, yv, z0), (x1, 0.0, z1), gehaeuse, fase=0.003, kanten="-y +x&+z +x&-z", ohne="+y")
     m.quader((x0 + w, yv, z1 - w), (x1 - w, 0.0, z1), gehaeuse, fase=0.003, kanten="-y&+z", ohne="+y -x +x")
     m.quader((x0 + w, yv, z0), (x1 - w, 0.0, z0 + w), gehaeuse, fase=0.003, kanten="-y&-z", ohne="+y -x +x")
-    # Abdeckung 3 cm hinter der Vorderkante, darauf zwei Reihen Leitungsschutzschalter
+    # Abdeckung 3 cm hinter der Vorderkante mit vier Schnellverschlüssen; durch zwei Ausschnitte ragen die
+    # Reiheneinbaugeräte (je 17,5 mm breit, Front 45 mm hoch, 10 mm vor der Abdeckung)
     ya = yv + 0.03
     m.rf("-y", ya, (x0 + w, x1 - w), (z0 + w, z1 - w), abdeck)
-    hoehe, bm = 0.09, 0.018
-    mx0, mx1 = -0.135, 0.135
-    for r, zr in enumerate((1.43, 1.64)):
-        m.quader((mx0, ya - 0.018, zr - hoehe / 2), (mx1, ya, zr + hoehe / 2), modul, ohne="+y")
-        n = 10 if r == 0 else 9
-        start = mx0 + 0.01
-        for i in range(n):
-            xm = start + i * bm + bm / 2
-            an = (i * 7 + r * 3) % 5 != 0                       # ein paar Schalter stehen unten
-            zh = zr + (0.008 if an else -0.008)
-            m.quader((xm - 0.005, ya - 0.026, zh - 0.006), (xm + 0.005, ya - 0.018, zh + 0.006), hebel, ohne="+y")
-        if r == 1:
-            # FI-Schutzschalter: breiter Hebel und gelbe Prüftaste
-            xf = start + n * bm + 0.018
-            m.quader((xf - 0.012, ya - 0.026, zr - 0.004), (xf + 0.012, ya - 0.018, zr + 0.012), hebel, ohne="+y")
-            m.quader((xf - 0.004, ya - 0.022, zr - 0.032), (xf + 0.004, ya - 0.018, zr - 0.024), gelb, ohne="+y")
+    for sx in (-1, 1):
+        for zs in (z0 + 0.035, z1 - 0.035):
+            xs = sx * (x1 - 0.035)
+            m.dreh([(0.0065, 0.0), (0.0065, 0.0015), (0.005, 0.0025), (0.0, 0.003)], 12, abdeck, roh=True, glatt=50,
+                   M=T(xs, ya, zs) @ R(90, "X"))
+            m.rf("-y", ya - 0.004, (xs - 0.004, xs + 0.004), (zs - 0.0006, zs + 0.0006), hebel)
+    bm, hm, vor = 0.0175, 0.045, 0.010
+    # (Breite in Modulen, Art): H = Hauptschalter (3 Pole), F = FI-Schutzschalter, L = Leitungsschutzschalter,
+    # B = Blindabdeckung
+    reihen = ((1.64, [(3, "H")] + [(1, "L")] * 9 + [(1, "B")] * 2),
+              (1.43, [(4, "F")] + [(1, "L")] * 6 + [(1, "B")] * 4))
+    for r, (zr, geraete) in enumerate(reihen):
+        breite = sum(n for n, _ in geraete) * bm
+        xa = -breite / 2
+        # dunkle Fuge rund um die Geräte (der Ausschnitt in der Abdeckung); Abstände ≥ 1 mm, weil der Export auf
+        # ganze Millimeter rundet
+        m.rf("-y", ya - 0.001, (xa - 0.002, xa + breite + 0.002), (zr - hm / 2 - 0.002, zr + hm / 2 + 0.002), hebel)
+        x = xa
+        for i, (n, art) in enumerate(geraete):
+            xl, xr = x + 0.0003, x + n * bm - 0.0003
+            x += n * bm
+            if art == "B":
+                m.quader((xl, ya - 0.002, zr - hm / 2), (xr, ya, zr + hm / 2), abdeck, fase=0.0, ohne="+y")
+                continue
+            m.quader((xl, ya - vor, zr - hm / 2), (xr, ya, zr + hm / 2), modul, fase=0.001, kanten="-y", ohne="+y")
+            an = art != "L" or (i * 7 + r * 3) % 5 != 0          # ein paar Leitungsschutzschalter sind ausgelöst
+            hb = {"L": 0.0045, "H": 0.018, "F": 0.009}[art]
+            xm = xl + 0.016 if art == "F" else (xl + xr) / 2
+            yf = ya - vor - 0.001
+            m.rf("-y", yf, (xm - hb - 0.0015, xm + hb + 0.0015), (zr - 0.012, zr + 0.012), hebel)
+            zh = zr + (0.0045 if an else -0.0045)
+            m.quader((xm - hb, ya - vor - 0.008, zh - 0.0045), (xm + hb, ya - vor, zh + 0.0045), hebel, fase=0.001,
+                     kanten="-y", ohne="+y")
+            # Aufdruck (Nennstrom, Typ) über dem Hebel
+            m.rf("-y", yf, (xm - min(0.0055, hb + 0.001), xm + min(0.0055, hb + 0.001)), (zr + 0.015, zr + 0.020),
+                 schild)
+            if art == "F":
+                # Prüftaste rechts neben dem Hebel
+                m.quader((xr - 0.022, ya - vor - 0.003, zr - 0.004), (xr - 0.012, ya - vor, zr + 0.006), gelb,
+                         fase=0.0, ohne="+y")
         # Beschriftungsstreifen über der Reihe
-        m.rf("-y", ya - 0.001, (mx0, mx1), (zr + hoehe / 2 + 0.006, zr + hoehe / 2 + 0.024), schild)
+        m.rf("-y", ya - 0.001, (xa, xa + breite), (zr + hm / 2 + 0.008, zr + hm / 2 + 0.024), schild)
     # Tür: Scharnier unten links, Rückseite auf der Vorderkante des Gehäuses
     m.punkt("sicherungskasten_tuer", (x0, yv, z0))
 

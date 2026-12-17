@@ -287,24 +287,32 @@ def stehlampe(m):
     messing = material("metall", "messing")
     fuss = material("metall", "anthrazit")
     schirm = material("leuchtend", "#e9dcc6", "lampenschirm", emit=0)
-    m.dreh([(0.0, 0.0), (0.14, 0.0), (0.14, 0.012), (0.13, 0.022), (0.03, 0.03), (0.0, 0.03)], 12, fuss, glatt=40)
-    m.zyl((0, 0, 0.028), (0, 0, 1.40), 0.012, 8, messing, deckel=(False, False))
+    # schwerer Fuß, flach gewölbt, mit Hals für den Stab
+    m.dreh([(0.139, 0.0), (0.14, 0.003), (0.14, 0.011), (0.137, 0.017), (0.125, 0.022), (0.08, 0.026),
+            (0.035, 0.029), (0.022, 0.031), (0.019, 0.040), (0.012, 0.044)], 32, fuss, glatt=40, w0=0.0, roh=True)
+    m.zyl((0, 0, 0.042), (0, 0, 1.40), 0.012, 12, messing, deckel=(False, False), roh=True)
     # Steckmuffe in der Mitte des Stabs
-    m.dreh([(0.012, 0.70), (0.0145, 0.704), (0.0145, 0.716), (0.012, 0.72)], 8, messing, glatt=50)
+    m.dreh([(0.012, 0.70), (0.0145, 0.704), (0.0145, 0.716), (0.012, 0.72)], 12, messing, glatt=50, roh=True)
     # Fassung mit Drehschalter und Birne (gehört zum leuchtenden Teil), Bügel zur Schirmhalterung oben
-    m.zyl((0, 0, 1.40), (0, 0, 1.44), 0.019, 8, messing, deckel=(False, True))
-    m.zyl((0, -0.018, 1.418), (0, -0.031, 1.418), 0.004, 8, messing, deckel=(False, True))
-    m.kugel((0, 0, 1.475), 0.034, 8, 4, schirm)
+    m.dreh([(0.012, 1.40), (0.016, 1.402), (0.019, 1.406), (0.019, 1.437), (0.017, 1.44), (0.0, 1.441)], 16, messing,
+           glatt=50, roh=True)
+    m.zyl((0, -0.018, 1.418), (0, -0.026, 1.418), 0.0025, 8, messing, deckel=(False, False), roh=True)
+    m.zyl((0, -0.026, 1.418), (0, -0.033, 1.418), 0.0055, 12, messing, roh=True)
+    m.dreh([(0.012, 1.441), (0.015, 1.449), (0.026, 1.462), (0.032, 1.476), (0.031, 1.490), (0.022, 1.504),
+            (0.011, 1.511), (0.0, 1.512)], 16, schirm, glatt=70, roh=True)
     for sx in (-1, 1):
         m.rohr([(sx * 0.017, 0, 1.425), (sx * 0.052, 0, 1.47), (sx * 0.047, 0, 1.535), (sx * 0.016, 0, 1.588),
-                (0, 0, 1.60)], 0.002, 6, messing)
-    m.zyl((0, 0, 1.60), (0, 0, 1.643), 0.003, 6, messing, deckel=(False, False))
+                (0, 0, 1.60)], 0.002, 6, messing, roh=True)
+    m.zyl((0, 0, 1.60), (0, 0, 1.643), 0.003, 8, messing, deckel=(False, False), roh=True)
     for k in range(3):
         a = 2 * math.pi * k / 3 + 0.5
-        m.rohr([(0.0, 0.0, 1.643), (0.156 * math.cos(a), 0.156 * math.sin(a), 1.643)], 0.002, 6, messing)
-    m.kugel((0, 0, 1.643), 0.006, 8, 3, messing)
-    # Schirm: Kegelstumpf mit Wandstärke, Ecken auf den Achsen (genau 0,40 breit)
-    m.dreh([(0.195, 1.30), (0.20, 1.30), (0.16, 1.65), (0.155, 1.65), (0.195, 1.30)], 12, schirm, glatt=30, w0=0.0)
+        m.rohr([(0.0, 0.0, 1.643), (0.156 * math.cos(a), 0.156 * math.sin(a), 1.643)], 0.002, 6, messing, roh=True)
+    m.kugel((0, 0, 1.643), 0.006, 10, 5, messing, roh=True)
+    # Schirm: Kegelstumpf mit Wandstärke, Ecken auf den Achsen (genau 0,40 breit); oben und unten ein schmaler
+    # Messingrand
+    m.dreh([(0.20, 1.30), (0.1994, 1.305), (0.1606, 1.645), (0.16, 1.65), (0.155, 1.65), (0.195, 1.30),
+            (0.20, 1.30)], 32, schirm, glatt=30, w0=0.0, roh=True,
+           mats=[messing, schirm, messing, schirm, schirm, schirm])
 
 
 def _blatt(m, basis, phi, elev, laenge, breite, haengen, oben, unten, n=3):
