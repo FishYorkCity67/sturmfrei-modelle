@@ -78,6 +78,7 @@ def bauen(ids=None):
     modelle = laden()
     import spez
     import bau
+    bau.neuer_lauf()
     sc = bpy.context.scene
     wurzel = _collection("Sturmfrei", sc.collection)
     if ids is None:

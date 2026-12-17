@@ -10,10 +10,14 @@ from modelle_tueren import rechteck_pfad
 
 
 def _buegelgriff(m, x0, x1, z, y_front, abstand, mat, d=0.01):
-    """Waagrechter Bügelgriff vor einer Front (Y = y_front); die Enden stecken in der Front."""
+    """Waagrechter Stangengriff vor einer Front (Y = y_front): runde Stange (Ø d) auf zwei Haltern, die Stange
+    steht an beiden Seiten 1,5 cm über, Enden gerundet."""
     y = y_front - abstand
-    m.sweep([(x0, y_front, z), (x0, y, z), (x1, y, z), (x1, y_front, z)], rechteck(-d / 2, -d / 2, d / 2, d / 2),
-            mat, normale=(0, 0, 1), deckel=(False, False))
+    r = d / 2
+    for x in (x0, x1):
+        m.zyl((x, y_front, z), (x, y + r * 0.5, z), r * 0.8, 8, mat, deckel=(False, False), roh=True)
+    m.dreh([(0.0, 0.0), (r * 0.7, 0.0), (r, r * 0.4), (r, x1 - x0 + 0.03 - r * 0.4), (r * 0.7, x1 - x0 + 0.03),
+            (0.0, x1 - x0 + 0.03)], 10, mat, M=T(x0 - 0.015, y, z) @ R(90, "Y"), glatt=50, roh=True)
 
 
 def _becher(m, x, y, z, r, h, mat, seg=8):
@@ -28,63 +32,92 @@ def _becher(m, x, y, z, r, h, mat, seg=8):
 
 @modell("kuechenzeile")
 def kuechenzeile(m):
-    front = material("lack", "salbei")
-    platte = material("holz", "eiche")
-    stahl = material("metall", "edelstahl")
-    sockel = material("plastik", "dunkelgrau")
+    front = material("lack", "salbei", rau=0.4)
+    platte = material("stein", "#6e6961", "arbeitsplatte", rau=0.35)
+    stahl = material("metall", "edelstahl", "spuele", rau=0.3)
+    sockel = material("plastik", "#3e3c39", "sockelblende")
+    korpus = material("plastik", "#2c2b29", "korpus_dunkel")
     chrom = material("chrom", "chrom")
-    gruen = material("plastik", "gruen")
+    griff = stahl
+    gruen = material("plastik", "#6f8a63", "spuelmittel")
+    schwamm = material("stoff", "#b49a4f", "schwamm")
     B = 1.20
-    # Sockel, dunkle Korpuskante hinter den Fugen, sichtbare Seitenwangen
-    m.rf("-y", -0.55, (-B + 0.018, B - 0.018), (0.0, 0.10), sockel)
-    m.rf("-y", -0.555, (-B + 0.018, B - 0.018), (0.10, 0.86), sockel)
+    # Sockelblende 5 cm zurückgesetzt, dunkle Korpuskante hinter den Fugen, Seitenwangen in Frontfarbe
+    m.quader((-B + 0.018, -0.53, 0.0), (B - 0.018, -0.51, 0.10), sockel, fase=0.001, kanten="-y", ohne="+y")
+    m.rf("-y", -0.555, (-B + 0.018, B - 0.018), (0.10, 0.86), korpus)
+    m.rf("-z", 0.10, (-B + 0.018, B - 0.018), (-0.58, -0.53), korpus)
     for sx in (-1, 1):
         x0, x1 = sorted((sx * B, sx * (B - 0.018)))
-        m.quader((x0, -0.56, 0.0), (x1, 0.0, 0.86), front, ohne="+y +z -z")
-    # Arbeitsplatte (Oberkante genau 0,90) mit Ausschnitt für die Spüle
+        m.quader((x0, -0.56, 0.0), (x1, 0.0, 0.86), front, fase=0.002, ohne="+y +z")
+    # Arbeitsplatte aus Stein (Oberkante genau 0,90, 4 cm stark) mit Ausschnitt für die Spüle,
+    # Vorderkante oben gerundet (Sweep), dahinter vier Stücke um den Ausschnitt
     lx0, ly0, lx1, ly1 = -0.50, -0.50, -0.10, -0.12
-    k = "-y&+z -x&+z +x&+z"
-    m.quader((-B, -0.60, 0.86), (lx0, 0.0, 0.90), platte, fase=0.004, kanten=k, ohne="+x +y -z")
-    m.quader((lx1, -0.60, 0.86), (B, 0.0, 0.90), platte, fase=0.004, kanten=k, ohne="-x +y -z")
-    m.quader((lx0, -0.60, 0.86), (lx1, ly0, 0.90), platte, fase=0.004, kanten=k, ohne="-x +x +y -z")
-    m.quader((lx0, ly1, 0.86), (lx1, 0.0, 0.90), platte, ohne="-x +x -y +y -z")
-    # Spülbecken (18 cm tief) mit Rand und Abfluss
-    m.rf("+z", 0.72, (lx0, lx1), (ly0, ly1), stahl)
-    m.rf("+x", lx0, (ly0, ly1), (0.72, 0.90), stahl)
-    m.rf("-x", lx1, (ly0, ly1), (0.72, 0.90), stahl)
-    m.rf("+y", ly0, (lx0, lx1), (0.72, 0.90), stahl)
-    m.rf("-y", ly1, (lx0, lx1), (0.72, 0.90), stahl)
+    def bogen(cx, cz, r, winkel):
+        return [(cx + r * math.cos(math.radians(a)), cz + r * math.sin(math.radians(a))) for a in winkel]
+
+    # Profil (px = Y relativ, py = Z): unten vorn r 2 mm, oben vorn r 4 mm, Vorderkante bei Y −0,60
+    kante = ([(0.0, 0.86)] + bogen(-0.022, 0.862, 0.002, (270, 225, 180))
+             + bogen(-0.020, 0.896, 0.004, (180, 150, 120, 90)) + [(0.0, 0.90)])
+    with m.trafo(T(0, -0.576, 0)):
+        m.sweep([(-B, 0, 0), (B, 0, 0)], kante, platte, normale=(0, 0, 1), offen=True)
+    k = "-x&+z +x&+z"
+    m.quader((-B, -0.576, 0.86), (lx0, -0.02, 0.90), platte, fase=0.003, kanten=k, ohne="+x -y -z")
+    m.quader((lx1, -0.576, 0.86), (B, -0.02, 0.90), platte, fase=0.003, kanten=k, ohne="-x -y -z")
+    m.quader((lx0, -0.576, 0.86), (lx1, ly0, 0.90), platte, fase=0, ohne="-x +x -y -z")
+    m.quader((lx0, ly1, 0.86), (lx1, -0.02, 0.90), platte, fase=0, ohne="-x +x -z")
+    # Wandabschlussleiste hinten (Y −0,02 … 0, 2 cm hoch, gerundet)
+    m.sweep([(-B, 0, 0), (B, 0, 0)], [(0.0, 0.90), (-0.02, 0.90), (-0.02, 0.912)] + [
+        (-0.012 - 0.008 * math.cos(math.radians(a)), 0.912 + 0.008 * math.sin(math.radians(a))) for a in (30, 60, 90)]
+        + [(0.0, 0.92)], platte, normale=(0, 0, 1), offen=True)
+    # Spüle: Edelstahlrand (2 cm) um den Ausschnitt, Becken mit gerundeten Ecken (18 cm tief), Ablauf
     m.sweep([(lx0, ly0, 0.90), (lx1, ly0, 0.90), (lx1, ly1, 0.90), (lx0, ly1, 0.90)],
-            [(-0.02, 0.0), (-0.02, 0.002), (-0.017, 0.004), (0.0, 0.004), (0.0, 0.0)], stahl, normale=(0, 0, 1),
+            [(-0.022, 0.0), (-0.022, 0.0015), (-0.019, 0.003), (0.0, 0.003), (0.0, 0.0)], stahl, normale=(0, 0, 1),
             zu=True, offen=True)
-    m.dreh([(0.03, 0.001), (0.0, 0.001)], 8, chrom, M=T(-0.30, -0.31, 0.72), w0=0.0)
-    # Fronten: drei Schubladen | Spülenschrank (2 Türen) | Geschirrspüler | Tür + Schublade
-    fronten = [(-1.198, -0.602, 0.103, 0.397), (-1.198, -0.602, 0.403, 0.677), (-1.198, -0.602, 0.683, 0.857),
+    ringe = []
+    for z, ein, r in ((0.90, 0.0, 0.03), (0.89, 0.002, 0.03), (0.74, 0.012, 0.028), (0.725, 0.02, 0.022),
+                      (0.72, 0.03, 0.015)):
+        ringe.append([(x, y, z) for x, y in rund_rechteck(lx0 + ein, ly0 + ein, lx1 - ein, ly1 - ein, r, seg=3,
+                                                          fest=True)])
+    m.loft(ringe, stahl, deckel=(False, True), glatt=60, auto=False)
+    xa, ya = (lx0 + lx1) / 2, (ly0 + ly1) / 2
+    m.dreh([(0.035, 0.7205), (0.03, 0.7215), (0.0, 0.7215)], 16, stahl, M=T(xa, ya, 0.0), roh=True)
+    m.dreh([(0.022, 0.7218), (0.0, 0.7218)], 16, korpus, M=T(xa, ya, 0.0), roh=True)
+    # Abtropffläche rechts neben dem Becken: Edelstahlblech mit 6 erhabenen Rippen
+    m.quader((-0.10, -0.50, 0.90), (0.26, -0.12, 0.903), stahl, fase=0.001, kanten="+z", ohne="-z")
+    for i in range(6):
+        x = -0.07 + i * 0.06
+        m.quader((x, -0.46, 0.903), (x + 0.008, -0.16, 0.905), stahl, fase=0.001, kanten="+z", ohne="-z")
+    # Fronten mit 3–4 mm Fugen: drei Schubladen | Spülenschrank (2 Türen) | Geschirrspüler | Tür + Schublade
+    fronten = [(-1.198, -0.602, 0.103, 0.397), (-1.198, -0.602, 0.401, 0.677), (-1.198, -0.602, 0.681, 0.857),
                (-0.598, -0.302, 0.103, 0.857), (-0.298, -0.002, 0.103, 0.857),
                (0.002, 0.598, 0.103, 0.857),
-               (0.602, 1.198, 0.103, 0.677), (0.602, 1.198, 0.683, 0.857)]
+               (0.602, 1.198, 0.103, 0.677), (0.602, 1.198, 0.681, 0.857)]
     for x0, x1, z0, z1 in fronten:
-        m.quader((x0, -0.58, z0), (x1, -0.56, z1), front, fase=0.003, kanten="-y", ohne="+y")
+        m.quader((x0, -0.58, z0), (x1, -0.56, z1), front, fase=0.002, ohne="+y")
         xm = (x0 + x1) / 2
-        halb = 0.06 if x1 - x0 < 0.4 else 0.09
-        _buegelgriff(m, xm - halb, xm + halb, z1 - 0.04, -0.58, 0.022, chrom)
-    # Armatur mit Bogenauslauf und Hebel
-    m.zyl((-0.30, -0.06, 0.90), (-0.30, -0.06, 0.93), 0.025, 10, chrom, deckel=(False, True))
-    m.rohr([(-0.30, -0.06, 0.92), (-0.30, -0.06, 1.10), (-0.30, -0.075, 1.155), (-0.30, -0.12, 1.175),
-            (-0.30, -0.17, 1.158), (-0.30, -0.195, 1.12)], 0.012, 8, chrom, deckel=(False, True))
-    m.stab((-0.289, -0.06, 1.00), (-0.24, -0.06, 1.022), 0.012, 0.01, chrom, deckel=(False, True))
+        halb = 0.064 if x1 - x0 < 0.4 else 0.096
+        _buegelgriff(m, xm - halb, xm + halb, z1 - 0.04, -0.58, 0.022, griff, d=0.012)
+    # Einhebel-Mischbatterie mit Bogenauslauf, Perlator und Hebel
+    m.dreh([(0.026, 0.0), (0.026, 0.004), (0.022, 0.008), (0.02, 0.06), (0.016, 0.07), (0.0, 0.07)], 16, chrom,
+           M=T(-0.30, -0.06, 0.90), glatt=50, roh=True)
+    m.rohr([(-0.30, -0.06, 0.96), (-0.30, -0.06, 1.10), (-0.30, -0.075, 1.155), (-0.30, -0.12, 1.175),
+            (-0.30, -0.17, 1.158), (-0.30, -0.195, 1.12)], 0.011, 12, chrom, deckel=(False, False), roh=True)
+    m.zyl((-0.30, -0.195, 1.12), (-0.30, -0.198, 1.105), 0.012, 12, chrom, deckel=(False, True), roh=True)
+    m.sweep([(-0.30, -0.06, 0.97), (-0.30, 0.005 - 0.06, 1.02), (-0.30, 0.03 - 0.06, 1.08)],
+            rund_rechteck(-0.007, -0.004, 0.007, 0.004, 0.003, seg=1), chrom, start_oben=(1, 0, 0),
+            deckel=(False, True), glatt=50)
     # Spülmittel und Schwamm rechts neben dem Becken
-    m.dreh([(0.026, 0.0), (0.026, 0.13), (0.012, 0.165), (0.007, 0.165), (0.007, 0.185), (0.0, 0.185)], 8, gruen,
-           M=T(-0.04, -0.07, 0.90), w0=0.0)
-    m.quader((-0.075, -0.20, 0.90), (0.015, -0.14, 0.93), gruen, fase=0.003, kanten="+z", ohne="-z")
+    m.dreh([(0.026, 0.0), (0.027, 0.01), (0.026, 0.13), (0.012, 0.165), (0.007, 0.165), (0.007, 0.185),
+            (0.0, 0.185)], 12, gruen, M=T(0.20, -0.07, 0.90), w0=0.0, roh=True)
+    m.kissen(0.07, -0.21, 0.16, -0.15, 0.903, 0.93, 0.006, schwamm, seg=1, wulst=0.002)
 
 
 @modell("haengeschrank")
 def haengeschrank(m):
-    front = material("lack", "salbei")
+    front = material("lack", "salbei", rau=0.4)
     innen = material("lack", "reinweiss")
     glas = material("glas", "glasblau", "scheibe")
-    chrom = material("chrom", "chrom")
+    chrom = material("metall", "edelstahl", "griff_stange", rau=0.25)
     geschirr = material("keramik", "reinweiss")
     z0, z1, TI = 1.45, 2.15, 0.32
     # Korpus außen (vorne und hinten offen)
@@ -120,9 +153,9 @@ def haengeschrank(m):
 
 @modell("herd")
 def herd(m):
-    weiss = material("metall", "reinweiss")              # Herd: emaillierter Stahl
+    weiss = material("lack", "reinweiss", "email", rau=0.25)     # Herd: emaillierter Stahl
     feld = material("keramik", "tiefschwarz")
-    zone = material("leuchtend", "#7a2f1f", "kochzone", emit=0)   # nur die vier Kochzonen
+    zone = material("leuchtend", "#4a2a22", "kochzone", emit=0)   # nur die vier Kochzonen
     fenster = material("glas", "#1c1f22", "backofenfenster")
     chrom = material("chrom", "chrom")
     knopf = material("plastik", "schwarz")
@@ -135,7 +168,8 @@ def herd(m):
         m.dreh([(r, 0.001), (0.0, 0.001)], 10, zone, M=T(x, y, 0.895), w0=0.0)
     # Bedienblende: vier Knebel mit Griffsteg, dunkles Uhrenfeld in der Mitte (leuchtet nicht)
     for x in (-0.23, -0.14, 0.14, 0.23):
-        m.dreh([(0.018, 0.0), (0.018, 0.016), (0.0, 0.016)], 8, knopf, M=T(x, -0.26, 0.815) @ R(90, "X"), w0=0.0)
+        m.dreh([(0.019, 0.0), (0.019, 0.003), (0.017, 0.005), (0.016, 0.014), (0.013, 0.016), (0.0, 0.016)], 16,
+               knopf, M=T(x, -0.26, 0.815) @ R(90, "X"), w0=0.0, glatt=50, roh=True)
         m.quader((x - 0.003, -0.285, 0.802), (x + 0.003, -0.276, 0.828), knopf, ohne="+y")
     m.rf("-y", -0.261, (-0.05, 0.05), (0.795, 0.835), knopf)
     # Backofentür mit Fenster und Griffstange, Schublade darunter
@@ -195,9 +229,9 @@ def kuehlschrank(m):
 @modell("kuehlschrank_tuer")
 def kuehlschrank_tuer(m):
     weiss = material("lack", "reinweiss")
-    dichtung = material("plastik", "hellgrau")
+    dichtung = material("gummi", "#8f8c86", "kuehlschrankdichtung")
     innen = material("plastik", "reinweiss")
-    chrom = material("chrom", "chrom")
+    chrom = material("metall", "edelstahl", "griff_stange", rau=0.25)
     B, H = 0.597, 1.78
     m.quader((0.0, -0.055, 0.0), (B, -0.02, H), weiss, fase=0.006, kanten="-y", ohne="+y")
     # Rückseite: Dichtungsrahmen, Innenverkleidung, drei Abstellfächer mit Kante
@@ -293,7 +327,7 @@ def toaster(m):
 @modell("esstisch")
 def esstisch(m):
     holz = material("holz", "eiche")
-    laeufer = material("stoff", "terrakotta")
+    laeufer = material("stoff", "#a99d86", "laeufer_leinen")
     m.quader((-0.80, -0.45, 0.71), (0.80, 0.45, 0.75), holz, fase=0.005, kanten="+z z")
     # leicht verjüngte Beine mit Fase
     for sx in (-1, 1):

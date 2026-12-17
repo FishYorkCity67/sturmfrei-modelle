@@ -29,9 +29,18 @@ def _kissen_plateau(m, x0, y0, x1, y1, z0, z1, r, mat, wulst, kuppel, boden=Fals
             ring(x0 + p, y0 + p, x1 - p, y1 - p, rp, z1 + kuppel, seg)], mat, deckel=(boden, True), glatt=75, M=M)
 
 
-def _polster(m, B, TI, sitze, h_lehne, bezug, holz, deko):
+def _keder(m, x0, y0, x1, y1, r, z, mat, M=None, einzug=0.0):
+    """Keder (eingenähte Kordel) entlang einer Polsterkante: dünnes Rohr um ein abgerundetes Rechteck."""
+    pts = ring(x0, y0, x1, y1, r, z, 2, einzug)
+    if M is not None:
+        pts = [tuple(M @ Vector(p)) for p in pts]
+    m.rohr(pts, 0.0035, 6, mat, zu=True, glatt=70, roh=True)
+
+
+def _polster(m, B, TI, sitze, h_lehne, bezug, holz, deko, keder=None, dellen=(0.010, 0.004, 0.008)):
     """Polstermöbel B × TI, Lehne bei +Y: Füße, Armlehnen, Sockel, Rückenteil, Sitz- und Rückenkissen.
-    deko: Zierkissen als [(x, Material, Drehung um Z)]."""
+    deko: Zierkissen als [(x, Material, Drehung um Z)]. keder: Material der Kedernähte (None = keine).
+    dellen: wie tief jedes Sitzkissen eingesessen ist (m)."""
     xa, arm, zf = B / 2, 0.16, 0.07
     xi = xa - arm
     ya, yh = -TI / 2, TI / 2
@@ -49,10 +58,18 @@ def _polster(m, B, TI, sitze, h_lehne, bezug, holz, deko):
         x0 = -xi + i * (breite + 0.004)
         x1 = x0 + breite
         xm = (x0 + x1) / 2
-        # Sitzkissen, leicht gewölbt; Rückenkissen um 14° nach hinten gelehnt
-        _kissen_plateau(m, x0, ya + 0.012, x1, yh - 0.27, 0.30, 0.45, 0.045, bezug, wulst=0.010, kuppel=0.012)
-        m.kissen(x0 - xm, -0.09, x1 - xm, 0.09, 0.0, h_lehne - 0.455, 0.05, bezug, seg=2, wulst=0.012,
-                 M=T(xm, yh - 0.285, 0.44) @ R(-14, "X"))
+        # Sitzkissen, in der Mitte eingesessen (unterschiedlich tief); Rückenkissen um 14° nach hinten gelehnt
+        delle = dellen[i % len(dellen)]
+        _kissen_plateau(m, x0, ya + 0.012, x1, yh - 0.27, 0.30, 0.45, 0.045, bezug, wulst=0.010, kuppel=-delle)
+        Mr = T(xm, yh - 0.285, 0.44) @ R(-14, "X")
+        m.kissen(x0 - xm, -0.09, x1 - xm, 0.09, 0.0, h_lehne - 0.455, 0.05, bezug, seg=2, wulst=0.012, M=Mr)
+        if keder is not None:
+            hk = 0.45 - 0.30
+            ek = min(min(0.045, (x1 - x0) / 2 - 0.001) * 0.75, hk * 0.3)
+            _keder(m, x0, ya + 0.012, x1, yh - 0.27, 0.045, 0.45, keder, einzug=ek)
+            hr = h_lehne - 0.455
+            er = min(0.05 * 0.75, hr * 0.3)
+            _keder(m, x0 - xm, -0.09, x1 - xm, 0.09, 0.05, hr, keder, M=Mr, einzug=er)
     for x, mat, w in deko:
         # Zierkissen: flache Seite an den Rückenkissen, gewölbte Seite nach vorne
         _kissen_plateau(m, -0.20, -0.20, 0.20, 0.20, 0.0, 0.12, 0.08, mat, wulst=0.015, kuppel=0.03, boden=True,
@@ -64,14 +81,16 @@ def sofa(m):
     bezug = material("stoff", "#56655f", "polster_gruen")
     holz = material("holz", "nuss")
     _polster(m, 2.20, 0.95, 3, 0.85, bezug, holz,
-             [(-0.66, material("stoff", "senf"), 8), (0.66, material("stoff", "terrakotta"), -6)])
+             [(-0.66, material("stoff", "#8a7a58", "zierkissen_ocker"), 8),
+              (0.66, material("stoff", "#7a5a4f", "zierkissen_ziegel"), -6)], keder=bezug)
 
 
 @modell("sessel")
 def sessel(m):
-    bezug = material("stoff", "#56655f", "polster_gruen")
+    bezug = material("leder", "#6a4733", "sessel_leder")
     holz = material("holz", "nuss")
-    _polster(m, 0.90, 0.90, 1, 0.90, bezug, holz, [(0.0, material("stoff", "senf"), -5)])
+    _polster(m, 0.90, 0.90, 1, 0.90, bezug, holz, [(0.0, material("stoff", "#8a7a58", "zierkissen_ocker"), -5)],
+             keder=bezug, dellen=(0.012,))
 
 
 # ------------------------------------------------------------------------------
@@ -82,8 +101,8 @@ def sessel(m):
 @modell("couchtisch")
 def couchtisch(m):
     holz = material("holz", "nuss")
-    heft1 = material("plastik", "rostrot")
-    heft2 = material("plastik", "papier")
+    heft1 = material("papier", "#8b5a4a", "zeitschrift_rot", rau=0.5)
+    heft2 = material("papier", "papier", "zeitschrift_hell", rau=0.5)
     # Platte mit runden Ecken und Fase oben
     m.loft([ring(-0.55, -0.30, 0.55, 0.30, 0.04, 0.39, seg=2), ring(-0.55, -0.30, 0.55, 0.30, 0.04, 0.416, seg=2),
             ring(-0.55, -0.30, 0.55, 0.30, 0.04, 0.42, seg=2, einzug=0.004)], holz, deckel=(True, True), glatt=50,
@@ -361,10 +380,10 @@ def _raute(m, cx, cy, rx, ry, z, mat):
 
 @modell("teppich_gross")
 def teppich_gross(m):
-    rand = material("stoff", "rostrot")
-    hell = material("stoff", "creme")
-    feld = material("stoff", "dunkelblau")
-    gold = material("stoff", "senf")
+    rand = material("teppich", "rostrot")
+    hell = material("teppich", "creme")
+    feld = material("teppich", "dunkelblau")
+    gold = material("teppich", "senf")
     X, Y = 1.15, 0.85
     z, z2, z3 = 0.018, 0.019, 0.020                   # Grund, Muster, Muster auf dem Muster (je 1 mm höher)
     m.quader((-X, -Y, 0.0), (X, Y, z), rand, ohne="-z +z")

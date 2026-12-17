@@ -77,26 +77,28 @@ def _lin_zu_srgb(c):
 
 
 def material_info(mat):
-    """(Typ, Farbe #rrggbb aus dem Base Color, emit)."""
+    """(Typ, Farbe #rrggbb, emit, rau oder None)."""
     if mat is None:
-        return "plastik", "#ff00ff", 0
+        return "plastik", "#ff00ff", 0, None
     typ = mat.name.split(".")[0]
-    rgb = None
-    nt = getattr(mat, "node_tree", None)
-    if nt is not None:
-        for n in nt.nodes:
-            if n.type == 'BSDF_PRINCIPLED':
-                rgb = tuple(n.inputs["Base Color"].default_value)[:3]
-                break
-    if rgb is not None:
+    farbe = mat.get("farbe")
+    if not farbe:
+        rgb = None
+        nt = getattr(mat, "node_tree", None)
+        if nt is not None:
+            for n in nt.nodes:
+                if n.type == 'BSDF_PRINCIPLED':
+                    rgb = tuple(n.inputs["Base Color"].default_value)[:3]
+                    break
+        if rgb is None:
+            rgb = tuple(mat.diffuse_color)[:3]
         farbe = "#" + "".join("%02x" % int(round(_lin_zu_srgb(c) * 255)) for c in rgb)
-    else:
-        farbe = mat.get("farbe") or "#" + "".join("%02x" % int(round(_lin_zu_srgb(c) * 255))
-                                                   for c in tuple(mat.diffuse_color)[:3])
     emit = round(float(mat.get("emit", 0.0)), 2)
     if emit == int(emit):
         emit = int(emit)
-    return typ, farbe, emit
+    rau = mat.get("rau")
+    rau = None if rau is None else round(float(rau), 2)
+    return typ, farbe, emit, rau
 
 
 def _z(x, lo, hi):
@@ -123,19 +125,25 @@ def modell_lesen(coll, dg):
             cn = me.corner_normals
             uvl = me.uv_layers.active
             verts, loops = me.vertices, me.loops
+            ao_attr = me.color_attributes.get("ao")
+            ao_punkt = ao_attr is not None and ao_attr.domain == 'POINT'
             slots = [s.material for s in obj.material_slots]
             for tri in me.loop_triangles:
                 mat = slots[tri.material_index] if tri.material_index < len(slots) else None
                 key = mat.name if mat else "_ohne"
                 if key not in teile:
-                    typ, farbe, emit = material_info(mat)
+                    typ, farbe, emit, rau = material_info(mat)
                     teile[key] = {"mat": typ, "farbe": farbe, "emit": emit,
-                                  "pos": [], "nor": [], "uv": [], "idx": [], "_map": {}}
+                                  "pos": [], "nor": [], "uv": [], "idx": [], "_map": {}, "_ao": []}
+                    if rau is not None:
+                        teile[key]["rau"] = rau
                     reihenfolge.append(key)
                 t = teile[key]
                 schluessel = []
+                aos = []
                 for li in tri.loops:
-                    p = mw @ verts[loops[li].vertex_index].co
+                    vi = loops[li].vertex_index
+                    p = mw @ verts[vi].co
                     n = (nm @ Vector(cn[li].vector)).normalized()
                     uv = uvl.data[li].uv if uvl else (0.0, 0.0)
                     schluessel.append((
@@ -143,13 +151,19 @@ def modell_lesen(coll, dg):
                         _z(int(round(n.x * 127)), -127, 127), _z(int(round(n.y * 127)), -127, 127),
                         _z(int(round(n.z * 127)), -127, 127),
                         int(round(uv[0] * 1000)), int(round(uv[1] * 1000))))
+                    if ao_attr is not None:
+                        c = ao_attr.data[vi if ao_punkt else li].color
+                        aos.append(_z(int(round(c[0] * 255)), 0, 255))
+                    else:
+                        aos.append(255)
                 if spiegel:
                     schluessel.reverse()
+                    aos.reverse()
                 a, b, c = (s[:3] for s in schluessel)
                 if check_models._dreieck_normale(a, b, c) == (0, 0, 0):
                     weg += 1
                     continue
-                for s in schluessel:
+                for s, ao in zip(schluessel, aos):
                     i = t["_map"].get(s)
                     if i is None:
                         i = len(t["_map"])
@@ -157,6 +171,7 @@ def modell_lesen(coll, dg):
                         t["pos"].extend(s[0:3])
                         t["nor"].extend(s[3:6])
                         t["uv"].extend(s[6:8])
+                        t["_ao"].append(ao)
                     t["idx"].append(i)
         finally:
             ev.to_mesh_clear()
@@ -164,8 +179,17 @@ def modell_lesen(coll, dg):
     for key in reihenfolge:
         t = teile[key]
         del t["_map"]
-        if t["idx"]:
-            liste.append(t)
+        ao = t.pop("_ao")
+        # AO nur, wenn gebacken, und nicht für leuchtende Teile (emit > 0)
+        neu = {"mat": t["mat"], "farbe": t["farbe"], "emit": t["emit"]}
+        if "rau" in t:
+            neu["rau"] = t["rau"]
+        for k in ("pos", "nor", "uv", "idx"):
+            neu[k] = t[k]
+        if any(a < 255 for a in ao) and not t["emit"]:
+            neu["ao"] = ao
+        if neu["idx"]:
+            liste.append(neu)
     pos = [p for t in liste for p in t["pos"]]
     if pos:
         xs, ys, zs = pos[0::3], pos[1::3], pos[2::3]
@@ -223,14 +247,28 @@ def export_json(repo=None, warnen=True):
         if w:
             weg[m["id"]] = w
         _schreiben(os.path.join(repo, "models", m["id"] + ".json"), _dump(m))
-    text = sammel_json(modelle)
-    _schreiben(os.path.join(repo, "models.json"), text)
+    # pro Datei (models.json für die alten Modelle, models_<gruppe>.json für neue)
+    dateien = {}
+    for m in modelle:
+        dateien.setdefault(spez.SPEZ.get(m["id"], {}).get("datei", "models.json"), []).append(m)
+    roh_gesamt = 0
+    alle_daten = {"version": FORMAT_VERSION, "spiel": "sturmfrei", "models": {}}
+    gesamt = []
+    for name, liste in dateien.items():
+        text = sammel_json(liste)
+        _schreiben(os.path.join(repo, name), text)
+        groesse = len(text.encode("utf-8"))
+        roh_gesamt += groesse
+        if groesse > spez.MAX_JSON_BYTES:
+            gesamt.append("%s ist %.2f MB (höchstens 3 MB)" % (name, groesse / 1e6))
+        alle_daten["models"].update(json.loads(text)["models"])
     with open(os.path.join(repo, "andockpunkte.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(punkte_lesen(), f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write("\n")
-    roh = text.encode("utf-8")
-    daten = json.loads(text)
-    ergebnisse, gesamt, fehlen = check_models.alle_pruefen(daten, len(roh))
+    daten = alle_daten
+    ergebnisse, gesamt2, fehlen = check_models.alle_pruefen(daten, None)
+    gesamt += gesamt2
+    roh = b"x" * roh_gesamt
     tris = sum(m["dreiecke"] for m in modelle)
     fehler = {mid: e[0] for mid, e in ergebnisse.items() if e[0]}
     if warnen:
@@ -407,7 +445,9 @@ def vorschau_rendern(coll, pfad, st, alle, art=None, hinten=False):
     mid = coll.name
     if art is None:
         art = spez.SPEZ.get(mid, {}).get("art", "frei")
-    objekte = [o for o in coll.all_objects if o.type == 'MESH']
+    objekte = [o for o in coll.all_objects if o.type == 'MESH' and len(o.data.vertices)]
+    if not objekte:
+        return
     mn, mx = _grenzen(objekte)
     mitte = (mn + mx) / 2
     dreh = 180 if hinten else 0

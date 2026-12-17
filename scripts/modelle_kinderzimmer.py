@@ -41,15 +41,12 @@ def bett_kind(m):
     m.rf("+z", 0.30, (-0.465, 0.465), (-0.975, 0.975), holz)
     m.kissen(-0.445, -0.97, 0.445, 0.97, 0.30, 0.46, 0.05, matratze, seg=1, wulst=0.004)
 
-    # Bettdecke: liegt locker auf, hängt an den Seiten und am Fußende herunter
-    def decke_h(x, y):
-        bx = max(0.0, 1.0 - (abs(x) / 0.47) ** 4)
-        by = max(0.0, min(1.0, (y + 0.975) / 0.08)) * max(0.0, min(1.0, (0.42 - y) / 0.06))
-        return 0.462 + 0.038 * bx * by + 0.006 * math.sin(9.0 * y + 2.0 * x) * bx * by
-
-    m.hoehenfeld(-0.47, -0.975, 0.47, 0.42, 8, 12, decke_h, decke, rand=lambda x, y: 0.455 if y > 0.40 else 0.38)
-    # Kopfkissen
-    m.kissen(-0.33, 0.60, 0.33, 0.94, 0.455, 0.545, 0.07, kissen, seg=2, wulst=0.012, kuppel=0.025)
+    # Bettdecke: zerknittert, zur Seite geschoben, hängt an den Seiten und am Fußende herunter
+    from modelle_schlafzimmer import bettdecke
+    bettdecke(m, -0.47, -0.975, 0.47, 0.42, 0.462, 0.04, 0.38, decke, 11, 18, 26, rand_kopf=0.455, falten=0.016)
+    # Kopfkissen, eingedrückt und etwas schief
+    m.kissen(-0.33, -0.17, 0.33, 0.17, 0.0, 0.085, 0.07, kissen, seg=2, wulst=0.014, kuppel=0.008,
+             M=T(0.02, 0.77, 0.455) @ R(-5, "Z"))
 
 
 @modell("nachttisch")
@@ -117,7 +114,7 @@ def schreibtisch(m):
     gestell = material("metall", "reinweiss")
     lack = material("lack", "reinweiss")
     schwarz = material("plastik", "schwarz")
-    chrom = material("chrom", "chrom")
+    chrom = material("metall", "edelstahl", "griff_stange", rau=0.25)
     m.quader((-0.70, -0.325, 0.725), (0.70, 0.325, 0.75), platte, fase=0.004, kanten="+z z")
     # Seitengestelle: geschlossene Rahmen aus Rechteckrohr 5 × 3 cm
     for sx in (-1, 1):
@@ -328,7 +325,7 @@ def kleiderschrank(m):
 @modell("kleiderschrank_tuer")
 def kleiderschrank_tuer(m):
     lack = material("lack", "reinweiss")
-    griff = material("chrom", "edelstahl")
+    griff = material("metall", "edelstahl", "griff_stange", rau=0.25)
     B, D, H = 0.497, 0.019, 1.90
     m.quader((0.0, -D, 0.0), (B, 0.0, H), lack, fase=0.003)
     # aufgesetzte Profilleiste als Rahmen
@@ -408,12 +405,12 @@ def poster(m):
 
 @modell("teppich_rund")
 def teppich_rund(m):
-    rand = material("stoff", "taubenblau")
-    streifen = material("stoff", "senf")
-    flaeche = material("stoff", "creme")
+    rand = material("teppich", "taubenblau")
+    streifen = material("teppich", "senf")
+    flaeche = material("teppich", "creme")
     prof = [(0.80, 0.0), (0.80, 0.012), (0.788, 0.02), (0.70, 0.02), (0.64, 0.02), (0.42, 0.02), (0.36, 0.02),
             (0.0, 0.02)]
-    m.dreh(prof, 12, rand, w0=0.0, glatt=40, mats=[rand, rand, rand, streifen, flaeche, streifen, rand])
+    m.dreh(prof, 48, rand, w0=0.0, glatt=40, mats=[rand, rand, rand, streifen, flaeche, streifen, rand], roh=True)
 
 
 @modell("rucksack")

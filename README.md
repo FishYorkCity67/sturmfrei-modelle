@@ -2,20 +2,24 @@
 
 3D-Modelle für ein Haus bei Nacht: Möbel, Geräte, Türen, Fenster, Lampen und Kleinkram für ein normales
 deutsches Einfamilienhaus mit Keller, Erdgeschoss, Obergeschoss und Dachboden, dazu ein paar Dinge für
-den Garten. Alles ist Low-Poly und leicht stilisiert, in warmen, gedeckten Farben.
+den Garten. Echte Maße, gefaste Kanten, ruhige Farben, Materialien mit Rauheit, gebackenes AO; dazu Texturen
+für Wände, Böden, Decken und die Modell-Materialien.
 
 Wände, Böden, Decken und Treppenstufen baut das Spiel selbst; hier liegt alles, was im Haus steht, hängt
-oder herumliegt.
+oder herumliegt, und die Texturen dafür.
 
-Gebaut mit Blender + Claude Code. Jedes Modell entsteht per Skript aus einfachen Formen (bmesh/bpy),
-ohne Bilddateien, ohne fremde Modelle.
+Gebaut mit Blender + Claude Code. Jedes Modell entsteht per Skript aus einfachen Formen (bmesh/bpy).
+Texturen stammen aus CC0-Scans (Poly Haven, ambientCG, siehe `QUELLEN.md`) oder entstehen per Formel.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
-| `models.json` | alle Modelle in einer Datei (das lädt das Spiel) |
+| `models.json` | Modelle: Türen, Fenster, Licht, Küche, Küchenkram, Sachen zum Aufheben, Lebewesen, Flur, Bad, Schlafzimmer |
+| `models_zimmer.json` | Modelle: Kinderzimmer, Wohnzimmer, Keller, Dachboden, Draußen (alt) – höchstens 3 MB pro Datei |
+| `models_<gruppe>.json` | weitere Modelle (Bauteile, Kram, außen), gleiches Format |
 | `models/<id>.json` | jedes Modell einzeln, gleiches Format |
+| `texturen/<mat>_*.jpg`, `texturen/texturen.json` | Material-Texturen für die Modelle (grau, Normal, Rauheit) |
 | `andockpunkte.json` | wo Türblätter und Schranktüren an ihrem Rahmen sitzen |
 | `previews/<id>.png` | Vorschaubild 512 × 512 |
 | `blender/sturmfrei_modelle.blend` | die Blender-Datei, jedes Modell in einer Collection mit dem Namen der id |
@@ -31,18 +35,23 @@ ohne Bilddateien, ohne fremde Modelle.
 ```json
 {"version": 1, "spiel": "sturmfrei", "models": {
   "stuhl_kueche": {"id": "stuhl_kueche", "name": "Küchenstuhl", "groesse": [0.44, 0.48, 0.90], "dreiecke": 288,
-    "teile": [{"mat": "holz", "farbe": "#a07850", "emit": 0,
-               "pos": [x, y, z, ...], "nor": [nx, ny, nz, ...], "uv": [u, v, ...], "idx": [a, b, c, ...]}]}}}
+    "teile": [{"mat": "holz", "farbe": "#a07850", "emit": 0, "rau": 0.55,
+               "pos": [x, y, z, ...], "nor": [nx, ny, nz, ...], "uv": [u, v, ...], "idx": [a, b, c, ...],
+               "ao": [a0, a1, ...]}]}}}
 ```
 
 - **Einheiten:** `pos` in Millimetern als ganze Zahlen, in Blender-Koordinaten. 1 Blender-Einheit = 1 m.
 - **Achsen:** Z zeigt nach oben, der Boden ist Z = 0, die Vorderseite (die Seite, die man benutzt) zeigt nach −Y.
   Das Spiel rechnet um: Spiel (x, y, z) = Blender (x, z, −y).
-- **`nor`:** Normale pro Ecke als ganze Zahlen −127 … 127, so wie Blender sie zeigt (weich oder flach, mit scharfen Kanten).
-- **`uv`:** × 1000 als ganze Zahlen.
+- **`nor`:** Normale pro Ecke als ganze Zahlen −127 … 127, so wie Blender sie zeigt. Harte Teile haben
+  flächengewichtete Normalen: große Flächen bleiben eben, die Fasen an den Kanten verlaufen weich.
+- **`uv`:** × 1000 als ganze Zahlen; in Metern (1,0 = 1 m), bei `glas`, `leuchtend`, `schild` 0 … 1.
 - **`idx`:** Dreiecke, Ecken gegen den Uhrzeigersinn von außen gesehen. Höchstens 65.000 Ecken pro Teil.
-- **`teile`:** ein Teil pro Material, höchstens 6 pro Modell. `farbe` ist die Grundfarbe (sRGB), `emit` die
-  Leuchtstärke 0 … 2 (nur bei `leuchtend`, sonst 0).
+- **`teile`:** ein Teil pro Material und Farbe, höchstens 8 pro Modell. `farbe` ist die Grundfarbe (sRGB),
+  `emit` die Leuchtstärke 0 … 3 (nur bei `leuchtend`, sonst 0).
+- **`rau`** (freiwillig): Rauheit 0 (spiegelglatt) … 1 (ganz matt), nur wo sie vom Standard des Materials abweicht.
+- **`ao`** (freiwillig): gebackenes Ambient Occlusion, eine ganze Zahl 0 … 255 pro Ecke (255 = volles Licht);
+  fehlt bei leuchtenden Teilen mit `emit` > 0.
 - **`groesse`:** tatsächliche Ausdehnung B × T × H (X × Y × Z) in Metern.
 
 ### Ursprung und Ausrichtung
@@ -72,6 +81,18 @@ ohne Bilddateien, ohne fremde Modelle.
 | `leuchtend` | Bildschirme, Lampenschirme, Anzeigen, Flamme | 0 … 1 über die Fläche |
 | `buecher` | Vorderkante der Regalböden mit Büchern – das Spiel legt Buchrücken drauf | u in Metern, v 0 … 1 über 0,32 m Höhe |
 | `schild` | Bild im Rahmen, Poster, Ziffernblatt, Zettel, Etikett – das Spiel legt Bild oder Schrift drauf | 0 … 1 über die Fläche |
+| `spiegel` | Spiegelglas (Standspiegel, Spiegelschrank) | Meter |
+| `stein` | Fensterbank, Arbeitsplatte | Meter |
+| `fliese` | Fliesen an Möbeln | Meter |
+| `beton` | Keller, Sockel, Kellerstufen | Meter |
+| `leder` | Sessel, Koffer, Schuhe | Meter |
+| `gummi` | Reifen, Dichtungen, Fußkappen, Gummirand | Meter |
+| `papier` | Zettel, Pappe, Zeitschriften, Passepartout | Meter |
+| `teppich` | Teppiche, Fußmatte | Meter |
+
+Standard-Rauheit: `holz` 0,6 · `lack` 0,35 · `metall` 0,45 · `chrom` 0,08 · `plastik` 0,5 · `keramik` 0,15 ·
+`stoff` 0,95 · `pflanze` 0,7 · `glas` 0,05 · `spiegel` 0,02 · `stein` 0,4 · `fliese` 0,25 · `beton` 0,9 ·
+`leder` 0,5 · `gummi` 0,85 · `papier` 0,9 · `teppich` 1,0.
 
 In Blender heißen die Materialien `typ.variante` (zum Beispiel `holz.eiche`), weil Blender jeden Namen nur
 einmal erlaubt. Exportiert wird nur der Teil vor dem Punkt.
@@ -103,12 +124,16 @@ Wo die Vorgabe etwas offen ließ, gilt:
 - **Türzargen:** Die Zarge sitzt in einer Wandöffnung von genau 0,90 × 2,05 m (Haustür 1,00 × 2,10 m). Ihr Futter
   ist 2 cm dick, darum bleibt ein Durchgang von 0,86 × 2,03 m (Haustür 0,96 × 2,08 m) – genau passend für das
   Türblatt. Das Profil ist 6 cm breit und geht als Block durch die ganze Tiefe von Y −0,07 bis +0,07, so passt
-  es zu jeder Wand bis 14 cm Dicke. Auf der +Y-Seite steht ein schmaler Anschlag: Die Türen öffnen nach −Y.
+  es zu jeder Wand bis 14 cm Dicke; vorn und hinten sitzt je eine 1,2 cm starke Bekleidung mit gerundeter
+  Außenkante, die 1 cm über das Futter in den Durchgang steht (nur bei |Y| ≥ 0,058, der Durchgang bleibt frei).
+  Auf der +Y-Seite steht ein schmaler Anschlag mit Gummidichtung: Die Türen öffnen nach −Y.
   Für die andere Richtung die Zarge um 180° drehen.
 - **Türblätter:** Ein Türblatt liegt mit seiner Dicke mittig auf Y = 0, die Drehachse ist die Kante bei X = 0.
   Schranktüren liegen dagegen mit der Rückseite auf Y = 0 und davor (Y < 0), damit sie am Korpus anliegen.
   Die Andockpunkte in der Zarge setzen jedes Türblatt mit 5 mm Bodenluft so, dass seine Rückseite am Anschlag
-  liegt. Die Haustür hat innen (−Y) einen Drücker und außen (+Y) einen festen Knauf und die Briefklappe.
+  liegt. Die Haustür hat innen (−Y) einen Drücker und außen (+Y) einen festen Knauf, die Briefklappe und drei
+  Edelstahl-Zierleisten. Die Zimmertür ist eine weiß lackierte Stiltür mit zwei vertieften Füllungen auf beiden
+  Seiten; Drücker und Schlüsselrosette mit Bartschlüsselloch sitzen auf dem Mittelfries.
 - **Geländer:** Stäbe alle 12,5 cm, die Enden sind senkrecht abgeschnitten – Stücke lassen sich lückenlos im
   Meterraster aneinandersetzen. Das Treppengeländer steigt auf 1,00 m genau 0,72 m (vier Stufen à 18 × 25 cm);
   sein Ursprung liegt auf der Treppenlinie am unteren Ende (X −0,50), der Handlauf hat seine Oberkante senkrecht
@@ -126,7 +151,8 @@ Wo die Vorgabe etwas offen ließ, gilt:
 - **Tastatur:** grob deutsches Layout (ISO) mit Ziffernblock; von jeder Taste sind Oberseite und Vorderkante gebaut.
 - **Fenster:** Die Glasfläche ist genau X −0,60 … +0,60 und Z 0,90 … 2,15 auf Y = 0. Der 6 cm breite Rahmen
   liegt außen um das Glas (die Fensterbank ersetzt unten den Rahmen), Mittelpfosten und Flügelrahmen liegen
-  vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00.
+  vor dem Glas. Das kleine Fenster entsprechend mit X −0,30 … +0,30, Z 1,40 … 2,00. Die Fensterbank ist aus
+  Stein (`stein`) mit gerundeter Vorderkante, die Dichtungen sind `gummi`.
 - **Küchenzeile, Waschbecken und Badewanne:** Arbeitsplatte, Beckenrand und Wannenrand liegen auf der angegebenen
   Höhe (0,90, 0,85 und 0,58); Wasserhahn und Wannenarmatur ragen darüber hinaus.
 - **Küchenzeile:** 2,40 m, von links: drei Schubladen, Spüle mit zwei Türen darunter, Geschirrspüler, Tür und
@@ -151,7 +177,7 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Einschalten hochsetzen. Batterien sind zwei Mignon-Zellen (AA). Die Kerze steht auf einem kleinen Untersetzer,
   ihre Flamme ist `leuchtend` mit emit 2. Das Ladekabel ist zu zwei Windungen aufgerollt und mit einem Klettband
   zusammengehalten, daneben liegt das Steckernetzteil. Der Zettel ist leicht gewellt; nur die Oberseite ist
-  `schild`, die Unterseite `stoff`.
+  `schild`, die Unterseite `papier`.
 - **Feuerzeug:** Die Vorgabe nennt ein Stabfeuerzeug, die Größe 0,03 × 0,06 × 0,012 passt aber nur zu einem
   Taschenfeuerzeug. Gebaut ist darum ein Einwegfeuerzeug, flach liegend mit dem Reibrad nach −Y.
 - **Schlüsselbund:** 0,09 lang wie vorgegeben; Breite und Höhe (0,06 × 0,01) ergeben sich aus den aufgefächerten
@@ -160,9 +186,10 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Boden und biegt zur Seite, daher die Tiefe von 0,45.
 - **Gestalt:** steht und schaut nach −Y; Kapuzenjacke mit Reißverschluss, Hose, Schuhe und Handschuhe, alles
   `stoff` und fast schwarz. Die Kapuze ist innen schwarz, das Gesicht ist nur diese dunkle Fläche.
-- **Doppelbett:** Das Kopfteil steht an der +Y-Seite. Die Decke liegt glatt, ist oben umgeschlagen und hängt an den
-  Seiten und am Fußende herunter; quer über dem Fußende liegt ein Plaid.
-- **Standspiegel:** Der Spiegel ist um 5° nach hinten gekippt, die Spiegelfläche (`chrom`) zeigt nach −Y.
+- **Doppelbett:** Das Kopfteil steht an der +Y-Seite. Die Decke ist zerknittert, oben umgeschlagen und hängt an
+  den Seiten und am Fußende mit gewelltem Saum herunter; quer über dem Fußende liegt ein Plaid. Die Kissen sind
+  eingedrückt und leicht verdreht. Das Kinderbett hat dieselbe Art Decke.
+- **Standspiegel:** Der Spiegel ist um 5° nach hinten gekippt, die Spiegelfläche (`spiegel`) zeigt nach −Y.
 - **Bad:** Der Spiegelschrank hat zwei Spiegeltüren über die ganze Front; sie sind fest (keine eigenen Modelle). Die
   Badewanne steht frei: Kopfende mit schräger Rückenlehne bei −Y, Abfluss, Überlauf und Armatur (Auslauf, zwei
   Griffe, Handbrause) am Fußende (+Y).
@@ -175,13 +202,14 @@ Wo die Vorgabe etwas offen ließ, gilt:
   Mitte Turnschuhe. Die Deckplatte bleibt frei.
 - **Festnetztelefon:** Tastentelefon mit Hörer und Spiralkabel. Die Anzeige (`leuchtend`, emit 0,4) liegt über dem
   Tastenfeld; Ziffern auf den Tasten sind nicht gebaut.
-- **Wanduhr:** Das Ziffernblatt ist ein Zwölfeck mit Ecken auf den Achsen, UV 0–1 über das Quadrat von 0,26 m. Die
+- **Wanduhr:** Das Ziffernblatt ist ein Vieleck mit 24 Ecken, Ecken auf den Achsen, UV 0–1 über das Quadrat von 0,26 m. Die
   Mitte für die Zeiger liegt bei Z 1,95; das Blatt sitzt bei Y −0,021, davor sind 2,9 cm Platz bis zur Rahmenkante.
 - **Bilderrahmen:** Die Bildfläche (`schild`) liegt bei Y −0,012: hochkant 0,25 × 0,35 m hinter einem Passepartout,
   quer 0,55 × 0,35 m ohne Passepartout.
 - **Fußmatte:** Kokos mit dunkler Linie auf einem Gummirand.
 - **Sofa und Sessel:** Lehne an der +Y-Seite, Sitzkissen-Oberkante bei Z 0,46, Füße aus Holz. Die Rückenkissen sind
-  um 14° nach hinten geneigt; die Zierkissen sind fest (keine eigenen Modelle).
+  um 14° nach hinten geneigt; die Zierkissen sind fest (keine eigenen Modelle). Sitz- und Rückenkissen haben
+  Kedernähte an der oberen Kante, die Sitzkissen sind unterschiedlich tief eingesessen. Der Sessel ist aus Leder.
 - **Couchtisch:** Die Platte (Z 0,42) bleibt frei; auf der Ablage unten liegen zwei Zeitschriften.
 - **TV-Board und Fernseher:** Das TV-Board ist oben frei (Z 0,50); im offenen Mittelfach stehen Receiver,
   Spielkonsole und Lautsprecher, links und rechts sind feste Türen. Die Bildfläche des Fernsehers (`leuchtend`,
@@ -246,187 +274,187 @@ Wo die Vorgabe etwas offen ließ, gilt:
 ## Modelle
 
 <!-- MODELLE -->
-115 von 115 Modellen, zusammen 46.463 Dreiecke, `models.json` 2,52 MB.
+115 von 115 Modellen, zusammen 68.929 Dreiecke; `models.json` 1,77 MB, `models_zimmer.json` 1,72 MB.
 
 ### Türen, Fenster, Treppe, Licht
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/fenster.png" width="128" alt="Fenster"> | **Fenster**<br>`fenster` | 356 / 700 | 1,40 × 0,20 × 1,36 | chrom, glas, lack, plastik |
-| <img src="previews/fenster_klein.png" width="128" alt="Kleines Fenster"> | **Kleines Fenster**<br>`fenster_klein` | 198 / 300 | 0,76 × 0,12 × 0,69 | chrom, glas, lack, plastik |
-| <img src="previews/vorhang.png" width="128" alt="Vorhang"> | **Vorhang**<br>`vorhang` | 716 / 1200 | 0,696 × 0,098 × 2,306 | metall, stoff |
-| <img src="previews/heizkoerper.png" width="128" alt="Heizkörper"> | **Heizkörper**<br>`heizkoerper` | 313 / 1200 | 0,90 × 0,10 × 0,61 | chrom, metall, plastik |
-| <img src="previews/tuer_zarge.png" width="128" alt="Türzarge"> | **Türzarge**<br>`tuer_zarge` | 66 / 200 | 0,98 × 0,14 × 2,09 | holz, plastik |
-| <img src="previews/zimmertuer_blatt.png" width="128" alt="Zimmertür"> | **Zimmertür**<br>`zimmertuer_blatt` | 252 / 300 | 0,87 × 0,17 × 2,02<br>(T mit Drückern) | chrom, holz, plastik |
-| <img src="previews/kellertuer_blatt.png" width="128" alt="Kellertür"> | **Kellertür**<br>`kellertuer_blatt` | 282 / 300 | 0,87 × 0,15 × 2,02<br>(T mit Drücker und Riegel) | holz, metall |
-| <img src="previews/hintertuer_blatt.png" width="128" alt="Hintertür zum Garten"> | **Hintertür zum Garten**<br>`hintertuer_blatt` | 264 / 300 | 0,87 × 0,18 × 2,02<br>(T mit Drückern) | chrom, glas, holz, plastik |
-| <img src="previews/haustuer_zarge.png" width="128" alt="Haustür-Zarge"> | **Haustür-Zarge**<br>`haustuer_zarge` | 66 / 200 | 1,08 × 0,14 × 2,14 | holz, plastik |
-| <img src="previews/haustuer_blatt.png" width="128" alt="Haustür"> | **Haustür**<br>`haustuer_blatt` | 274 / 300 | 0,97 × 0,18 × 2,07<br>(T mit Knauf und Drücker) | chrom, glas, lack, plastik |
-| <img src="previews/gelaender_gerade.png" width="128" alt="Geländer (gerade)"> | **Geländer (gerade)**<br>`gelaender_gerade` | 200 / 300 | 1,000 × 0,060 × 0,950 | holz |
-| <img src="previews/gelaender_treppe.png" width="128" alt="Treppengeländer"> | **Treppengeländer**<br>`gelaender_treppe` | 200 / 300 | 1,000 × 0,060 × 1,620 | holz |
-| <img src="previews/deckenlampe.png" width="128" alt="Deckenlampe"> | **Deckenlampe**<br>`deckenlampe` | 132 / 150 | 0,40 × 0,40 × 0,12 | leuchtend, metall |
-| <img src="previews/kellerlampe.png" width="128" alt="Kellerlampe"> | **Kellerlampe**<br>`kellerlampe` | 140 / 150 | 0,070 × 0,070 × 0,482 | leuchtend, plastik |
-| <img src="previews/rauchmelder.png" width="128" alt="Rauchmelder"> | **Rauchmelder**<br>`rauchmelder` | 72 / 80 | 0,120 × 0,120 × 0,040 | leuchtend, plastik |
-| <img src="previews/lichtschalter.png" width="128" alt="Lichtschalter"> | **Lichtschalter**<br>`lichtschalter` | 36 / 80 | 0,080 × 0,010 × 0,080 | plastik |
-| <img src="previews/steckdose.png" width="128" alt="Steckdose"> | **Steckdose**<br>`steckdose` | 80 / 80 | 0,080 × 0,010 × 0,080 | plastik |
-| <img src="previews/sicherungskasten.png" width="128" alt="Sicherungskasten"> | **Sicherungskasten**<br>`sicherungskasten` | 300 / 1200 | 0,35 × 0,12 × 0,50 | plastik, schild |
-| <img src="previews/sicherungskasten_tuer.png" width="128" alt="Sicherungskasten-Tür"> | **Sicherungskasten-Tür**<br>`sicherungskasten_tuer` | 78 / 300 | 0,350 × 0,026 × 0,500<br>(T mit Griff) | plastik, schild |
+| <img src="previews/fenster.png" width="128" alt="Fenster"> | **Fenster**<br>`fenster` | 798 / 1200 | 1,40 × 0,20 × 1,36 | glas, gummi, lack, metall, plastik, stein |
+| <img src="previews/fenster_klein.png" width="128" alt="Kleines Fenster"> | **Kleines Fenster**<br>`fenster_klein` | 426 / 800 | 0,76 × 0,12 × 0,69 | glas, gummi, lack, metall, plastik, stein |
+| <img src="previews/vorhang.png" width="128" alt="Vorhang"> | **Vorhang**<br>`vorhang` | 884 / 2500 | 0,698 × 0,098 × 2,306 | metall, stoff |
+| <img src="previews/heizkoerper.png" width="128" alt="Heizkörper"> | **Heizkörper**<br>`heizkoerper` | 1152 / 2500 | 0,90 × 0,10 × 0,61 | chrom, lack, metall, plastik |
+| <img src="previews/tuer_zarge.png" width="128" alt="Türzarge"> | **Türzarge**<br>`tuer_zarge` | 108 / 400 | 0,98 × 0,14 × 2,09 | gummi, lack |
+| <img src="previews/zimmertuer_blatt.png" width="128" alt="Zimmertür"> | **Zimmertür**<br>`zimmertuer_blatt` | 764 / 800 | 0,87 × 0,17 × 2,02<br>(T mit Drückern) | lack, metall, plastik |
+| <img src="previews/kellertuer_blatt.png" width="128" alt="Kellertür"> | **Kellertür**<br>`kellertuer_blatt` | 552 / 800 | 0,87 × 0,16 × 2,02<br>(T mit Drücker und Riegel) | holz, metall |
+| <img src="previews/hintertuer_blatt.png" width="128" alt="Hintertür zum Garten"> | **Hintertür zum Garten**<br>`hintertuer_blatt` | 464 / 800 | 0,87 × 0,18 × 2,02<br>(T mit Drückern) | glas, holz, metall, plastik |
+| <img src="previews/haustuer_zarge.png" width="128" alt="Haustür-Zarge"> | **Haustür-Zarge**<br>`haustuer_zarge` | 108 / 400 | 1,08 × 0,14 × 2,14 | gummi, lack |
+| <img src="previews/haustuer_blatt.png" width="128" alt="Haustür"> | **Haustür**<br>`haustuer_blatt` | 548 / 800 | 0,97 × 0,18 × 2,07<br>(T mit Knauf und Drücker) | glas, lack, metall, plastik |
+| <img src="previews/gelaender_gerade.png" width="128" alt="Geländer (gerade)"> | **Geländer (gerade)**<br>`gelaender_gerade` | 216 / 800 | 1,000 × 0,060 × 0,950 | holz |
+| <img src="previews/gelaender_treppe.png" width="128" alt="Treppengeländer"> | **Treppengeländer**<br>`gelaender_treppe` | 216 / 800 | 1,000 × 0,060 × 1,620 | holz |
+| <img src="previews/deckenlampe.png" width="128" alt="Deckenlampe"> | **Deckenlampe**<br>`deckenlampe` | 352 / 2500 | 0,40 × 0,40 × 0,12 | leuchtend, metall |
+| <img src="previews/kellerlampe.png" width="128" alt="Kellerlampe"> | **Kellerlampe**<br>`kellerlampe` | 216 / 2500 | 0,070 × 0,070 × 0,482 | leuchtend, plastik |
+| <img src="previews/rauchmelder.png" width="128" alt="Rauchmelder"> | **Rauchmelder**<br>`rauchmelder` | 112 / 150 | 0,120 × 0,120 × 0,040 | leuchtend, plastik |
+| <img src="previews/lichtschalter.png" width="128" alt="Lichtschalter"> | **Lichtschalter**<br>`lichtschalter` | 116 / 150 | 0,080 × 0,010 × 0,080 | plastik |
+| <img src="previews/steckdose.png" width="128" alt="Steckdose"> | **Steckdose**<br>`steckdose` | 80 / 150 | 0,080 × 0,010 × 0,080 | plastik |
+| <img src="previews/sicherungskasten.png" width="128" alt="Sicherungskasten"> | **Sicherungskasten**<br>`sicherungskasten` | 740 / 2500 | 0,35 × 0,12 × 0,50 | plastik, schild |
+| <img src="previews/sicherungskasten_tuer.png" width="128" alt="Sicherungskasten-Tür"> | **Sicherungskasten-Tür**<br>`sicherungskasten_tuer` | 90 / 800 | 0,350 × 0,026 × 0,500<br>(T mit Griff) | plastik, schild |
 
 ### Kinderzimmer
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/bett_kind.png" width="128" alt="Kinderbett"> | **Kinderbett**<br>`bett_kind` | 560 / 1200 | 1,00 × 2,05 × 0,60 | holz, stoff |
-| <img src="previews/nachttisch.png" width="128" alt="Nachttisch"> | **Nachttisch**<br>`nachttisch` | 154 / 1200 | 0,45 × 0,40 × 0,50 | holz, lack |
-| <img src="previews/nachttischlampe.png" width="128" alt="Nachttischlampe"> | **Nachttischlampe**<br>`nachttischlampe` | 232 / 1200 | 0,18 × 0,18 × 0,35 | keramik, leuchtend, metall |
-| <img src="previews/wecker.png" width="128" alt="Digitalwecker"> | **Digitalwecker**<br>`wecker` | 66 / 1200 | 0,120 × 0,062 × 0,070 | leuchtend, plastik |
-| <img src="previews/schreibtisch.png" width="128" alt="Schreibtisch"> | **Schreibtisch**<br>`schreibtisch` | 408 / 1200 | 1,40 × 0,67 × 0,75 | chrom, holz, lack, metall, plastik |
-| <img src="previews/schreibtischstuhl.png" width="128" alt="Drehstuhl"> | **Drehstuhl**<br>`schreibtischstuhl` | 688 / 1200 | 0,55 × 0,56 × 0,94 | chrom, plastik, stoff |
-| <img src="previews/monitor.png" width="128" alt="Monitor"> | **Monitor**<br>`monitor` | 122 / 1200 | 0,55 × 0,18 × 0,42 | leuchtend, plastik |
-| <img src="previews/tastatur.png" width="128" alt="Tastatur"> | **Tastatur**<br>`tastatur` | 442 / 1200 | 0,440 × 0,140 × 0,030 | plastik |
-| <img src="previews/maus.png" width="128" alt="Maus"> | **Maus**<br>`maus` | 136 / 1200 | 0,060 × 0,103 × 0,040 | plastik |
-| <img src="previews/pc_tower.png" width="128" alt="PC"> | **PC**<br>`pc_tower` | 106 / 1200 | 0,20 × 0,45 × 0,42 | leuchtend, metall, plastik |
-| <img src="previews/kleiderschrank.png" width="128" alt="Kleiderschrank"> | **Kleiderschrank**<br>`kleiderschrank` | 588 / 1200 | 1,50 × 0,60 × 2,00 | lack, metall, stoff |
-| <img src="previews/kleiderschrank_tuer.png" width="128" alt="Kleiderschrank-Tür"> | **Kleiderschrank-Tür**<br>`kleiderschrank_tuer` | 112 / 300 | 0,497 × 0,047 × 1,900<br>(T mit Griff) | chrom, lack |
-| <img src="previews/regal_kind.png" width="128" alt="Regal"> | **Regal**<br>`regal_kind` | 648 / 1200 | 0,80 × 0,30 × 1,80 | buecher, lack, plastik, stoff |
-| <img src="previews/poster.png" width="128" alt="Poster"> | **Poster**<br>`poster` | 50 / 80 | 0,600 × 0,010 × 0,850 | metall, schild |
-| <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 156 / 1200 | 1,600 × 1,600 × 0,020 | stoff |
-| <img src="previews/rucksack.png" width="128" alt="Schulrucksack"> | **Schulrucksack**<br>`rucksack` | 278 / 1200 | 0,31 × 0,21 × 0,45 | plastik, stoff |
+| <img src="previews/bett_kind.png" width="128" alt="Kinderbett"> | **Kinderbett**<br>`bett_kind` | 1448 / 4000 | 1,00 × 2,05 × 0,60 | holz, stoff |
+| <img src="previews/nachttisch.png" width="128" alt="Nachttisch"> | **Nachttisch**<br>`nachttisch` | 212 / 2500 | 0,45 × 0,40 × 0,50 | holz, lack |
+| <img src="previews/nachttischlampe.png" width="128" alt="Nachttischlampe"> | **Nachttischlampe**<br>`nachttischlampe` | 370 / 2500 | 0,18 × 0,18 × 0,35 | keramik, leuchtend, metall |
+| <img src="previews/wecker.png" width="128" alt="Digitalwecker"> | **Digitalwecker**<br>`wecker` | 82 / 2500 | 0,120 × 0,062 × 0,070 | leuchtend, plastik |
+| <img src="previews/schreibtisch.png" width="128" alt="Schreibtisch"> | **Schreibtisch**<br>`schreibtisch` | 488 / 4000 | 1,40 × 0,67 × 0,75 | holz, lack, metall, plastik |
+| <img src="previews/schreibtischstuhl.png" width="128" alt="Drehstuhl"> | **Drehstuhl**<br>`schreibtischstuhl` | 968 / 2500 | 0,55 × 0,56 × 0,94 | chrom, plastik, stoff |
+| <img src="previews/monitor.png" width="128" alt="Monitor"> | **Monitor**<br>`monitor` | 134 / 2500 | 0,55 × 0,18 × 0,42 | leuchtend, plastik |
+| <img src="previews/tastatur.png" width="128" alt="Tastatur"> | **Tastatur**<br>`tastatur` | 654 / 2500 | 0,440 × 0,140 × 0,030 | plastik |
+| <img src="previews/maus.png" width="128" alt="Maus"> | **Maus**<br>`maus` | 224 / 2500 | 0,060 × 0,103 × 0,040 | plastik |
+| <img src="previews/pc_tower.png" width="128" alt="PC"> | **PC**<br>`pc_tower` | 134 / 2500 | 0,20 × 0,45 × 0,42 | leuchtend, metall, plastik |
+| <img src="previews/kleiderschrank.png" width="128" alt="Kleiderschrank"> | **Kleiderschrank**<br>`kleiderschrank` | 826 / 4000 | 1,50 × 0,60 × 2,00 | lack, metall, stoff |
+| <img src="previews/kleiderschrank_tuer.png" width="128" alt="Kleiderschrank-Tür"> | **Kleiderschrank-Tür**<br>`kleiderschrank_tuer` | 148 / 800 | 0,497 × 0,047 × 1,900<br>(T mit Griff) | lack, metall |
+| <img src="previews/regal_kind.png" width="128" alt="Regal"> | **Regal**<br>`regal_kind` | 944 / 4000 | 0,80 × 0,30 × 1,80 | buecher, lack, plastik, stoff |
+| <img src="previews/poster.png" width="128" alt="Poster"> | **Poster**<br>`poster` | 58 / 2500 | 0,600 × 0,010 × 0,850 | metall, schild |
+| <img src="previews/teppich_rund.png" width="128" alt="Runder Teppich"> | **Runder Teppich**<br>`teppich_rund` | 624 / 2500 | 1,600 × 1,600 × 0,020 | teppich |
+| <img src="previews/rucksack.png" width="128" alt="Schulrucksack"> | **Schulrucksack**<br>`rucksack` | 406 / 2500 | 0,31 × 0,21 × 0,46 | plastik, stoff |
 
 ### Schlafzimmer
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/doppelbett.png" width="128" alt="Doppelbett"> | **Doppelbett**<br>`doppelbett` | 830 / 1200 | 1,81 × 2,10 × 0,60 | holz, stoff |
-| <img src="previews/kommode.png" width="128" alt="Kommode"> | **Kommode**<br>`kommode` | 422 / 1200 | 1,01 × 0,45 × 0,85 | chrom, holz |
-| <img src="previews/standspiegel.png" width="128" alt="Standspiegel"> | **Standspiegel**<br>`standspiegel` | 456 / 1200 | 0,50 × 0,40 × 1,70 | chrom, holz, metall |
+| <img src="previews/doppelbett.png" width="128" alt="Doppelbett"> | **Doppelbett**<br>`doppelbett` | 2446 / 4000 | 1,81 × 2,10 × 0,60 | holz, stoff |
+| <img src="previews/kommode.png" width="128" alt="Kommode"> | **Kommode**<br>`kommode` | 590 / 2500 | 1,01 × 0,45 × 0,85 | holz, metall |
+| <img src="previews/standspiegel.png" width="128" alt="Standspiegel"> | **Standspiegel**<br>`standspiegel` | 568 / 2500 | 0,50 × 0,40 × 1,70 | holz, metall, spiegel |
 
 ### Bad
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/toilette.png" width="128" alt="Toilette"> | **Toilette**<br>`toilette` | 542 / 1200 | 0,38 × 0,65 × 0,81 | chrom, keramik, plastik |
-| <img src="previews/waschbecken.png" width="128" alt="Waschbecken"> | **Waschbecken**<br>`waschbecken` | 580 / 1200 | 0,60 × 0,45 × 0,98<br>(H mit Wasserhahn, Beckenrand 0,85) | chrom, holz, keramik, plastik |
-| <img src="previews/spiegelschrank.png" width="128" alt="Spiegelschrank"> | **Spiegelschrank**<br>`spiegelschrank` | 66 / 1200 | 0,60 × 0,15 × 0,70 | chrom, lack |
-| <img src="previews/badewanne.png" width="128" alt="Badewanne"> | **Badewanne**<br>`badewanne` | 610 / 1200 | 0,75 × 1,70 × 0,69<br>(H mit Armatur, Wannenrand 0,58) | chrom, keramik |
-| <img src="previews/duschvorhang.png" width="128" alt="Duschvorhang"> | **Duschvorhang**<br>`duschvorhang` | 916 / 1200 | 1,700 × 0,040 × 1,900 | chrom, stoff |
-| <img src="previews/handtuchhalter.png" width="128" alt="Handtuchhalter"> | **Handtuchhalter**<br>`handtuchhalter` | 284 / 1200 | 0,600 × 0,099 × 0,450 | chrom, stoff |
+| <img src="previews/toilette.png" width="128" alt="Toilette"> | **Toilette**<br>`toilette` | 582 / 2500 | 0,38 × 0,65 × 0,81 | chrom, keramik, plastik |
+| <img src="previews/waschbecken.png" width="128" alt="Waschbecken"> | **Waschbecken**<br>`waschbecken` | 736 / 2500 | 0,60 × 0,45 × 0,98<br>(H mit Wasserhahn, Beckenrand 0,85) | chrom, holz, keramik, plastik |
+| <img src="previews/spiegelschrank.png" width="128" alt="Spiegelschrank"> | **Spiegelschrank**<br>`spiegelschrank` | 66 / 2500 | 0,60 × 0,15 × 0,70 | lack, spiegel |
+| <img src="previews/badewanne.png" width="128" alt="Badewanne"> | **Badewanne**<br>`badewanne` | 872 / 2500 | 0,75 × 1,70 × 0,69<br>(H mit Armatur, Wannenrand 0,58) | chrom, keramik |
+| <img src="previews/duschvorhang.png" width="128" alt="Duschvorhang"> | **Duschvorhang**<br>`duschvorhang` | 1008 / 2500 | 1,700 × 0,040 × 1,900 | chrom, stoff |
+| <img src="previews/handtuchhalter.png" width="128" alt="Handtuchhalter"> | **Handtuchhalter**<br>`handtuchhalter` | 376 / 2500 | 0,600 × 0,099 × 0,450 | chrom, stoff |
 
 ### Flur
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/garderobe_wand.png" width="128" alt="Garderobe"> | **Garderobe**<br>`garderobe_wand` | 888 / 1200 | 0,90 × 0,12 × 0,10 | holz, metall |
-| <img src="previews/jacke_haengend.png" width="128" alt="Jacke am Haken"> | **Jacke am Haken**<br>`jacke_haengend` | 746 / 1200 | 0,49 × 0,15 × 0,80 | stoff |
-| <img src="previews/schuhregal.png" width="128" alt="Schuhregal"> | **Schuhregal**<br>`schuhregal` | 1164 / 1200 | 0,80 × 0,30 × 0,50 | holz, plastik, stoff |
-| <img src="previews/kommode_flur.png" width="128" alt="Flurkommode"> | **Flurkommode**<br>`kommode_flur` | 576 / 1200 | 0,90 × 0,35 × 0,80 | holz, lack, metall |
-| <img src="previews/festnetztelefon.png" width="128" alt="Festnetztelefon"> | **Festnetztelefon**<br>`festnetztelefon` | 802 / 1200 | 0,199 × 0,202 × 0,089 | leuchtend, plastik |
-| <img src="previews/schluesselbrett.png" width="128" alt="Schlüsselbrett"> | **Schlüsselbrett**<br>`schluesselbrett` | 446 / 1200 | 0,300 × 0,030 × 0,200 | holz, metall |
-| <img src="previews/wanduhr.png" width="128" alt="Wanduhr"> | **Wanduhr**<br>`wanduhr` | 130 / 1200 | 0,300 × 0,050 × 0,300 | holz, schild |
-| <img src="previews/bilderrahmen.png" width="128" alt="Bilderrahmen (hoch)"> | **Bilderrahmen (hoch)**<br>`bilderrahmen` | 50 / 80 | 0,400 × 0,030 × 0,500 | holz, plastik, schild |
-| <img src="previews/bilderrahmen_quer.png" width="128" alt="Bilderrahmen (quer)"> | **Bilderrahmen (quer)**<br>`bilderrahmen_quer` | 42 / 80 | 0,600 × 0,030 × 0,400 | lack, schild |
-| <img src="previews/fussmatte.png" width="128" alt="Fußmatte"> | **Fußmatte**<br>`fussmatte` | 60 / 1200 | 0,600 × 0,400 × 0,015 | plastik, stoff |
+| <img src="previews/garderobe_wand.png" width="128" alt="Garderobe"> | **Garderobe**<br>`garderobe_wand` | 1342 / 2500 | 0,90 × 0,12 × 0,10 | holz, metall |
+| <img src="previews/jacke_haengend.png" width="128" alt="Jacke am Haken"> | **Jacke am Haken**<br>`jacke_haengend` | 746 / 2500 | 0,49 × 0,15 × 0,80 | stoff |
+| <img src="previews/schuhregal.png" width="128" alt="Schuhregal"> | **Schuhregal**<br>`schuhregal` | 1164 / 2500 | 0,80 × 0,30 × 0,50 | holz, leder, plastik, stoff |
+| <img src="previews/kommode_flur.png" width="128" alt="Flurkommode"> | **Flurkommode**<br>`kommode_flur` | 768 / 2500 | 0,90 × 0,35 × 0,80 | holz, lack, metall |
+| <img src="previews/festnetztelefon.png" width="128" alt="Festnetztelefon"> | **Festnetztelefon**<br>`festnetztelefon` | 894 / 2500 | 0,199 × 0,202 × 0,089 | leuchtend, plastik |
+| <img src="previews/schluesselbrett.png" width="128" alt="Schlüsselbrett"> | **Schlüsselbrett**<br>`schluesselbrett` | 546 / 2500 | 0,300 × 0,031 × 0,200 | holz, metall |
+| <img src="previews/wanduhr.png" width="128" alt="Wanduhr"> | **Wanduhr**<br>`wanduhr` | 262 / 2500 | 0,300 × 0,050 × 0,300 | holz, schild |
+| <img src="previews/bilderrahmen.png" width="128" alt="Bilderrahmen (hoch)"> | **Bilderrahmen (hoch)**<br>`bilderrahmen` | 50 / 2500 | 0,400 × 0,030 × 0,500 | holz, papier, schild |
+| <img src="previews/bilderrahmen_quer.png" width="128" alt="Bilderrahmen (quer)"> | **Bilderrahmen (quer)**<br>`bilderrahmen_quer` | 42 / 2500 | 0,600 × 0,030 × 0,400 | lack, schild |
+| <img src="previews/fussmatte.png" width="128" alt="Fußmatte"> | **Fußmatte**<br>`fussmatte` | 80 / 2500 | 0,600 × 0,400 × 0,015 | gummi, teppich |
 
 ### Küche
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/kuechenzeile.png" width="128" alt="Küchenzeile"> | **Küchenzeile**<br>`kuechenzeile` | 644 / 1200 | 2,40 × 0,61 × 1,19<br>(H mit Wasserhahn, Arbeitsplatte 0,90) | chrom, holz, lack, metall, plastik |
-| <img src="previews/herd.png" width="128" alt="Herd"> | **Herd**<br>`herd` | 284 / 1200 | 0,60 × 0,61 × 0,90 | chrom, glas, keramik, leuchtend, metall, plastik |
-| <img src="previews/kuehlschrank.png" width="128" alt="Kühlschrank"> | **Kühlschrank**<br>`kuehlschrank` | 310 / 1200 | 0,60 × 0,65 × 1,80 | glas, lack, plastik, schild |
-| <img src="previews/kuehlschrank_tuer.png" width="128" alt="Kühlschranktür"> | **Kühlschranktür**<br>`kuehlschrank_tuer` | 162 / 300 | 0,597 × 0,086 × 1,780<br>(T mit Griff) | chrom, lack, plastik |
-| <img src="previews/haengeschrank.png" width="128" alt="Hängeschrank"> | **Hängeschrank**<br>`haengeschrank` | 442 / 1200 | 1,20 × 0,36 × 0,70 | chrom, glas, keramik, lack |
-| <img src="previews/mikrowelle.png" width="128" alt="Mikrowelle"> | **Mikrowelle**<br>`mikrowelle` | 202 / 1200 | 0,46 × 0,35 × 0,28 | glas, metall, plastik |
-| <img src="previews/wasserkocher.png" width="128" alt="Wasserkocher"> | **Wasserkocher**<br>`wasserkocher` | 332 / 1200 | 0,16 × 0,22 × 0,24 | glas, metall, plastik |
-| <img src="previews/toaster.png" width="128" alt="Toaster"> | **Toaster**<br>`toaster` | 172 / 1200 | 0,28 × 0,17 × 0,19 | metall, plastik |
-| <img src="previews/esstisch.png" width="128" alt="Esstisch"> | **Esstisch**<br>`esstisch` | 134 / 1200 | 1,60 × 0,90 × 0,75 | holz, stoff |
-| <img src="previews/stuhl_kueche.png" width="128" alt="Küchenstuhl"> | **Küchenstuhl**<br>`stuhl_kueche` | 230 / 300 | 0,44 × 0,48 × 0,90 | holz, stoff |
-| <img src="previews/muelleimer_kueche.png" width="128" alt="Treteimer"> | **Treteimer**<br>`muelleimer_kueche` | 222 / 1200 | 0,29 × 0,31 × 0,60 | metall, plastik |
-| <img src="previews/fressnapf.png" width="128" alt="Fressnapf"> | **Fressnapf**<br>`fressnapf` | 204 / 1200 | 0,180 × 0,180 × 0,060 | keramik, pflanze |
+| <img src="previews/kuechenzeile.png" width="128" alt="Küchenzeile"> | **Küchenzeile**<br>`kuechenzeile` | 2164 / 4000 | 2,40 × 0,61 × 1,19<br>(H mit Wasserhahn, Arbeitsplatte 0,90) | chrom, lack, metall, plastik, stein, stoff |
+| <img src="previews/herd.png" width="128" alt="Herd"> | **Herd**<br>`herd` | 964 / 2500 | 0,60 × 0,61 × 0,90 | chrom, glas, keramik, lack, leuchtend, plastik |
+| <img src="previews/kuehlschrank.png" width="128" alt="Kühlschrank"> | **Kühlschrank**<br>`kuehlschrank` | 446 / 2500 | 0,60 × 0,65 × 1,80 | glas, lack, plastik, schild |
+| <img src="previews/kuehlschrank_tuer.png" width="128" alt="Kühlschranktür"> | **Kühlschranktür**<br>`kuehlschrank_tuer` | 290 / 800 | 0,597 × 0,086 × 1,780<br>(T mit Griff) | gummi, lack, metall, plastik |
+| <img src="previews/haengeschrank.png" width="128" alt="Hängeschrank"> | **Hängeschrank**<br>`haengeschrank` | 788 / 2500 | 1,20 × 0,36 × 0,70 | glas, keramik, lack, metall |
+| <img src="previews/mikrowelle.png" width="128" alt="Mikrowelle"> | **Mikrowelle**<br>`mikrowelle` | 282 / 2500 | 0,46 × 0,35 × 0,28 | glas, metall, plastik |
+| <img src="previews/wasserkocher.png" width="128" alt="Wasserkocher"> | **Wasserkocher**<br>`wasserkocher` | 528 / 2500 | 0,16 × 0,22 × 0,24 | glas, metall, plastik |
+| <img src="previews/toaster.png" width="128" alt="Toaster"> | **Toaster**<br>`toaster` | 216 / 2500 | 0,28 × 0,17 × 0,19 | metall, plastik |
+| <img src="previews/esstisch.png" width="128" alt="Esstisch"> | **Esstisch**<br>`esstisch` | 150 / 2500 | 1,60 × 0,90 × 0,75 | holz, stoff |
+| <img src="previews/stuhl_kueche.png" width="128" alt="Küchenstuhl"> | **Küchenstuhl**<br>`stuhl_kueche` | 290 / 2500 | 0,44 × 0,48 × 0,90 | holz, stoff |
+| <img src="previews/muelleimer_kueche.png" width="128" alt="Treteimer"> | **Treteimer**<br>`muelleimer_kueche` | 334 / 2500 | 0,29 × 0,31 × 0,60 | metall, plastik |
+| <img src="previews/fressnapf.png" width="128" alt="Fressnapf"> | **Fressnapf**<br>`fressnapf` | 340 / 2500 | 0,180 × 0,180 × 0,060 | keramik, pflanze |
 
 ### Küche: Kleinteile
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/topf.png" width="128" alt="Kochtopf"> | **Kochtopf**<br>`topf` | 280 / 400 | 0,31 × 0,24 × 0,13<br>(B mit Griffen, Topf 0,24 Ø) | metall, plastik |
-| <img src="previews/topf_deckel.png" width="128" alt="Topfdeckel"> | **Topfdeckel**<br>`topf_deckel` | 234 / 400 | 0,242 × 0,242 × 0,040 | glas, metall, plastik |
-| <img src="previews/pfanne.png" width="128" alt="Pfanne"> | **Pfanne**<br>`pfanne` | 182 / 400 | 0,280 × 0,453 × 0,060 | metall, plastik |
-| <img src="previews/kochloeffel.png" width="128" alt="Kochlöffel"> | **Kochlöffel**<br>`kochloeffel` | 160 / 400 | 0,060 × 0,298 × 0,018 | holz |
-| <img src="previews/teller.png" width="128" alt="Teller"> | **Teller**<br>`teller` | 216 / 400 | 0,260 × 0,260 × 0,030 | keramik |
-| <img src="previews/trinkglas.png" width="128" alt="Wasserglas"> | **Wasserglas**<br>`trinkglas` | 144 / 400 | 0,070 × 0,070 × 0,120 | glas |
-| <img src="previews/besteck.png" width="128" alt="Gabel und Messer"> | **Gabel und Messer**<br>`besteck` | 134 / 400 | 0,040 × 0,210 × 0,010 | chrom |
-| <img src="previews/nudelpackung.png" width="128" alt="Spaghetti"> | **Spaghetti**<br>`nudelpackung` | 50 / 400 | 0,090 × 0,052 × 0,260 | pflanze, schild |
-| <img src="previews/sossenglas.png" width="128" alt="Tomatensoße"> | **Tomatensoße**<br>`sossenglas` | 274 / 400 | 0,082 × 0,082 × 0,130 | glas, metall, pflanze, schild |
-| <img src="previews/brot.png" width="128" alt="Brot"> | **Brot**<br>`brot` | 122 / 400 | 0,12 × 0,28 × 0,11 | pflanze |
-| <img src="previews/messerblock.png" width="128" alt="Messerblock"> | **Messerblock**<br>`messerblock` | 226 / 400 | 0,12 × 0,20 × 0,26 | holz, metall, plastik |
+| <img src="previews/topf.png" width="128" alt="Kochtopf"> | **Kochtopf**<br>`topf` | 360 / 600 | 0,31 × 0,24 × 0,13<br>(B mit Griffen, Topf 0,24 Ø) | metall, plastik |
+| <img src="previews/topf_deckel.png" width="128" alt="Topfdeckel"> | **Topfdeckel**<br>`topf_deckel` | 384 / 600 | 0,242 × 0,242 × 0,040 | glas, metall, plastik |
+| <img src="previews/pfanne.png" width="128" alt="Pfanne"> | **Pfanne**<br>`pfanne` | 298 / 600 | 0,290 × 0,458 × 0,060 | metall, plastik |
+| <img src="previews/kochloeffel.png" width="128" alt="Kochlöffel"> | **Kochlöffel**<br>`kochloeffel` | 220 / 600 | 0,060 × 0,300 × 0,018 | holz |
+| <img src="previews/teller.png" width="128" alt="Teller"> | **Teller**<br>`teller` | 360 / 600 | 0,260 × 0,260 × 0,030 | keramik |
+| <img src="previews/trinkglas.png" width="128" alt="Wasserglas"> | **Wasserglas**<br>`trinkglas` | 240 / 600 | 0,070 × 0,070 × 0,120 | glas |
+| <img src="previews/besteck.png" width="128" alt="Gabel und Messer"> | **Gabel und Messer**<br>`besteck` | 134 / 600 | 0,040 × 0,210 × 0,010 | chrom |
+| <img src="previews/nudelpackung.png" width="128" alt="Spaghetti"> | **Spaghetti**<br>`nudelpackung` | 50 / 600 | 0,090 × 0,052 × 0,260 | pflanze, schild |
+| <img src="previews/sossenglas.png" width="128" alt="Tomatensoße"> | **Tomatensoße**<br>`sossenglas` | 458 / 600 | 0,082 × 0,082 × 0,130 | glas, metall, pflanze, schild |
+| <img src="previews/brot.png" width="128" alt="Brot"> | **Brot**<br>`brot` | 122 / 600 | 0,12 × 0,28 × 0,11 | pflanze |
+| <img src="previews/messerblock.png" width="128" alt="Messerblock"> | **Messerblock**<br>`messerblock` | 286 / 600 | 0,12 × 0,20 × 0,26 | holz, metall, plastik |
 
 ### Wohnzimmer
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/sofa.png" width="128" alt="Sofa"> | **Sofa**<br>`sofa` | 972 / 1200 | 2,22 × 0,97 × 0,87 | holz, stoff |
-| <img src="previews/sessel.png" width="128" alt="Sessel"> | **Sessel**<br>`sessel` | 552 / 1200 | 0,92 × 0,92 × 0,88 | holz, stoff |
-| <img src="previews/couchtisch.png" width="128" alt="Couchtisch"> | **Couchtisch**<br>`couchtisch` | 316 / 1200 | 1,10 × 0,60 × 0,42 | holz, plastik |
-| <img src="previews/tv_board.png" width="128" alt="TV-Board"> | **TV-Board**<br>`tv_board` | 428 / 1200 | 1,80 × 0,42 × 0,50 | holz, lack, metall, plastik |
-| <img src="previews/fernseher.png" width="128" alt="Fernseher"> | **Fernseher**<br>`fernseher` | 164 / 1200 | 1,250 × 0,080 × 0,750 | leuchtend, metall, plastik |
-| <img src="previews/fernbedienung.png" width="128" alt="Fernbedienung"> | **Fernbedienung**<br>`fernbedienung` | 348 / 1200 | 0,050 × 0,171 × 0,020 | plastik |
-| <img src="previews/buecherregal.png" width="128" alt="Bücherregal"> | **Bücherregal**<br>`buecherregal` | 930 / 1200 | 1,00 × 0,32 × 2,00 | buecher, holz, keramik, pflanze, stoff |
-| <img src="previews/stehlampe.png" width="128" alt="Stehlampe"> | **Stehlampe**<br>`stehlampe` | 524 / 1200 | 0,40 × 0,40 × 1,65 | leuchtend, metall |
-| <img src="previews/zimmerpflanze.png" width="128" alt="Zimmerpflanze"> | **Zimmerpflanze**<br>`zimmerpflanze` | 978 / 1200 | 0,53 × 0,55 × 1,08 | holz, keramik, pflanze |
-| <img src="previews/teppich_gross.png" width="128" alt="Großer Teppich"> | **Großer Teppich**<br>`teppich_gross` | 170 / 1200 | 2,400 × 1,700 × 0,020 | stoff |
+| <img src="previews/sofa.png" width="128" alt="Sofa"> | **Sofa**<br>`sofa` | 2500 / 4000 | 2,22 × 0,97 × 0,87 | holz, stoff |
+| <img src="previews/sessel.png" width="128" alt="Sessel"> | **Sessel**<br>`sessel` | 1160 / 2500 | 0,92 × 0,92 × 0,89 | holz, leder, stoff |
+| <img src="previews/couchtisch.png" width="128" alt="Couchtisch"> | **Couchtisch**<br>`couchtisch` | 408 / 2500 | 1,10 × 0,60 × 0,42 | holz, papier |
+| <img src="previews/tv_board.png" width="128" alt="TV-Board"> | **TV-Board**<br>`tv_board` | 558 / 2500 | 1,80 × 0,42 × 0,50 | holz, lack, metall, plastik |
+| <img src="previews/fernseher.png" width="128" alt="Fernseher"> | **Fernseher**<br>`fernseher` | 184 / 2500 | 1,250 × 0,080 × 0,750 | leuchtend, metall, plastik |
+| <img src="previews/fernbedienung.png" width="128" alt="Fernbedienung"> | **Fernbedienung**<br>`fernbedienung` | 440 / 2500 | 0,050 × 0,171 × 0,020 | plastik |
+| <img src="previews/buecherregal.png" width="128" alt="Bücherregal"> | **Bücherregal**<br>`buecherregal` | 1366 / 4000 | 1,00 × 0,32 × 2,00 | buecher, holz, keramik, pflanze, stoff |
+| <img src="previews/stehlampe.png" width="128" alt="Stehlampe"> | **Stehlampe**<br>`stehlampe` | 850 / 2500 | 0,40 × 0,40 × 1,65 | leuchtend, metall |
+| <img src="previews/zimmerpflanze.png" width="128" alt="Zimmerpflanze"> | **Zimmerpflanze**<br>`zimmerpflanze` | 1214 / 2500 | 0,53 × 0,55 × 1,08 | holz, keramik, pflanze |
+| <img src="previews/teppich_gross.png" width="128" alt="Großer Teppich"> | **Großer Teppich**<br>`teppich_gross` | 178 / 2500 | 2,400 × 1,700 × 0,020 | teppich |
 
 ### Keller
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/waschmaschine.png" width="128" alt="Waschmaschine"> | **Waschmaschine**<br>`waschmaschine` | 736 / 1200 | 0,60 × 0,61 × 0,85 | chrom, glas, lack, metall, plastik |
-| <img src="previews/kellerregal.png" width="128" alt="Kellerregal"> | **Kellerregal**<br>`kellerregal` | 1028 / 1200 | 1,20 × 0,41 × 1,80 | glas, metall, plastik, schild, stoff |
-| <img src="previews/heizkessel.png" width="128" alt="Heizkessel"> | **Heizkessel**<br>`heizkessel` | 1048 / 1200 | 0,60 × 0,61 × 1,40 | lack, leuchtend, metall, plastik |
-| <img src="previews/werkbank.png" width="128" alt="Werkbank"> | **Werkbank**<br>`werkbank` | 1184 / 1200 | 1,50 × 0,60 × 0,99<br>(H mit Schraubstock, Arbeitsplatte 0,90) | holz, metall, plastik |
-| <img src="previews/karton.png" width="128" alt="Umzugskarton"> | **Umzugskarton**<br>`karton` | 52 / 1200 | 0,41 × 0,30 × 0,30 | plastik, schild, stoff |
-| <img src="previews/fahrrad.png" width="128" alt="Kinderfahrrad"> | **Kinderfahrrad**<br>`fahrrad` | 1200 / 1200 | 0,57 × 1,48 × 0,95 | lack, metall, plastik |
+| <img src="previews/waschmaschine.png" width="128" alt="Waschmaschine"> | **Waschmaschine**<br>`waschmaschine` | 940 / 2500 | 0,60 × 0,61 × 0,85 | chrom, glas, lack, metall, plastik |
+| <img src="previews/kellerregal.png" width="128" alt="Kellerregal"> | **Kellerregal**<br>`kellerregal` | 1520 / 4000 | 1,20 × 0,41 × 1,80 | glas, metall, papier, plastik, schild |
+| <img src="previews/heizkessel.png" width="128" alt="Heizkessel"> | **Heizkessel**<br>`heizkessel` | 1436 / 4000 | 0,60 × 0,61 × 1,40 | lack, leuchtend, metall, plastik |
+| <img src="previews/werkbank.png" width="128" alt="Werkbank"> | **Werkbank**<br>`werkbank` | 1813 / 4000 | 1,50 × 0,60 × 0,99<br>(H mit Schraubstock, Arbeitsplatte 0,90) | holz, metall, plastik |
+| <img src="previews/karton.png" width="128" alt="Umzugskarton"> | **Umzugskarton**<br>`karton` | 52 / 2500 | 0,41 × 0,30 × 0,30 | papier, plastik, schild |
+| <img src="previews/fahrrad.png" width="128" alt="Kinderfahrrad"> | **Kinderfahrrad**<br>`fahrrad` | 1672 / 4000 | 0,57 × 1,48 × 0,95 | gummi, lack, metall, plastik |
 
 ### Dachboden
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/dachbodenleiter.png" width="128" alt="Dachbodenleiter"> | **Dachbodenleiter**<br>`dachbodenleiter` | 488 / 1200 | 0,60 × 1,30 × 2,50 | holz, metall, plastik |
-| <img src="previews/alter_koffer.png" width="128" alt="Alter Koffer"> | **Alter Koffer**<br>`alter_koffer` | 802 / 1200 | 0,68 × 0,45 × 0,25 | metall, plastik, schild |
-| <img src="previews/schaukelstuhl.png" width="128" alt="Schaukelstuhl"> | **Schaukelstuhl**<br>`schaukelstuhl` | 906 / 1200 | 0,60 × 0,90 × 1,05 | holz, stoff |
-| <img src="previews/laken_moebel.png" width="128" alt="Möbel unter einem Laken"> | **Möbel unter einem Laken**<br>`laken_moebel` | 1043 / 1200 | 1,00 × 0,80 × 1,20 | stoff |
+| <img src="previews/dachbodenleiter.png" width="128" alt="Dachbodenleiter"> | **Dachbodenleiter**<br>`dachbodenleiter` | 592 / 2500 | 0,60 × 1,30 × 2,50 | gummi, holz, metall, plastik |
+| <img src="previews/alter_koffer.png" width="128" alt="Alter Koffer"> | **Alter Koffer**<br>`alter_koffer` | 1074 / 2500 | 0,68 × 0,45 × 0,25 | leder, metall, schild |
+| <img src="previews/schaukelstuhl.png" width="128" alt="Schaukelstuhl"> | **Schaukelstuhl**<br>`schaukelstuhl` | 1134 / 2500 | 0,60 × 0,90 × 1,05 | holz, stoff |
+| <img src="previews/laken_moebel.png" width="128" alt="Möbel unter einem Laken"> | **Möbel unter einem Laken**<br>`laken_moebel` | 1043 / 2500 | 1,00 × 0,80 × 1,20 | stoff |
 
 ### Draußen
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/muelltonne.png" width="128" alt="Mülltonne"> | **Mülltonne**<br>`muelltonne` | 872 / 1200 | 0,58 × 0,74 × 1,07 | metall, plastik, schild |
-| <img src="previews/gartenstuhl.png" width="128" alt="Gartenstuhl"> | **Gartenstuhl**<br>`gartenstuhl` | 708 / 1200 | 0,55 × 0,60 × 0,86 | holz, metall |
-| <img src="previews/gartentisch.png" width="128" alt="Gartentisch"> | **Gartentisch**<br>`gartentisch` | 586 / 1200 | 0,90 × 0,90 × 0,72 | holz, plastik |
-| <img src="previews/aussenlampe.png" width="128" alt="Außenlampe"> | **Außenlampe**<br>`aussenlampe` | 226 / 1200 | 0,18 × 0,22 × 0,30 | leuchtend, metall |
-| <img src="previews/briefkasten.png" width="128" alt="Briefkasten"> | **Briefkasten**<br>`briefkasten` | 166 / 1200 | 0,30 × 0,10 × 0,40 | chrom, lack, plastik, schild |
-| <img src="previews/gartenzaun_stueck.png" width="128" alt="Gartenzaun"> | **Gartenzaun**<br>`gartenzaun_stueck` | 392 / 1200 | 2,000 × 0,060 × 1,000 | holz |
-| <img src="previews/hecke_stueck.png" width="128" alt="Hecke"> | **Hecke**<br>`hecke_stueck` | 880 / 1200 | 2,00 × 0,60 × 1,60 | pflanze |
-| <img src="previews/baum.png" width="128" alt="Kahler Baum"> | **Kahler Baum**<br>`baum` | 670 / 700 | 2,50 × 2,50 × 5,00 | holz |
+| <img src="previews/muelltonne.png" width="128" alt="Mülltonne"> | **Mülltonne**<br>`muelltonne` | 1196 / 2500 | 0,58 × 0,74 × 1,07 | gummi, metall, plastik, schild |
+| <img src="previews/gartenstuhl.png" width="128" alt="Gartenstuhl"> | **Gartenstuhl**<br>`gartenstuhl` | 756 / 2500 | 0,55 × 0,60 × 0,86 | holz, metall |
+| <img src="previews/gartentisch.png" width="128" alt="Gartentisch"> | **Gartentisch**<br>`gartentisch` | 616 / 2500 | 0,90 × 0,90 × 0,72 | holz, plastik |
+| <img src="previews/aussenlampe.png" width="128" alt="Außenlampe"> | **Außenlampe**<br>`aussenlampe` | 374 / 2500 | 0,18 × 0,22 × 0,30 | leuchtend, metall |
+| <img src="previews/briefkasten.png" width="128" alt="Briefkasten"> | **Briefkasten**<br>`briefkasten` | 216 / 2500 | 0,30 × 0,10 × 0,40 | chrom, lack, plastik, schild |
+| <img src="previews/gartenzaun_stueck.png" width="128" alt="Gartenzaun"> | **Gartenzaun**<br>`gartenzaun_stueck` | 392 / 2500 | 2,000 × 0,060 × 1,000 | holz |
+| <img src="previews/hecke_stueck.png" width="128" alt="Hecke"> | **Hecke**<br>`hecke_stueck` | 880 / 2500 | 2,00 × 0,60 × 1,60 | pflanze |
+| <img src="previews/baum.png" width="128" alt="Kahler Baum"> | **Kahler Baum**<br>`baum` | 670 / 2500 | 2,50 × 2,50 × 5,00 | holz |
 
 ### Sachen zum Aufheben
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/handy.png" width="128" alt="Handy"> | **Handy**<br>`handy` | 226 / 400 | 0,072 × 0,151 × 0,010 | leuchtend, metall, plastik |
-| <img src="previews/taschenlampe.png" width="128" alt="Taschenlampe"> | **Taschenlampe**<br>`taschenlampe` | 226 / 400 | 0,040 × 0,160 × 0,040 | leuchtend, plastik |
-| <img src="previews/batterien.png" width="128" alt="Batterien"> | **Batterien**<br>`batterien` | 330 / 400 | 0,030 × 0,050 × 0,015 | metall, plastik |
-| <img src="previews/schluesselbund.png" width="128" alt="Schlüsselbund"> | **Schlüsselbund**<br>`schluesselbund` | 377 / 400 | 0,094 × 0,066 × 0,009 | metall, plastik, schild |
-| <img src="previews/ladekabel.png" width="128" alt="Ladekabel"> | **Ladekabel**<br>`ladekabel` | 394 / 400 | 0,115 × 0,059 × 0,020 | metall, plastik |
-| <img src="previews/kerze.png" width="128" alt="Kerze"> | **Kerze**<br>`kerze` | 222 / 400 | 0,070 × 0,070 × 0,120 | leuchtend, metall, plastik |
-| <img src="previews/feuerzeug.png" width="128" alt="Feuerzeug"> | **Feuerzeug**<br>`feuerzeug` | 94 / 400 | 0,030 × 0,060 × 0,012 | metall, plastik |
-| <img src="previews/zettel.png" width="128" alt="Zettel"> | **Zettel**<br>`zettel` | 254 / 400 | 0,150 × 0,100 × 0,005 | schild, stoff |
+| <img src="previews/handy.png" width="128" alt="Handy"> | **Handy**<br>`handy` | 273 / 600 | 0,072 × 0,151 × 0,010 | leuchtend, metall, plastik |
+| <img src="previews/taschenlampe.png" width="128" alt="Taschenlampe"> | **Taschenlampe**<br>`taschenlampe` | 370 / 600 | 0,040 × 0,160 × 0,040 | gummi, leuchtend, plastik |
+| <img src="previews/batterien.png" width="128" alt="Batterien"> | **Batterien**<br>`batterien` | 494 / 600 | 0,030 × 0,050 × 0,015 | metall, plastik |
+| <img src="previews/schluesselbund.png" width="128" alt="Schlüsselbund"> | **Schlüsselbund**<br>`schluesselbund` | 420 / 600 | 0,094 × 0,066 × 0,009 | metall, plastik, schild |
+| <img src="previews/ladekabel.png" width="128" alt="Ladekabel"> | **Ladekabel**<br>`ladekabel` | 394 / 600 | 0,115 × 0,059 × 0,020 | metall, plastik |
+| <img src="previews/kerze.png" width="128" alt="Kerze"> | **Kerze**<br>`kerze` | 370 / 600 | 0,070 × 0,070 × 0,120 | leuchtend, metall, plastik |
+| <img src="previews/feuerzeug.png" width="128" alt="Feuerzeug"> | **Feuerzeug**<br>`feuerzeug` | 158 / 600 | 0,030 × 0,060 × 0,012 | metall, plastik |
+| <img src="previews/zettel.png" width="128" alt="Zettel"> | **Zettel**<br>`zettel` | 254 / 600 | 0,150 × 0,100 × 0,005 | papier, schild |
 
 ### Lebewesen
 
 | Vorschau | Modell | Dreiecke | Größe B × T × H (m) | Materialien |
 |---|---|---:|---|---|
-| <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 864 / 900 | 0,20 × 0,46 × 0,28 | plastik, stoff |
-| <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1366 / 1500 | 0,55 × 0,35 × 1,85 | stoff |
+| <img src="previews/katze.png" width="128" alt="Katze"> | **Katze**<br>`katze` | 888 / 3000 | 0,20 × 0,46 × 0,28 | plastik, stoff |
+| <img src="previews/gestalt.png" width="128" alt="Person mit Kapuze"> | **Person mit Kapuze**<br>`gestalt` | 1570 / 3000 | 0,55 × 0,35 × 1,85 | stoff |
 <!-- /MODELLE -->
 
 ## Skripte
@@ -435,16 +463,21 @@ Alle Skripte liegen in `scripts/` und laufen in Blender 5.2 (die Prüfung auch o
 
 | Skript | Aufgabe |
 |---|---|
-| `spez.py` | Vorgaben pro Modell: Name, Art, Größe, Höhe, Dreieck-Grenze, Leuchtstärken |
-| `bau.py` | Bau-Bibliothek (Kästen mit Fase, Profile, Drehkörper, Polster, Höhenfelder, UVs) |
+| `spez.py` | Vorgaben pro Modell: Name, Art, Größe, Höhe, Dreieck-Grenze, Leuchtstärken, Datei |
+| `bau.py` | Bau-Bibliothek (Kästen mit automatischer Fase, Profile, Drehkörper, Polster, Höhenfelder, UVs, Farben, gewichtete Normalen, Vorschau-Materialien mit Texturen) |
 | `modelle_*.py` | ein Bauplan pro Modell, nach Räumen |
 | `build_models.py` | baut die Modelle in Blender neu (`build_models.bauen()` oder einzelne ids) |
-| `export_models.py` | schreibt `models/<id>.json`, `models.json`, `andockpunkte.json` und die Vorschaubilder |
-| `check_models.py` | prüft `models.json`: Format, Materialien, Dreiecke, Maße, Lage, Glasflächen, Dateigröße |
+| `ao_backen.py` | backt AO in die Ecken (Cycles, 64 Samples, 0,3 m bzw. 0,05 m bei kleinen Dingen) |
+| `export_models.py` | schreibt `models/<id>.json`, `models*.json`, `andockpunkte.json` und die Vorschaubilder |
+| `ablauf.py` | alles in einem Lauf: bauen → AO backen → exportieren → (Vorschauen) → speichern |
+| `check_models.py` | prüft die Modelle gegen `spez.py`: Format, Materialien, Dreiecke, Maße, Lage, Glasflächen |
 | `pruefbilder.py` | Kontrollbilder beim Bauen (Nachbau aus models.json, Rückansicht, Türen im Rahmen) |
 | `readme.py` | schreibt die Modellliste und die Andockpunkte in diese README |
+| `quellen.py` | lädt die CC0-Scans für die Texturen nach `_roh/` (ohne Blender) |
+| `texturen_bauen.py`, `texturen_material.py` | bauen die Raum- und Material-Texturen (ohne Blender, Pillow + numpy) |
 
 ```
-blender -b blender/sturmfrei_modelle.blend --python scripts/export_models.py
-python scripts/check_models.py
+blender -b blender/sturmfrei_modelle.blend --python scripts/ablauf.py -- --vorschau --speichern
+python scripts/readme.py
+python pruefen.py
 ```

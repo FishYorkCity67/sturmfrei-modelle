@@ -142,7 +142,7 @@ def _glas(m, x, y, z, r, h, glas, inhalt, deckel):
 @modell("kellerregal")
 def kellerregal(m):
     stahl = material("metall", "#a7abae", "verzinkt")
-    pappe = material("stoff", "pappe")
+    pappe = material("papier", "pappe", rau=0.85)
     band = material("plastik", "#a4794a", "packband")
     etikett = material("schild", "papier", "etikett")
     glas = material("glas", "#c9d6dc", "einmachglas", alpha=0.35)
@@ -300,10 +300,10 @@ def werkbank(m):
 
 @modell("karton")
 def karton(m):
-    pappe = material("stoff", "pappe")
+    pappe = material("papier", "pappe", rau=0.85)
     band = material("plastik", "#a4794a", "packband")
     etikett = material("schild", "papier", "etikett")
-    griff = material("stoff", "#3a2c1f", "griffloch")
+    griff = material("papier", "#3a2c1f", "griffloch")
     _karton(m, T(), 0.40, 0.30, 0.30, pappe, band, etikett, griff)
 
 
@@ -329,7 +329,7 @@ def _rad(m, y, gummi, alu):
 @modell("fahrrad")
 def fahrrad(m):
     rahmen = material("lack", "#3a86c8", "fahrradblau")
-    gummi = material("plastik", "tiefschwarz")
+    gummi = material("gummi", "#262524", "reifen")
     alu = material("metall", "alu")
     rot = material("plastik", "rot")
     yr, yf = 0.49, -0.49

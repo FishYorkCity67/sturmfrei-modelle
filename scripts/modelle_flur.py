@@ -250,7 +250,7 @@ def _schuh(m, M, L, B, H, sh, ober, sohle, innen, schnuer=None, band=None, baend
 @modell("schuhregal")
 def schuhregal(m):
     holz = material("holz", "eiche_hell")
-    leder = material("plastik", "lederbraun")
+    leder = material("leder", "lederbraun")
     dunkel = material("stoff", "#2a2624", "schuh_innen")
     stoff = material("stoff", "hellgrau")
     weiss = material("plastik", "reinweiss")
@@ -396,12 +396,13 @@ def schluesselbrett(m):
                 ring(-0.15, -0.10, 0.15, 0.10, 0.025, 0.0145, seg=3, einzug=0.003)], holz, deckel=(False, True),
                glatt=50, auto=False)
     for x in (-0.125, 0.125):
-        m.dreh([(0.004, 0.0), (0.004, 0.0008), (0.0, 0.0018)], 8, messing, M=T(x, -0.0145, 1.575) @ R(90, "X"))
+        m.dreh([(0.004, 0.0), (0.004, 0.001), (0.0, 0.002)], 8, messing, M=T(x, -0.0145, 1.575) @ R(90, "X"),
+               roh=True)
     for x in (-0.105, -0.035, 0.035, 0.105):
         m.dreh([(0.0055, 0.0), (0.0055, 0.0015), (0.0035, 0.003), (0.0, 0.003)], 8, messing,
                M=T(x, -0.0145, 1.445) @ R(90, "X"))
-        m.rohr([(x, -0.016, 1.445), (x, -0.0245, 1.445), (x, -0.028, 1.449), (x, -0.028, 1.458)], 0.002, 6, messing,
-               deckel=(False, True))
+        m.rohr([(x, -0.016, 1.445), (x, -0.0245, 1.445), (x, -0.028, 1.449), (x, -0.028, 1.458)], 0.0025, 6, messing,
+               deckel=(False, True), roh=True)
 
 
 @modell("wanduhr")
@@ -409,10 +410,10 @@ def wanduhr(m):
     holz = material("holz", "nuss")
     blatt = material("schild", "creme", "ziffernblatt")
     zm = 1.95
-    m.dreh([(0.15, 0.0), (0.15, 0.044), (0.146, 0.05), (0.134, 0.05), (0.13, 0.046), (0.13, 0.022)], 12, holz,
-           M=T(0, 0, zm) @ R(90, "X"), w0=0.0, glatt=40)
-    m.poly([(0.13 * math.cos(2 * math.pi * k / 12), -0.021, zm + 0.13 * math.sin(2 * math.pi * k / 12))
-            for k in range(12)], blatt, (0, -1, 0))
+    m.dreh([(0.15, 0.0), (0.15, 0.044), (0.146, 0.05), (0.134, 0.05), (0.13, 0.046), (0.13, 0.022)], 24, holz,
+           M=T(0, 0, zm) @ R(90, "X"), w0=0.0, glatt=40, roh=True)
+    m.poly([(0.13 * math.cos(2 * math.pi * k / 24), -0.021, zm + 0.13 * math.sin(2 * math.pi * k / 24))
+            for k in range(24)], blatt, (0, -1, 0))
 
 
 def _bilderrahmen(m, x0, x1, z0, z1, breite, leiste, bild, pp_mat=None, pp=0.0):
@@ -432,7 +433,7 @@ def _bilderrahmen(m, x0, x1, z0, z1, breite, leiste, bild, pp_mat=None, pp=0.0):
 @modell("bilderrahmen")
 def bilderrahmen(m):
     _bilderrahmen(m, -0.20, 0.20, 1.35, 1.85, 0.035, material("holz", "eiche"), material("schild", "#8a9a8c", "bild"),
-                  material("plastik", "papier"), pp=0.04)
+                  material("papier", "papier", "passepartout"), pp=0.04)
 
 
 @modell("bilderrahmen_quer")
@@ -448,9 +449,9 @@ def bilderrahmen_quer(m):
 
 @modell("fussmatte")
 def fussmatte(m):
-    gummi = material("plastik", "#3a3836", "gummi")
-    kokos = material("stoff", "#9a7a4f", "kokos")
-    linie = material("stoff", "#5e4a34", "kokos_dunkel")
+    gummi = material("gummi", "#3a3836", "gummirand")
+    kokos = material("teppich", "#9a7a4f", "kokos")
+    linie = material("teppich", "#5e4a34", "kokos_dunkel")
     m.loft([ring(-0.30, -0.20, 0.30, 0.20, 0.03, 0.0, seg=2), ring(-0.30, -0.20, 0.30, 0.20, 0.03, 0.006, seg=2,
                                                                      einzug=0.01)], gummi, deckel=(False, True),
            glatt=None, auto=False)

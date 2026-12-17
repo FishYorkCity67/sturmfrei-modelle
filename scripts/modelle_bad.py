@@ -141,7 +141,7 @@ def waschbecken(m):
 @modell("spiegelschrank")
 def spiegelschrank(m):
     korpus = material("lack", "reinweiss")
-    spiegel = material("chrom", "chrom")
+    spiegel = material("spiegel", "#c9ccce", "spiegelglas")
     z0, z1 = 1.15, 1.85
     m.quader((-0.30, -0.13, z0), (0.30, 0.0, z1), korpus, fase=0.004, ohne="+y")
     # zwei Spiegeltüren (die ganze Front ist Spiegel)
@@ -230,7 +230,7 @@ def duschvorhang(m):
 @modell("handtuchhalter")
 def handtuchhalter(m):
     chrom = material("chrom", "chrom")
-    tuch = material("stoff", "#b8694a", "handtuch")
+    tuch = material("stoff", "#8f6e5f", "handtuch")
     streifen = material("stoff", "creme")
     yc, zc, rb = -0.075, 1.33, 0.009
     # Stange mit zwei Wandhaltern

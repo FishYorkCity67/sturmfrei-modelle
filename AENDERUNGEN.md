@@ -2,6 +2,92 @@
 
 Neueste Einträge oben. Jeder Punkt bezieht sich auf den Auftrag „Sturmfrei – realistischer Look“.
 
+## 2026-12-17 – Punkt 3 (erster Stand): alle 115 Modelle überarbeitet
+
+`python pruefen.py` meldet OK. Alle 115 alten ids sind da, keine umbenannt, Maße innerhalb von 1 cm (kleine
+Sachen 3 mm) von `masse_vorher.json`, Ursprung, Ausrichtung und Andockpunkte unverändert.
+Zusammen **68.929 Dreiecke** (vorher 46.463).
+
+**Wichtig: zweite Modell-Datei.** Mit AO und mehr Details wäre `models.json` über 3 MB gekommen. Darum stehen die
+alten Modelle jetzt in zwei Dateien – gleiche ids, gleiches Format, das Spiel muss beide laden:
+
+| Datei | Räume | Modelle | Dreiecke | Größe |
+|---|---|---:|---:|---:|
+| `models.json` | Türen/Fenster/Licht, Küche, Küchenkram, Aufheben, Lebewesen, Flur, Bad, Schlafzimmer | 71 | 35.975 | 1,77 MB |
+| `models_zimmer.json` | Kinderzimmer, Wohnzimmer, Keller, Dachboden, Draußen | 44 | 32.954 | 1,72 MB |
+
+Nach `models_zimmer.json` umgezogen: `bett_kind`, `nachttisch`, `nachttischlampe`, `wecker`, `schreibtisch`,
+`schreibtischstuhl`, `monitor`, `tastatur`, `maus`, `pc_tower`, `kleiderschrank`, `kleiderschrank_tuer`, `regal_kind`,
+`poster`, `teppich_rund`, `rucksack`, `sofa`, `sessel`, `couchtisch`, `tv_board`, `fernseher`, `fernbedienung`,
+`buecherregal`, `stehlampe`, `zimmerpflanze`, `teppich_gross`, `waschmaschine`, `kellerregal`, `heizkessel`,
+`werkbank`, `karton`, `fahrrad`, `dachbodenleiter`, `alter_koffer`, `schaukelstuhl`, `laken_moebel`, `muelltonne`,
+`gartenstuhl`, `gartentisch`, `aussenlampe`, `briefkasten`, `gartenzaun_stueck`, `hecke_stueck`, `baum`.
+
+**Neu in jedem Teil**
+
+- `ao`: gebackenes AO, eine Zahl 0–255 pro Ecke (255 = volles Licht). Gebacken mit Cycles, Typ AO, 64 Samples,
+  Abstand 0,3 m (Modelle bis 0,35 m Größe: 0,05 m), jedes Modell allein, alle Teile zusammen. Weil die Bausteine
+  eines Modells als getrennte Flächen aneinanderliegen, wird eine verschweißte Kopie gebacken und das Ergebnis über
+  die Position auf die Ecken übertragen (sonst gäbe es falsche Nullen an jeder Naht). Ecken, die im Inneren eines
+  anderen Teils liegen, haben ehrlich 0 – sie sind unsichtbar. Leuchtende Teile mit emit > 0 haben kein `ao`.
+  Gedacht ist: nur das Umgebungslicht (Ambient) mit `ao / 255` multiplizieren, nicht das Licht der Taschenlampe.
+- `rau`: nur, wo die Rauheit vom Standard des Materials abweicht (z. B. Türlack 0,4, Fenstergriff 0,3, Edelstahl-
+  griffe 0,25, Arbeitsplatte 0,35, Koffer-Leder 0,6, Pappe 0,85).
+- bis zu 8 Teile pro Modell; `emit` bis 3 (benutzt wird weiterhin höchstens 2).
+
+**Für alle Modelle (Bau-Bibliothek)**
+
+- **Fasen:** jeder Kasten bekommt automatisch eine Fase (12 % der kleinsten Kante, 1–5 mm, ganze Millimeter),
+  außer an Seiten, die an der Wand oder in einem anderen Teil liegen.
+- **Glatte Normalen:** harte Teile werden weich schattiert, Kanten über 50° bleiben scharf; dazu flächengewichtete
+  Normalen: große Flächen bleiben eben, die Fasen dazwischen verlaufen weich und fangen das Licht wie runde Kanten.
+- **Mehr Segmente** für Rundes (etwa das 1,5-Fache, durch 4 teilbar), kleine Teile gezielt sparsam.
+- **Ruhige, echte Farben:** Sättigung über 50 % gedämpft, Weiß höchstens `#e0ddd6` (Helligkeit), Schwarz nicht unter
+  `#1e1e1e`; Palette neu abgestimmt (z. B. Senf, Terrakotta, Orange, Rot deutlich gedeckter).
+- Jedes Modell sieht auch ohne Texturen gut aus (Modus „Schnell“): Fasen, Normalen, Farben und AO tragen allein.
+
+**Neue Materialien vergeben**
+
+| mat | Modelle |
+|---|---|
+| `spiegel` | `standspiegel`, `spiegelschrank` |
+| `stein` | `fenster`, `fenster_klein` (Fensterbank), `kuechenzeile` (Arbeitsplatte, Wandabschluss) |
+| `leder` | `sessel`, `alter_koffer`, `schuhregal` (Lederschuhe) |
+| `gummi` | `fenster`, `fenster_klein`, `tuer_zarge`, `haustuer_zarge`, `kuehlschrank_tuer` (Dichtungen), `fahrrad` (Reifen), `muelltonne` (Räder), `dachbodenleiter` (Fußkappen), `fussmatte` (Rand), `taschenlampe` (Griff) |
+| `papier` | `zettel` (Rückseite), `karton`, `kellerregal` (Kartons), `couchtisch` (Zeitschriften), `bilderrahmen` (Passepartout) |
+| `teppich` | `teppich_gross`, `teppich_rund`, `fussmatte` |
+
+Außerdem: weiße Türen und Zargen, Heizkörper und Herd sind jetzt `lack` (vorher `holz` bzw. `metall`),
+Griffe aus Edelstahl `metall` statt `chrom`.
+
+**Einzeln überarbeitet**
+
+- `zimmertuer_blatt`: Stiltür mit zwei vertieften Füllungen und abgeschrägten Profilleisten auf beiden Seiten,
+  runde Rosetten, Drücker mit flach-ovalem Querschnitt, Schlüsselrosette mit Bartschlüsselloch, Bänder mit Kappen.
+- `tuer_zarge`, `haustuer_zarge`: Bekleidung vorn und hinten (1,2 cm, gerundete Außenkante, Schattenfuge zum
+  Futter), Anschlag mit Gummidichtung.
+- `hintertuer_blatt`, `haustuer_blatt`: neue Drücker, Edelstahl; Haustür außen mit drei Zierleisten.
+- `fenster`, `fenster_klein`: Blendrahmen mit Stufe und gerundeten Kanten, Flügel mit gerundetem Profil und
+  Schattennut, Glasleiste mit Schräge, Gummidichtung zum Glas, neuer Griff (Rosette, Hals, ovaler Hebel),
+  Steinfensterbank mit gerundeter Vorderkante. Die Glasfläche ist unverändert exakt.
+- `heizkoerper`: Kompaktheizkörper aus Lack mit Rinnenprofil alle 33 mm, Seitenblenden, Abdeckung mit 22
+  Lüftungsschlitzen, Wandkonsolen, Thermostatventil mit Skalenring und geripptem Kopf, Rohranschlüsse in die Wand.
+- `kuechenzeile`: Steinarbeitsplatte (4 cm, Oberkante 0,90, gerundete Vorderkante), Wandabschlussleiste,
+  Edelstahlspüle als gerundetes Becken mit Rand und Ablauf, Abtropffläche mit Rippen, Fronten mit 3–4 mm Fugen
+  vor dunklem Korpus, zurückgesetzte Sockelblende, Stangengriffe mit Haltern, Einhebel-Mischbatterie, Schwamm.
+- `haengeschrank`, `herd`, `kuehlschrank_tuer`: Stangengriffe, Email-Lack, Knebel mit Griffmulde, Gummidichtung.
+- `sofa`, `sessel`: Kedernähte an Sitz- und Rückenkissen, Sitzkissen unterschiedlich tief eingesessen, ruhige
+  Zierkissen; Sessel aus Leder.
+- `doppelbett`, `bett_kind`: zerknitterte Bettdecke (lange Falten und kleine Knitter, gewellter Saum),
+  eingedrückte, leicht verdrehte Kopfkissen.
+- `lichtschalter`: abgerundeter Rahmen mit Fase, leicht gekippte Wippe. `deckenlampe`, `teppich_rund`, `wanduhr`:
+  feiner gerundet (24–48 Segmente).
+- Farben gedämpft u. a. bei `esstisch` (Leinenläufer statt Terrakotta), `handtuchhalter`, `vorhang`, Zierkissen,
+  Plaid, Kochzonen (`#4a2a22`, aus).
+
+**Noch offen in Punkt 3:** weitere Einzelarbeit an Schränken, Regalen, Geländern, Lampen und dem Rest (bisher nur die
+allgemeinen Verbesserungen oben). Folgt in den nächsten Einträgen.
+
 ## 2026-12-17 – Punkt 2: Material-Texturen
 
 **Neue Dateien:** `texturen/<mat>_farbe.jpg`, `texturen/<mat>_normal.jpg`, `texturen/<mat>_rau.jpg` für 12 Materialien,

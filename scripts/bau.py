@@ -48,39 +48,81 @@ def modell(mid):
 # ------------------------------------------------------------------------------
 
 FARBEN = {
-    # neutrale Töne
-    "reinweiss": "#f3f1eb", "weiss": "#e9e5dc", "creme": "#e4d9c4", "hellgrau": "#c8c4bc",
-    "grau": "#98948c", "mittelgrau": "#75716a", "dunkelgrau": "#494642", "anthrazit": "#32302d",
-    "schwarz": "#1e1d1c", "tiefschwarz": "#121110",
-    # Metalle
-    "alu": "#b8bbbd", "edelstahl": "#c3c6c8", "chrom": "#d5d8da", "messing": "#c19e55",
-    "kupfer": "#b5744d", "gusseisen": "#3a3836", "rost": "#86492d", "stahl": "#7e8286",
+    # neutrale Töne (Weiß höchstens etwa #e0ddd6, Schwarz nicht dunkler als #1e1e1e)
+    "reinweiss": "#dfdcd5", "weiss": "#d7d3c9", "creme": "#d3c8b2", "hellgrau": "#b8b4ac",
+    "grau": "#96928a", "mittelgrau": "#75716a", "dunkelgrau": "#4a4743", "anthrazit": "#35332f",
+    "schwarz": "#232221", "tiefschwarz": "#1e1e1e",
+    # Metalle (Grundfarbe = Reflexionsfarbe)
+    "alu": "#b3b6b8", "edelstahl": "#bcbfc1", "chrom": "#cfd2d4", "messing": "#b39457",
+    "kupfer": "#a8714f", "gusseisen": "#3a3836", "rost": "#7d4b33", "stahl": "#7e8286",
     # Holz
-    "buche": "#d4b088", "eiche": "#b98c5c", "eiche_hell": "#cfab7c", "nuss": "#6b4a31",
-    "kiefer": "#d8b67a", "kirsche": "#99593b", "altholz": "#5a4331", "dunkelholz": "#3f2d21",
-    "kork": "#b98d5c",
-    # Stoffe und Farben
-    "senf": "#c49b3d", "terrakotta": "#b5603f", "salbei": "#8ca386", "petrol": "#2f5c63",
-    "taubenblau": "#6a84a0", "dunkelblau": "#2b3c58", "weinrot": "#7a2e33", "rostrot": "#9e402e",
-    "moos": "#5b6a3b", "ocker": "#bd893f", "sand": "#cbb995", "beige": "#d6c6a8", "altrosa": "#c99894",
-    "flieder": "#968aac", "rot": "#b3392f", "gruen": "#3f7a4d", "dunkelgruen": "#23472f",
-    "blau": "#3565a3", "hellblau": "#8db3d6", "gelb": "#dcb43c", "orange": "#d27935",
-    "tannengruen": "#2c4a3b", "lederbraun": "#7b5034", "cognac": "#9a5b2e",
+    "buche": "#c29f78", "eiche": "#a8845b", "eiche_hell": "#bd9b72", "nuss": "#674a33",
+    "kiefer": "#c2a26f", "kirsche": "#8a5a40", "altholz": "#5a4534", "dunkelholz": "#3f2f24",
+    "kork": "#a9875e",
+    # Stoffe und Farben (gedeckt, keine Spielzeugfarben)
+    "senf": "#a68a4c", "terrakotta": "#995f47", "salbei": "#849580", "petrol": "#36585d",
+    "taubenblau": "#6a7c90", "dunkelblau": "#2e3b52", "weinrot": "#6c3538", "rostrot": "#874836",
+    "moos": "#5b6640", "ocker": "#a3834e", "sand": "#bfb092", "beige": "#c9bba0", "altrosa": "#b08f8b",
+    "flieder": "#8e86a0", "rot": "#933b33", "gruen": "#4a654f", "dunkelgruen": "#284533",
+    "blau": "#3f5878", "hellblau": "#8a9fb3", "gelb": "#bea14f", "orange": "#a96d42",
+    "tannengruen": "#2e4a3d", "lederbraun": "#74503a", "cognac": "#8d5c37",
     # Besonderes
-    "pappe": "#b08a5a", "papier": "#ede7da", "wachs": "#ece2cc", "flamme": "#ffb54a",
-    "glasblau": "#2b3a47", "lcd": "#9fb5a0", "erde": "#3b2a1e", "blatt": "#4f7a3d", "blatt_dunkel": "#355a2f",
+    "pappe": "#a68660", "papier": "#d9d4c8", "wachs": "#d8cfbc", "flamme": "#ffb54a",
+    "glasblau": "#2b3a47", "lcd": "#9fb5a0", "erde": "#3b2a1e", "blatt": "#4b663c", "blatt_dunkel": "#355432",
 }
 
-# (Rauheit, Metall, Klarlack) – nur fürs Aussehen in Blender und in den Vorschaubildern
+# (Rauheit, Metall, Klarlack) – fürs Aussehen in Blender und in den Vorschaubildern; die Rauheit ist der
+# Standard des Spiels (spez.RAU_STANDARD), ein eigenes „rau“ am Material ersetzt sie
 LOOK = {
-    "holz": (0.55, 0.0, 0.0), "metall": (0.35, 0.7, 0.0), "lack": (0.2, 0.0, 0.5),
-    # chrom in Blender nur halb metallisch: als echter Spiegel zeigt es vor dem schwarzen Vorschau-Hintergrund
-    # nur Schwarz (das Spiel spiegelt selbst)
-    "plastik": (0.45, 0.0, 0.0), "keramik": (0.08, 0.0, 0.6), "chrom": (0.18, 0.5, 0.0),
-    "stoff": (0.95, 0.0, 0.0), "pflanze": (0.6, 0.0, 0.0), "glas": (0.04, 0.0, 0.0),
-    "leuchtend": (0.35, 0.0, 0.0), "buecher": (0.6, 0.0, 0.0), "schild": (0.4, 0.0, 0.0),
+    "holz": (0.6, 0.0, 0.0), "metall": (0.45, 0.8, 0.0), "lack": (0.35, 0.0, 0.3),
+    # chrom und spiegel in Blender nur halb metallisch: als echter Spiegel zeigen sie vor dem schwarzen
+    # Vorschau-Hintergrund nur Schwarz (das Spiel spiegelt selbst)
+    "plastik": (0.5, 0.0, 0.0), "keramik": (0.15, 0.0, 0.5), "chrom": (0.12, 0.6, 0.0),
+    "stoff": (0.95, 0.0, 0.0), "pflanze": (0.7, 0.0, 0.0), "glas": (0.05, 0.0, 0.0),
+    "leuchtend": (0.35, 0.0, 0.0), "buecher": (0.6, 0.0, 0.0), "schild": (0.45, 0.0, 0.0),
+    "spiegel": (0.05, 0.6, 0.0), "stein": (0.4, 0.0, 0.0), "fliese": (0.25, 0.0, 0.3),
+    "beton": (0.9, 0.0, 0.0), "leder": (0.5, 0.0, 0.0), "gummi": (0.85, 0.0, 0.0),
+    "papier": (0.9, 0.0, 0.0), "teppich": (1.0, 0.0, 0.0),
 }
 VORSCHAU_EMIT = 3.0          # Leuchtstärke in den Vorschaubildern = emit × diesem Wert
+HART_GRAD = 50               # harte Körper: Kanten über diesem Winkel bleiben scharf (Fasen mit 45° sind weich)
+
+# Farbgrenzen (sRGB): nicht heller als WEISS_MAX, nicht dunkler als SCHWARZ_MIN, Sättigung gedämpft
+WEISS_MAX = "#e0ddd6"
+SCHWARZ_MIN = 0x1e
+SAETTIGUNG_KNIE, SAETTIGUNG_REST = 0.5, 0.45
+UNGEDAEMPFT = ("leuchtend", "glas", "spiegel", "chrom")
+
+
+def _lin1(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def _srgb1(c):
+    c = max(0.0, min(1.0, c))
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def farbe_beruhigen(hx):
+    """Echte, ruhige Grundfarbe: Sättigung über dem Knie gedämpft, Weiß gedeckelt, Schwarz angehoben."""
+    import colorsys
+    h = hx.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    hh, ss, vv = colorsys.rgb_to_hsv(r, g, b)
+    if ss > SAETTIGUNG_KNIE:
+        ss = SAETTIGUNG_KNIE + (ss - SAETTIGUNG_KNIE) * SAETTIGUNG_REST
+    r, g, b = colorsys.hsv_to_rgb(hh, ss, vv)
+    lin = [_lin1(c) for c in (r, g, b)]
+    wm = WEISS_MAX.lstrip("#")
+    l_max = sum(w * _lin1(int(wm[i:i + 2], 16) / 255) for w, i in zip((0.2126, 0.7152, 0.0722), (0, 2, 4)))
+    l_ist = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    if l_ist > l_max:
+        lin = [c * l_max / l_ist for c in lin]
+    out = [int(round(_srgb1(c) * 255)) for c in lin]
+    if max(out) < SCHWARZ_MIN:
+        d = SCHWARZ_MIN - max(out)
+        out = [min(255, c + d) for c in out]
+    return "#" + "".join("%02x" % c for c in out)
 
 
 def hex_norm(farbe):
@@ -101,38 +143,66 @@ def hex_lin(farbe):
     return tuple(out)
 
 
-def material(typ, farbe, name=None, emit=None, alpha=None):
+def material(typ, farbe, name=None, emit=None, alpha=None, rau=None):
     """Material „typ.name“. Blender erlaubt jeden Namen nur einmal, darum hängt hinter dem Punkt die
     Variante (meist die Farbe); exportiert wird nur „typ“. alpha < 1 macht das Material nur in Blender
-    (Vorschau) durchsichtig; in models.json steht es nicht."""
+    (Vorschau) durchsichtig; in models.json steht es nicht. rau: eigene Rauheit 0–1 (steht dann als „rau“
+    im Teil); None = Standard des Materials. Die Farbe wird beruhigt (farbe_beruhigen), außer bei
+    leuchtenden, Glas-, Spiegel- und Chromteilen."""
     if typ not in spez.MATERIALIEN:
         raise ValueError("unbekannter Materialtyp %r" % typ)
-    hx = hex_norm(farbe)
+    hx_roh = hex_norm(farbe)
+    hx = hx_roh if typ in UNGEDAEMPFT else farbe_beruhigen(hx_roh)
     if name is None:
-        name = farbe if farbe in FARBEN else hx[1:]
+        name = farbe if farbe in FARBEN else hx_roh[1:]
+    if rau is not None and abs(rau - spez.RAU_STANDARD.get(typ, -1)) > 1e-6:
+        name = "%s_r%02d" % (name, int(round(rau * 100)))
     mname = "%s.%s" % (typ, name)
     if emit is None:
         emit = 0.0
+    if emit > spez.MAX_EMIT:
+        raise ValueError("emit %s > %s" % (emit, spez.MAX_EMIT))
     mat = bpy.data.materials.get(mname)
-    if mat is not None and mat.get("farbe") not in (None, hx):
-        raise ValueError("Material %s gibt es schon mit Farbe %s (neu: %s)" % (mname, mat.get("farbe"), hx))
-    if mat is not None and abs(float(mat.get("emit", 0.0)) - float(emit)) > 1e-6:
+    if mat is not None and mat.get("farbe_roh", mat.get("farbe")) not in (None, hx_roh):
+        if mat.get("_lauf") == _LAUF:
+            raise ValueError("Material %s gibt es schon mit Farbe %s (neu: %s)" % (mname, mat.get("farbe"), hx))
+    if mat is not None and abs(float(mat.get("emit", 0.0)) - float(emit)) > 1e-6 and mat.get("_lauf") == _LAUF:
         raise ValueError("Material %s gibt es schon mit emit %s" % (mname, mat.get("emit")))
     if mat is None:
         mat = bpy.data.materials.new(mname)
+    mat["_lauf"] = _LAUF
     mat["typ"] = typ
     mat["farbe"] = hx
+    mat["farbe_roh"] = hx_roh
     if typ == "leuchtend" or emit:
         mat["emit"] = float(emit)
+    elif "emit" in mat:
+        del mat["emit"]
+    if rau is not None and abs(rau - spez.RAU_STANDARD.get(typ, -1)) > 1e-6:
+        mat["rau"] = round(float(rau), 2)
+    elif "rau" in mat:
+        del mat["rau"]
     if alpha is not None:
         mat["alpha"] = float(alpha)
-    _material_einrichten(mat, typ, hx, float(emit), float(mat.get("alpha", 1.0)))
+    _material_einrichten(mat, typ, hx, float(emit), float(mat.get("alpha", 1.0)), mat.get("rau"))
     return mat
 
 
-def _material_einrichten(mat, typ, hx, emit, alpha=1.0):
+# Kennung eines Bau-Laufs: Materialien aus älteren Läufen dürfen neue Farben bekommen
+_LAUF = 0
+
+
+def neuer_lauf():
+    global _LAUF
+    import random
+    _LAUF = random.randint(1, 2 ** 30)
+
+
+def _material_einrichten(mat, typ, hx, emit, alpha=1.0, rau_eigen=None):
     lin = hex_lin(hx)
     rau, metall, lack = LOOK[typ]
+    if rau_eigen is not None:
+        rau = float(rau_eigen)
     try:
         mat.use_nodes = True
     except (AttributeError, TypeError):
@@ -173,6 +243,116 @@ def _material_einrichten(mat, typ, hx, emit, alpha=1.0):
         inp["Alpha"].default_value = alpha
     if typ == "buecher":
         _buchruecken_vorschau(nt, bsdf)
+    else:
+        _texturen_vorschau(nt, bsdf, typ, lin, rau, emit)
+
+
+# Material-Texturen für die Vorschau (so wie im Spiel im Modus „Schön“): Farbe × Bild/128, Normal-Map,
+# Rauheit; dazu das gebackene AO. Exportiert wird davon nichts.
+TEXTUR_FUER = {"fliese": "keramik"}
+_TEX_INFO = None
+
+
+def _tex_info():
+    global _TEX_INFO
+    if _TEX_INFO is None:
+        import json
+        import os
+        pfad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "texturen", "texturen.json")
+        _TEX_INFO = {}
+        if os.path.exists(pfad):
+            with open(pfad, encoding="utf-8") as f:
+                _TEX_INFO = json.load(f).get("texturen", {})
+    return _TEX_INFO
+
+
+def _bild(name):
+    import os
+    img = bpy.data.images.get(name)
+    if img is None:
+        pfad = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "texturen", name)
+        if not os.path.exists(pfad):
+            return None
+        img = bpy.data.images.load(pfad, check_existing=True)
+        img.name = name
+    # relativ zur .blend (blender/ → ../texturen/), damit kein privater Pfad in der Datei steht
+    img.filepath = "//../texturen/" + name
+    img.colorspace_settings.name = "Non-Color"
+    return img
+
+
+def _texturen_vorschau(nt, bsdf, typ, lin, rau, emit):
+    for n in [n for n in nt.nodes if n.name.startswith("TX_")]:
+        nt.nodes.remove(n)
+    N, L = nt.nodes, nt.links
+
+    def knoten(art, name, x, y):
+        n = N.new(art)
+        n.name = "TX_" + name
+        n.location = (x, y)
+        return n
+
+    basis = bsdf.inputs["Base Color"]
+    farbe_aus = None
+    t = TEXTUR_FUER.get(typ, typ)
+    info = _tex_info().get(t)
+    if info and emit <= 0:
+        b_farbe, b_normal, b_rau = _bild(t + "_farbe.jpg"), _bild(t + "_normal.jpg"), _bild(t + "_rau.jpg")
+        if b_farbe and b_normal and b_rau:
+            uv = knoten("ShaderNodeUVMap", "uv", -1400, 0)
+            uv.uv_map = "UVMap"
+            sk = knoten("ShaderNodeVectorMath", "skala", -1200, 0)
+            sk.operation = 'SCALE'
+            L.new(uv.outputs[0], sk.inputs[0])
+            sk.inputs["Scale"].default_value = 1.0 / float(info["meter"])
+            tf = knoten("ShaderNodeTexImage", "farbe", -1000, 300)
+            tf.image = b_farbe
+            L.new(sk.outputs["Vector"], tf.inputs["Vector"])
+            mal2 = knoten("ShaderNodeMath", "mal2", -750, 300)
+            mal2.operation = 'MULTIPLY'
+            mal2.inputs[1].default_value = 2.0
+            L.new(tf.outputs["Color"], mal2.inputs[0])
+            mix = knoten("ShaderNodeVectorMath", "farbe_mal", -550, 300)
+            mix.operation = 'SCALE'
+            mix.inputs[0].default_value = lin
+            L.new(mal2.outputs[0], mix.inputs["Scale"])
+            farbe_aus = mix.outputs["Vector"]
+            tn = knoten("ShaderNodeTexImage", "normal", -1000, -100)
+            tn.image = b_normal
+            L.new(sk.outputs["Vector"], tn.inputs["Vector"])
+            nm = knoten("ShaderNodeNormalMap", "normalmap", -700, -100)
+            nm.inputs["Strength"].default_value = float(info["staerke"])
+            L.new(tn.outputs["Color"], nm.inputs["Color"])
+            L.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
+            tr = knoten("ShaderNodeTexImage", "rau", -1000, -400)
+            tr.image = b_rau
+            L.new(sk.outputs["Vector"], tr.inputs["Vector"])
+            rm = knoten("ShaderNodeMath", "rau_mal", -700, -400)
+            rm.operation = 'MULTIPLY'
+            std = spez.RAU_STANDARD.get(typ, rau) or 1.0
+            rm.inputs[1].default_value = rau / std
+            L.new(tr.outputs["Color"], rm.inputs[0])
+            L.new(rm.outputs[0], bsdf.inputs["Roughness"])
+    # gebackenes AO (Farbattribut „ao“) dunkelt die Grundfarbe ab (nur Vorschau)
+    if typ not in ("leuchtend", "glas", "spiegel") and emit <= 0:
+        at = knoten("ShaderNodeAttribute", "ao", -750, 600)
+        at.attribute_name = "ao"
+        at.attribute_type = 'GEOMETRY'
+        ab = knoten("ShaderNodeMath", "ao_misch", -550, 600)
+        ab.operation = 'MULTIPLY_ADD'                       # 0,3 + 0,7 × ao
+        ab.inputs[1].default_value = 0.7
+        ab.inputs[2].default_value = 0.3
+        L.new(at.outputs["Fac"], ab.inputs[0])
+        am = knoten("ShaderNodeVectorMath", "ao_mal", -350, 450)
+        am.operation = 'SCALE'
+        if farbe_aus is not None:
+            L.new(farbe_aus, am.inputs[0])
+        else:
+            am.inputs[0].default_value = lin
+        L.new(ab.outputs[0], am.inputs["Scale"])
+        L.new(am.outputs["Vector"], basis)
+    elif farbe_aus is not None:
+        L.new(farbe_aus, basis)
 
 
 # Farben der Buchrücken, nur für die Vorschaubilder (das Spiel legt seine eigenen Rücken auf)
@@ -242,9 +422,29 @@ def _buchruecken_vorschau(nt, bsdf):
 # ------------------------------------------------------------------------------
 
 
-def kreis(r, seg, w0=None, mitte=(0.0, 0.0), rx=None):
+def segmente(seg, r=None):
+    """Mehr Segmente für runde Dinge (glatte Silhouette im Licht der Taschenlampe): etwa das 1,5-Fache,
+    immer durch 4 teilbar, höchstens 48. Hängt nur von seg ab, damit Ringe eines Lofts gleich viele Punkte
+    behalten."""
+    if seg < 6:
+        return seg
+    return int(min(48, max(seg, 4 * math.ceil(seg * 1.5 / 4))))
+
+
+def auto_fase(d):
+    """Fase für einen Kasten mit kleinster Kante d: 12 %, 1–5 mm, auf ganze Millimeter (der Export rundet auf mm);
+    unter 6 mm keine."""
+    if d < 0.006:
+        return 0.0
+    return max(0.001, min(0.005, round(d * 0.12 * 1000) / 1000))
+
+
+def kreis(r, seg, w0=None, mitte=(0.0, 0.0), rx=None, roh=False):
     """Kreis/Ellipse als Polygon. w0=None: halber Schritt (Flächen liegen auf den Achsen);
-    w0=0: Ecken auf den Achsen (dann ist der Umriss genau 2r breit, wenn seg durch 4 teilbar ist)."""
+    w0=0: Ecken auf den Achsen (dann ist der Umriss genau 2r breit, wenn seg durch 4 teilbar ist).
+    roh=True: genau seg Ecken (sonst mehr Segmente nach segmente())."""
+    if not roh:
+        seg = segmente(seg, max(r, rx or 0.0))
     if w0 is None:
         w0 = math.pi / seg
     rx = r if rx is None else rx
@@ -267,8 +467,10 @@ def rechteck(x0, y0, x1, y1, fase=0.0, ecken=(1, 1, 1, 1)):
     return pts
 
 
-def rund_rechteck(x0, y0, x1, y1, r, seg=3):
-    """Rechteck mit runden Ecken (seg Kanten pro Viertelkreis)."""
+def rund_rechteck(x0, y0, x1, y1, r, seg=3, fest=False):
+    """Rechteck mit runden Ecken (seg Kanten pro Viertelkreis; ab 4 mm Radius eine Kante mehr, außer fest)."""
+    if r >= 0.004 and not fest:
+        seg += 1
     pts = []
     mitten = [(x0 + r, y0 + r, math.pi), (x1 - r, y0 + r, 1.5 * math.pi),
               (x1 - r, y1 - r, 0.0), (x0 + r, y1 - r, 0.5 * math.pi)]
@@ -282,7 +484,8 @@ def rund_rechteck(x0, y0, x1, y1, r, seg=3):
 def ring(x0, y0, x1, y1, r, z, seg=3, einzug=0.0):
     """Abgerundetes Rechteck als 3D-Ring auf Höhe z (gegen den Uhrzeigersinn von oben), optional eingezogen."""
     e = einzug
-    return [(x, y, z) for x, y in rund_rechteck(x0 + e, y0 + e, x1 - e, y1 - e, max(r - e, 0.0005), seg)]
+    # immer eine Kante mehr als angegeben (gleich viele Punkte in allen Ringen eines Lofts)
+    return [(x, y, z) for x, y in rund_rechteck(x0 + e, y0 + e, x1 - e, y1 - e, max(r - e, 0.0005), seg + 1, fest=True)]
 
 
 def flaeche_2d(pts):
@@ -331,7 +534,9 @@ class Modell:
         self.g_layer = self.bm.faces.layers.int.new("uvgruppe")
         self.f_layer = self.bm.faces.layers.int.new("uvfest")
         self.uv_layer = self.bm.loops.layers.uv.new("UVMap")
+        self.d_layer = self.bm.verts.layers.deform.verify()
         self.mats = []
+        self.auto_fase = True
         self.matrix = Matrix.Identity(4)
         self._gruppe = 0
         self.punkte = {}
@@ -374,16 +579,21 @@ class Modell:
         tb = bmesh.new()
         gl = tb.faces.layers.int.new("g")
         fl = tb.faces.layers.int.new("f")
+        tb.faces.layers.int.new("h")
         uv = tb.loops.layers.uv.new("uv")
         return tb, gl, fl, uv
 
     def _glaetten(self, tb, glatt):
-        """glatt = None: alles flach. Sonst weich, Kanten über glatt Grad werden scharf."""
+        """glatt = None: „harter“ Körper – Flächen weich, Kanten über HART_GRAD scharf; im fertigen Modell
+        rechnet ein Weighted-Normal-Modifier die Normalen nach Flächengröße, so bleiben große Flächen eben
+        und Fasen glänzen wie gerundete Kanten. Sonst weich, Kanten über glatt Grad werden scharf."""
         tb.normal_update()
         if glatt is None:
+            hl = tb.faces.layers.int["h"]
             for f in tb.faces:
-                f.smooth = False
-            return
+                f.smooth = True
+                f[hl] = 1
+            glatt = HART_GRAD
         grenze = math.radians(glatt)
         for e in tb.edges:
             if len(e.link_faces) != 2:
@@ -405,6 +615,11 @@ class Modell:
         M = self.matrix @ M if M is not None else self.matrix
         dreh = M.determinant() < 0
         vmap = {v: self.bm.verts.new(M @ v.co) for v in tb.verts}
+        hl = tb.faces.layers.int["h"]
+        for f in tb.faces:
+            if f[hl]:
+                for v in f.verts:
+                    vmap[v][self.d_layer][0] = 1.0
         for f in tb.faces:
             loops = list(f.loops)
             if dreh:
@@ -458,8 +673,10 @@ class Modell:
         self._uebernehmen(tb, M)
         return g
 
-    def quader(self, a, b, mat, fase=0.0, kanten=None, ohne="", gruppe=None, M=None, glatt=None):
+    def quader(self, a, b, mat, fase=None, kanten=None, ohne="", gruppe=None, M=None, glatt=None):
         """Kasten zwischen den Ecken a und b.
+        fase:   Breite der Fase in m; None = automatisch (12 % der kleinsten Kante, 1–5 mm, auf ganze mm;
+                unter 6 mm Dicke keine), 0 = scharf
         ohne:   Seiten weglassen, z. B. "+y -z"
         kanten: Fasen nur an diesen Kanten: "+z" = Kanten der Oberseite, "z" = Kanten parallel zu Z,
                 "-y&+z" = Kante zwischen Vorder- und Oberseite;
@@ -467,6 +684,8 @@ class Modell:
         x0, x1 = sorted((a[0], b[0]))
         y0, y1 = sorted((a[1], b[1]))
         z0, z1 = sorted((a[2], b[2]))
+        if fase is None:
+            fase = auto_fase(min(x1 - x0, y1 - y0, z1 - z0)) if self.auto_fase else 0.0
         ohne = set(ohne.split())
         tb, gl, fl, uvl = self._neu()
         co = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
@@ -592,10 +811,12 @@ class Modell:
         self._uebernehmen(tb, M)
         return g
 
-    def dreh(self, profil, seg, mat, M=None, glatt=40, mats=None, w0=None, gruppe=None):
+    def dreh(self, profil, seg, mat, M=None, glatt=40, mats=None, w0=None, gruppe=None, roh=False):
         """Drehkörper um die lokale Z-Achse. profil = [(r, z), …], r = 0 erzeugt eine Spitze.
         mats: Material pro Profilabschnitt (Abschnitt j = Punkt j → j+1). w0 = 0: Ecken auf den Achsen."""
         prof = [(float(r), float(z)) for r, z in profil]
+        if not roh:
+            seg = segmente(seg)
         J = len(prof) - 1
         smats = list(mats) if mats else [mat] * J
         smats += [mat] * (J - len(smats))
@@ -717,13 +938,14 @@ class Modell:
             pts = list(reversed(pts))
         return self.flaeche(pts, mat, gruppe=gruppe, M=M)
 
-    def zyl(self, p0, p1, r, seg, mat, deckel=(True, True), r1=None, glatt=50, w0=None, gruppe=None, mats=None):
+    def zyl(self, p0, p1, r, seg, mat, deckel=(True, True), r1=None, glatt=50, w0=None, gruppe=None, mats=None,
+            roh=False):
         """Zylinder (Deckel als n-Eck) oder Kegelstumpf (Deckel als Fächer) von p0 nach p1."""
         if (r1 is None or abs(r1 - r) < 1e-9) and not mats:
-            ww = math.pi / seg if w0 is None else w0
+            ww = w0
             d = V(p1) - V(p0)
             oben = V((0, 1, 0)) if abs(d.normalized().z) > 0.95 else V((0, 0, 1))
-            return self.sweep([p0, p1], kreis(r, seg, ww), mat, deckel=deckel, glatt=glatt, gruppe=gruppe,
+            return self.sweep([p0, p1], kreis(r, seg, ww, roh=roh), mat, deckel=deckel, glatt=glatt, gruppe=gruppe,
                               start_oben=oben)
         M, h = richtung(p0, p1)
         r1 = r if r1 is None else r1
@@ -737,25 +959,28 @@ class Modell:
             prof.append((0.0, h))
             if mats:
                 sm.append(mats[2])
-        return self.dreh(prof, seg, mat, M=M, glatt=glatt, w0=w0, gruppe=gruppe, mats=sm)
+        return self.dreh(prof, seg, mat, M=M, glatt=glatt, w0=w0, gruppe=gruppe, mats=sm, roh=roh)
 
     def rohr(self, punkte, r, seg, mat, deckel=(False, False), glatt=50, normale=None, zu=False, gruppe=None,
-             start_oben=None, schnitt=(None, None)):
-        return self.sweep(punkte, kreis(r, seg), mat, normale=normale, zu=zu, deckel=deckel, glatt=glatt,
+             start_oben=None, schnitt=(None, None), roh=False):
+        return self.sweep(punkte, kreis(r, seg, roh=roh), mat, normale=normale, zu=zu, deckel=deckel, glatt=glatt,
                           gruppe=gruppe, start_oben=start_oben, schnitt=schnitt)
 
-    def kugel(self, mitte, r, seg, ringe, mat, rz=None, glatt=80, gruppe=None, mats=None, w0=None):
+    def kugel(self, mitte, r, seg, ringe, mat, rz=None, glatt=80, gruppe=None, mats=None, w0=None, roh=False):
         rz = r if rz is None else rz
         prof = [(0.0, -rz)]
         for i in range(1, ringe):
             a = -0.5 * math.pi + math.pi * i / ringe
             prof.append((r * math.cos(a), rz * math.sin(a)))
         prof.append((0.0, rz))
-        return self.dreh(prof, seg, mat, M=T(*mitte), glatt=glatt, gruppe=gruppe, mats=mats, w0=w0)
+        return self.dreh(prof, seg, mat, M=T(*mitte), glatt=glatt, gruppe=gruppe, mats=mats, w0=w0, roh=roh)
 
-    def stab(self, p0, p1, b, h, mat, fase=0.0, normale=(0, 0, 1), deckel=(True, True), ecken=(1, 1, 1, 1),
+    def stab(self, p0, p1, b, h, mat, fase=None, normale=(0, 0, 1), deckel=(True, True), ecken=(1, 1, 1, 1),
              gruppe=None, mats=None, offen=False, schnitt=(None, None)):
-        """Rechteckstab b × h (b quer zum Pfad in n-Richtung, h in normale-Richtung), Kanten mit Fase."""
+        """Rechteckstab b × h (b quer zum Pfad in n-Richtung, h in normale-Richtung), Kanten mit Fase
+        (None = automatisch wie bei quader)."""
+        if fase is None:
+            fase = auto_fase(min(b, h)) if self.auto_fase else 0.0
         prof = rechteck(-b / 2, -h / 2, b / 2, h / 2, fase, ecken)
         return self.sweep([p0, p1], prof, mat, normale=normale, deckel=deckel, gruppe=gruppe, mats=mats,
                           offen=offen, schnitt=schnitt)
@@ -876,6 +1101,13 @@ class Modell:
         obj = bpy.data.objects.new(self.id, me)
         obj["sturmfrei"] = 1
         coll.objects.link(obj)
+        # harte Körper: Normalen nach Flächengröße gewichten (große Flächen eben, Fasen glänzen rund)
+        obj.vertex_groups.new(name="hart")
+        md = obj.modifiers.new("Gewichtet", "WEIGHTED_NORMAL")
+        md.mode = "FACE_AREA"
+        md.weight = 80
+        md.keep_sharp = True
+        md.vertex_group = "hart"
         return obj
 
 

@@ -29,86 +29,124 @@ def rechteck_pfad(x0, z0, x1, z1, y=0.0):
 # Fenster
 # ------------------------------------------------------------------------------
 
-FL_PROF = [(-0.02, -0.004), (-0.02, -0.051), (-0.016, -0.055), (0.016, -0.055), (0.02, -0.051), (0.02, -0.004)]
-LEISTE = [(0.0, -0.02), (-0.012, -0.02), (-0.012, -0.004)]          # Glasleiste innen am Flügelrand
+def _rund(cx, cy, r, w0, w1, n):
+    """Bogenpunkte (2D) von Winkel w0 nach w1 (Grad), n Abschnitte."""
+    return [(cx + r * math.cos(math.radians(w0 + (w1 - w0) * k / n)),
+             cy + r * math.sin(math.radians(w0 + (w1 - w0) * k / n))) for k in range(n + 1)]
+
+
+# Flügelrahmen (px ±0,02 um die Pfadlinie, Y −0,004 … −0,055): vorn gerundet (r 6 mm), mit Schattennut
+FL_PROF = ([(-0.02, -0.004), (-0.02, -0.049)] + _rund(-0.014, -0.049, 0.006, 180, 270, 2)[1:]
+           + [(-0.004, -0.055), (-0.003, -0.053), (0.003, -0.053), (0.004, -0.055)]
+           + _rund(0.014, -0.049, 0.006, 270, 360, 2) + [(0.02, -0.004)])
+# Glasleiste innen am Flügelrand (45°-Schräge) und davor die Gummidichtung zum Glas
+LEISTE = [(0.0, -0.021), (-0.010, -0.021), (-0.014, -0.017), (-0.014, -0.005)]
+DICHT = [(-0.014, -0.005), (-0.017, -0.002), (-0.017, -0.001)]
 
 
 def _fenstergriff(m, x, z, y_vorne, mat):
-    """Fenstergriff: Rosette auf dem Flügelrahmen, Hebel nach vorn und dann nach unten (zu)."""
-    m.quader((x - 0.014, y_vorne - 0.011, z - 0.036), (x + 0.014, y_vorne, z + 0.036), mat, fase=0.004,
-             kanten="-y", ohne="+y")
-    yh = y_vorne - 0.03
-    m.sweep([(x, y_vorne - 0.011, z), (x, yh, z), (x, yh - 0.004, z - 0.11)],
-            rund_rechteck(-0.007, -0.009, 0.007, 0.009, 0.004, seg=1), mat, normale=(1, 0, 0),
+    """Fenstergriff: abgerundete Rosette auf dem Flügelrahmen, Hals nach vorn, Hebel nach unten (zu),
+    flach-ovaler Querschnitt."""
+    m.sweep([(x, y_vorne, z), (x, y_vorne - 0.010, z)],
+            rund_rechteck(-0.037, -0.0145, 0.037, 0.0145, 0.008, seg=2), mat, normale=(1, 0, 0),
             deckel=(False, True), glatt=50)
+    yh = y_vorne - 0.03
+    m.dreh([(0.0095, 0.0), (0.0095, 0.004), (0.008, 0.012)], 12, mat, M=T(x, y_vorne - 0.010, z) @ R(90, "X"),
+           glatt=50, roh=True)
+    m.sweep([(x, y_vorne - 0.020, z), (x, yh, z), (x, yh - 0.004, z - 0.035), (x, yh - 0.006, z - 0.112)],
+            kreis(0.0075, 12, rx=0.0055, roh=True), mat, start_oben=(1, 0, 0), deckel=(False, True), glatt=60)
 
 
 def _fensterbank(m, halb, tiefe, z_oben, mat, dicke=0.05):
-    m.sweep([(-halb, 0, 0), (halb, 0, 0)],
-            [(0.0, z_oben), (-tiefe + 0.005, z_oben), (-tiefe, z_oben - 0.005), (-tiefe, z_oben - dicke + 0.005),
-             (-tiefe + 0.005, z_oben - dicke), (0.0, z_oben - dicke)], mat, normale=(0, 0, 1), offen=True)
+    """Steinfensterbank mit gerundeter Vorderkante (oben r 8 mm, unten r 4 mm), Enden mit Fase."""
+    zu = z_oben - dicke
+    prof = ([(0.0, z_oben)] + [(-tiefe + 0.008 + 0.008 * math.cos(math.radians(a)), z_oben - 0.008 + 0.008 *
+                                math.sin(math.radians(a))) for a in (90, 120, 150, 180)]
+            + [(-tiefe + 0.004 + 0.004 * math.cos(math.radians(a)), zu + 0.004 + 0.004 * math.sin(math.radians(a)))
+               for a in (180, 225, 270)] + [(0.0, zu)])
+    m.sweep([(-halb, 0, 0), (halb, 0, 0)], prof, mat, normale=(0, 0, 1), offen=True)
+
+
+def _blendrahmen_profil(b, tiefe):
+    """Blendrahmen: px ±b/2, von Y = 0 bis −tiefe; innen (px < 0, zum Glas) eine Stufe für den Flügel,
+    vorn gerundete Kanten. Die Rückseite (letzte Kante, Y = 0) wird mit offen=True weggelassen.
+    Für die Rahmen-Pfade (links hoch, oben quer, rechts runter) zeigt px > 0 zum Glas: darum gespiegelt."""
+    h = b / 2
+    p = ([(-h, 0.0), (-h, -tiefe + 0.016), (-h + 0.008, -tiefe + 0.012)]
+         + _rund(-h + 0.012, -tiefe + 0.004, 0.004, 180, 270, 2)
+         + _rund(h - 0.005, -tiefe + 0.005, 0.005, 270, 360, 2) + [(h, 0.0)])
+    return [(-x, y) for x, y in reversed(p)]
 
 
 @modell("fenster")
 def fenster(m):
     glas = material("glas", "glasblau", "scheibe")
-    rahmen = material("lack", "reinweiss")
-    dicht = material("plastik", "grau")
-    griff = material("chrom", "alu")
+    rahmen = material("lack", "reinweiss", rau=0.3)
+    dicht = material("gummi", "#2b2a28", "dichtung")
+    abdeck = material("plastik", "#cfccc5", "bandabdeckung")
+    griff = material("metall", "alu", "fenstergriff", rau=0.3)
+    bank = material("stein", "#b9b2a6", "fensterbank_hell", rau=0.3)
 
     # Glasfläche genau X −0,60 … +0,60, Z 0,90 … 2,15 auf Y = 0, UV 0–1 (ein Rechteck)
     m.rf("-y", 0.0, (-0.60, 0.60), (0.90, 2.15), glas)
 
     # Blendrahmen 6 cm breit außen um das Glas, ragt 6 cm in den Raum; unten steht er auf der Fensterbank
-    prof = profil_vorne(0.06, 0.06, 0.005)
+    prof = _blendrahmen_profil(0.06, 0.06)
     m.sweep([(-0.63, 0, 0.90), (-0.63, 0, 2.18), (0.63, 0, 2.18), (0.63, 0, 0.90)], prof, rahmen,
             normale=Y_ACHSE, offen=True, deckel=(False, False))
-    # Mittelpfosten 6 cm bei X = 0
-    m.sweep([(0, 0, 0.90), (0, 0, 2.15)], prof, rahmen, normale=Y_ACHSE, offen=True, deckel=(False, False))
+    # Mittelpfosten (Stulp) 6 cm bei X = 0, vorn mit Schattennut
+    stulp = [(-0.03, 0.0), (-0.03, -0.054)] + _rund(-0.024, -0.054, 0.006, 180, 270, 2)[1:] + \
+        [(-0.002, -0.06), (-0.002, -0.057), (0.002, -0.057), (0.002, -0.06)] + \
+        _rund(0.024, -0.054, 0.006, 270, 360, 2) + [(0.03, 0.0)]
+    m.sweep([(0, 0, 0.90), (0, 0, 2.15)], stulp, rahmen, normale=Y_ACHSE, offen=True, deckel=(False, True))
 
     # Zwei Flügel mit 4 cm Flügelrahmen, 5 mm hinter der Vorderkante des Blendrahmens
     for sx in (-1, 1):
         with m.trafo(S(sx, 1, 1)):
             m.sweep(rechteck_pfad(0.05, 0.92, 0.58, 2.13), FL_PROF, rahmen, normale=Y_ACHSE, zu=True, offen=True)
-            m.sweep(rechteck_pfad(0.07, 0.94, 0.56, 2.11), LEISTE, dicht, normale=Y_ACHSE, zu=True, offen=True)
+            m.sweep(rechteck_pfad(0.07, 0.94, 0.56, 2.11), LEISTE, rahmen, normale=Y_ACHSE, zu=True, offen=True)
+            m.sweep(rechteck_pfad(0.07, 0.94, 0.56, 2.11), DICHT, dicht, normale=Y_ACHSE, zu=True, offen=True)
             # Griff am Flügelrahmen neben dem Mittelpfosten, Hebel zeigt nach unten (zu)
             _fenstergriff(m, 0.05, 1.50, -0.055, griff)
-            # Bandabdeckungen auf der Scharnierseite
+            # Ecklager und Bandabdeckungen auf der Scharnierseite
             for z in (0.985, 2.065):
-                m.quader((0.586, -0.066, z - 0.032), (0.598, -0.055, z + 0.032), dicht, fase=0.003,
-                         kanten="-y", ohne="+y")
+                m.quader((0.586, -0.067, z - 0.034), (0.598, -0.055, z + 0.034), abdeck, fase=0.003,
+                         kanten="-y z", ohne="+y")
 
-    # Fensterbank innen, Z 0,85 … 0,90, 20 cm tief, weiß, Vorderkanten gefast
-    _fensterbank(m, 0.70, 0.20, 0.90, rahmen)
+    # Fensterbank innen aus Stein, Z 0,85 … 0,90, 20 cm tief, Vorderkante gerundet
+    _fensterbank(m, 0.70, 0.20, 0.90, bank)
 
 
 @modell("fenster_klein")
 def fenster_klein(m):
     glas = material("glas", "glasblau", "scheibe")
-    rahmen = material("lack", "reinweiss")
-    dicht = material("plastik", "grau")
-    griff = material("chrom", "alu")
+    rahmen = material("lack", "reinweiss", rau=0.3)
+    dicht = material("gummi", "#2b2a28", "dichtung")
+    abdeck = material("plastik", "#cfccc5", "bandabdeckung")
+    griff = material("metall", "alu", "fenstergriff", rau=0.3)
+    bank = material("stein", "#b9b2a6", "fensterbank_hell", rau=0.3)
     # Glasfläche genau X −0,30 … +0,30, Z 1,40 … 2,00
     m.rf("-y", 0.0, (-0.30, 0.30), (1.40, 2.00), glas)
     # Rahmen 5 cm außen um das Glas (unten die Fensterbank)
-    prof = profil_vorne(0.05, 0.05, 0.004)
+    prof = _blendrahmen_profil(0.05, 0.05)
     m.sweep([(-0.325, 0, 1.40), (-0.325, 0, 2.025), (0.325, 0, 2.025), (0.325, 0, 1.40)], prof, rahmen,
             normale=Y_ACHSE, offen=True, deckel=(False, False))
     # Ein Flügel (Scharnier links), Griff rechts in der Mitte
-    fl = [(-0.02, -0.004), (-0.02, -0.042), (-0.016, -0.046), (0.016, -0.046), (0.02, -0.042), (0.02, -0.004)]
+    fl = [(x, y + 0.009 if y < -0.03 else y) for x, y in FL_PROF]
     m.sweep(rechteck_pfad(-0.28, 1.42, 0.28, 1.98), fl, rahmen, normale=Y_ACHSE, zu=True, offen=True)
-    m.sweep(rechteck_pfad(-0.26, 1.44, 0.26, 1.96), LEISTE, dicht, normale=Y_ACHSE, zu=True, offen=True)
+    m.sweep(rechteck_pfad(-0.26, 1.44, 0.26, 1.96), LEISTE, rahmen, normale=Y_ACHSE, zu=True, offen=True)
+    m.sweep(rechteck_pfad(-0.26, 1.44, 0.26, 1.96), DICHT, dicht, normale=Y_ACHSE, zu=True, offen=True)
     _fenstergriff(m, 0.28, 1.70, -0.046, griff)
     for z in (1.47, 1.93):
-        m.quader((-0.298, -0.056, z - 0.028), (-0.287, -0.046, z + 0.028), dicht, fase=0.003, kanten="-y",
+        m.quader((-0.298, -0.057, z - 0.03), (-0.287, -0.046, z + 0.03), abdeck, fase=0.003, kanten="-y z",
                  ohne="+y")
-    # schmale Fensterbank, Z 1,36 … 1,40, 12 cm tief
-    _fensterbank(m, 0.38, 0.12, 1.40, rahmen, dicke=0.04)
+    # schmale Steinfensterbank, Z 1,36 … 1,40, 12 cm tief
+    _fensterbank(m, 0.38, 0.12, 1.40, bank, dicke=0.04)
 
 
 @modell("vorhang")
 def vorhang(m):
-    stoff = material("stoff", "#8a4c45", "vorhang_altrot")
+    stoff = material("stoff", "#764a45", "vorhang_altrot")
     stange = material("metall", "anthrazit")
     # Stange Ø 2,5 cm bei Z 2,38 und Y −0,055, Endknöpfe (Oberkante 2,40), zwei Wandhalter
     ys, zs = -0.055, 2.38
@@ -159,37 +197,62 @@ def vorhang(m):
 
 @modell("heizkoerper")
 def heizkoerper(m):
-    weiss = material("metall", "reinweiss")
-    gitter = material("plastik", "#9b978f", "heizgitter")
-    kopf = material("plastik", "weiss")
+    weiss = material("lack", "#d8d4cb", "heizkoerper_weiss", rau=0.35)
+    gitter = material("plastik", "#3a3835", "heizgitter_schlitz")
+    halter = material("metall", "#5d5a55", "wandkonsole")
+    kopf = material("plastik", "#d6d2c9", "thermostatkopf")
+    skala = material("plastik", "#9d998f", "thermostatskala")
     ventil = material("chrom", "chrom")
-    # Kompaktheizkörper Z 0,15 … 0,75, X −0,45 … +0,37; Vorderseite mit flachen Feldern und schmalen Sicken
-    x0, x1, yv, yh = -0.45, 0.37, -0.10, -0.035
-    n = 16
-    teil = (x1 - x0 - 0.008) / n
-    prof = [(x0, yh), (x0, yv + 0.004), (x0 + 0.004, yv)]
+    # Kompaktheizkörper (Typ 22) Z 0,15 … 0,75, X −0,45 … +0,37; Front mit senkrechter Profilierung:
+    # alle 33 mm eine gerundete Rinne (8 mm breit, 3 mm tief)
+    x0, x1, yv, yh = -0.446, 0.366, -0.10, -0.035
+    n = int((x1 - x0 - 0.016) / 0.033)
+    teil = (x1 - x0 - 0.016) / n
+    prof = [(x0, yh), (x0, yv + 0.006), (x0 + 0.002, yv + 0.002), (x0 + 0.006, yv)]
     for i in range(1, n):
-        b = x0 + 0.004 + i * teil
-        prof += [(b - 0.006, yv), (b, yv + 0.005), (b + 0.006, yv)]
-    prof += [(x1 - 0.004, yv), (x1, yv + 0.004), (x1, yh)]
-    m.sweep([(0, 0, 0.15), (0, 0, 0.745)], prof, weiss, normale=Y_ACHSE, offen=True, deckel=(True, False))
-    # Abdeckung oben mit Lüftungsgitter
-    m.quader((x0, yv, 0.745), (x1, yh, 0.75), weiss, fase=0.002, kanten="+z", ohne="+y")
-    m.rf("+z", 0.751, (x0 + 0.02, x1 - 0.02), (yv + 0.012, yh - 0.008), gitter)
+        b = x0 + 0.008 + i * teil
+        prof += [(b - 0.0045, yv), (b - 0.0025, yv + 0.0022), (b, yv + 0.003), (b + 0.0025, yv + 0.0022),
+                 (b + 0.0045, yv)]
+    prof += [(x1 - 0.006, yv), (x1 - 0.002, yv + 0.002), (x1, yv + 0.006), (x1, yh)]
+    m.sweep([(0, 0, 0.152), (0, 0, 0.745)], prof, weiss, normale=Y_ACHSE, offen=True, deckel=(False, False))
+    m.rf("-z", 0.152, (x0, x1), (yv + 0.003, yh), weiss)                # Unterseite (ohne die flachen Rinnen)
+    # Seitenblenden mit gerundeter Vorderkante
+    for xs, xa in ((x0, -0.45), (x1, 0.37)):
+        a, b = sorted((xs, xa))
+        m.quader((a, yv - 0.001, 0.15), (b, -0.012, 0.752), weiss, fase=0.001, ohne="+y")
+    # Abdeckung oben mit Lüftungsschlitzen (dunkel, 1 mm vertieft)
+    m.quader((x0, yv, 0.745), (x1, -0.012, 0.752), weiss, fase=0.002, kanten="+z", ohne="+y -x +x")
+    nsl = 22
+    for i in range(nsl):
+        xa = x0 + 0.03 + i * (x1 - x0 - 0.06) / nsl
+        m.rf("+z", 0.753, (xa, xa + 0.022), (yv + 0.014, -0.026), gitter)
     # zweite Platte hinten (sichtbar von oben und von der Seite)
     m.quader((x0 + 0.01, yh, 0.17), (x1 - 0.01, -0.012, 0.73), weiss, ohne="+y -z")
-    # Wandhalter
+    # Wandkonsolen (Hakenhalter)
     for x in (x0 + 0.08, x1 - 0.08):
-        m.quader((x - 0.015, -0.012, 0.68), (x + 0.015, 0.0, 0.71), gitter, ohne="+y")
-    # Thermostatventil oben rechts, Kopf zeigt zur Seite (+X)
+        m.quader((x - 0.016, -0.012, 0.66), (x + 0.016, 0.0, 0.715), halter, ohne="+y")
+        m.quader((x - 0.016, -0.04, 0.70), (x + 0.016, -0.012, 0.715), halter, ohne="")
+    # Thermostatventil oben rechts: Ventilkörper, Skalenring, Kopf mit Griffrillen (zeigt zur Seite, +X)
     yc, zc = -0.067, 0.69
-    m.zyl((x1, yc, zc), (x1 + 0.03, yc, zc), 0.011, 8, ventil, deckel=(False, False))
-    m.dreh([(0.024, 0.0), (0.026, 0.008), (0.026, 0.05), (0.022, 0.058), (0.0, 0.06)], 10, kopf,
-           M=T(x1 + 0.02, yc, zc) @ R(90, "Y"), glatt=40, w0=0.0)
+    m.zyl((x1, yc, zc), (x1 + 0.028, yc, zc), 0.011, 12, ventil, deckel=(False, False))
+    m.dreh([(0.013, 0.0), (0.017, 0.002), (0.017, 0.01), (0.015, 0.012)], 16, ventil,
+           M=T(x1 + 0.02, yc, zc) @ R(90, "Y"), glatt=45, roh=True)
+    m.dreh([(0.021, 0.0), (0.0235, 0.002), (0.0235, 0.008)], 20, skala, M=T(x1 + 0.03, yc, zc) @ R(90, "Y"),
+           glatt=45, roh=True)
+    rillen = [(0.0255 if k % 2 else 0.0238) for k in range(28)]
+    stern = [(r * math.cos(2 * math.pi * k / 28), r * math.sin(2 * math.pi * k / 28)) for k, r in enumerate(rillen)]
+    m.sweep([(x1 + 0.038, yc, zc), (x1 + 0.074, yc, zc)], stern, kopf, start_oben=(0, 0, 1), deckel=(False, False),
+            glatt=None)
+    m.dreh([(0.0255, 0.0), (0.0245, 0.004), (0.017, 0.008), (0.0, 0.009)], 20, kopf,
+           M=T(x1 + 0.074, yc, zc) @ R(90, "Y"), glatt=50, roh=True)
     # Entlüftungsventil oben links
-    m.zyl((x0 + 0.03, yc, 0.75), (x0 + 0.03, yc, 0.757), 0.004, 6, ventil, deckel=(False, True))
-    # Anschluss unten rechts in die Wand
-    m.zyl((x1 - 0.05, yh, 0.18), (x1 - 0.05, 0.0, 0.18), 0.009, 8, ventil, deckel=(False, False))
+    m.zyl((x0 + 0.03, yc, 0.752), (x0 + 0.03, yc, 0.757), 0.004, 8, ventil, deckel=(False, True))
+    # Rücklaufverschraubung unten rechts und Rohre in die Wand (Ø 15 mm Kupfer, verchromt)
+    zr = 0.19
+    m.rohr([(x1, -0.05, zr), (x1 + 0.022, -0.05, zr), (x1 + 0.032, -0.04, zr), (x1 + 0.032, 0.0, zr)], 0.0075, 12,
+           ventil)
+    m.zyl((x1 + 0.004, -0.05, zr), (x1 + 0.016, -0.05, zr), 0.012, 6, ventil, roh=True)
+    m.rohr([(x1 + 0.028, yc, zc), (x1 + 0.028, yc + 0.012, zc), (x1 + 0.028, 0.0, zc)], 0.0075, 12, ventil)
 
 
 # ------------------------------------------------------------------------------
@@ -199,25 +262,29 @@ def heizkoerper(m):
 
 def _zarge(m, halb, hoehe, mat, dicht):
     """Zarge für eine Öffnung von 2·halb × hoehe: 6 cm breiter Block durch die ganze Tiefe (Y ±0,07),
-    davon 2 cm als Futter in der Öffnung, dazu ein Anschlag auf der +Y-Seite."""
-    f = 0.004
+    davon 2 cm als Futter in der Öffnung. Vorn und hinten je eine 1,2 cm starke Bekleidung mit gerundeter
+    Außenkante, die 1 cm über das Futter in den Durchgang steht (Schattenfuge); auf der +Y-Seite der Anschlag
+    mit Gummidichtung."""
     xm = halb + 0.01                      # Mitte des 6-cm-Profils: 2 cm innen, 4 cm über der Wand
     zm = hoehe + 0.01
     pfad = [(-xm, 0, 0), (-xm, 0, zm), (xm, 0, zm), (xm, 0, 0)]
     # Profil: px > 0 zeigt in den Durchgang, py = Y
-    prof = [(-0.03, -0.07 + f), (-0.03 + f, -0.07), (0.03 - f, -0.07), (0.03, -0.07 + f),
-            (0.03, 0.07 - f), (0.03 - f, 0.07), (-0.03 + f, 0.07), (-0.03, 0.07 - f)]
+    vorn = (_rund(-0.024, -0.064, 0.006, 180, 270, 2)
+            + [(0.037, -0.07), (0.04, -0.067), (0.04, -0.058), (0.03, -0.058)])
+    hinten = [(x, -y) for x, y in reversed(vorn)]
+    prof = vorn + hinten
     m.sweep(pfad, prof, mat, normale=Y_ACHSE, deckel=(False, False))
     # Anschlag mit Dichtung: 1,2 cm in den Durchgang, Y +0,02 … +0,035 (Türen öffnen nach −Y);
     # die Kante am Futter (letzte, offen) wird nicht gebaut
-    anschlag = [(0.03, 0.02), (0.042, 0.02), (0.042, 0.035), (0.03, 0.035)]
-    m.sweep(pfad, anschlag, mat, normale=Y_ACHSE, deckel=(False, False), offen=True, mats=[dicht, mat, mat, mat])
+    anschlag = [(0.03, 0.02), (0.039, 0.02), (0.042, 0.023), (0.042, 0.035), (0.03, 0.035)]
+    m.sweep(pfad, anschlag, mat, normale=Y_ACHSE, deckel=(False, False), offen=True,
+            mats=[dicht, dicht, mat, mat, mat])
 
 
 @modell("tuer_zarge")
 def tuer_zarge(m):
-    holz = material("holz", "#ebe5d8", "tuerweiss")
-    dicht = material("plastik", "grau")
+    holz = material("lack", "#dcd8cf", "tuerweiss", rau=0.4)
+    dicht = material("gummi", "#2f2e2c", "tuerdichtung")
     _zarge(m, 0.45, 2.05, holz, dicht)
     # Türblätter: Drehachse an der linken Futterkante, 5 mm Bodenluft, Rückseite am Anschlag (Y = +0,02)
     m.punkt("zimmertuer_blatt", (-0.43, 0.0, 0.005))
@@ -227,8 +294,8 @@ def tuer_zarge(m):
 
 @modell("haustuer_zarge")
 def haustuer_zarge(m):
-    holz = material("holz", "#ebe5d8", "tuerweiss")
-    dicht = material("plastik", "grau")
+    holz = material("lack", "#dcd8cf", "tuerweiss", rau=0.4)
+    dicht = material("gummi", "#2f2e2c", "tuerdichtung")
     _zarge(m, 0.50, 2.10, holz, dicht)
     m.punkt("haustuer_blatt", (-0.48, -0.01, 0.005))
 
@@ -238,34 +305,75 @@ def haustuer_zarge(m):
 # ------------------------------------------------------------------------------
 
 
-def _baender(m, mat, zs=(0.25, 1.75), seg=6):
-    """Türbänder: Rollen auf der Drehachse (X = 0, Y = 0)."""
+def _baender(m, mat, zs=(0.25, 1.75), seg=8):
+    """Türbänder: Rollen auf der Drehachse (X = 0, Y = 0) mit gerundeten Kappen."""
     for z in zs:
-        m.zyl((0, 0, z), (0, 0, z + 0.10), 0.008, seg, mat)
+        m.dreh([(0.0, z), (0.006, z), (0.008, z + 0.004), (0.008, z + 0.096), (0.006, z + 0.10), (0.0, z + 0.10)],
+               seg, mat, glatt=50, roh=True)
+
+
+def _rosette(m, x, z, d, r, h, mat):
+    """Runde Rosette auf der Fläche Y = −d, h dick, Kante gefast (zeigt nach −Y)."""
+    m.dreh([(r, 0.0), (r, h * 0.6), (r - 0.0025, h), (0.0, h)], 12, mat, M=T(x, -d, z) @ R(90, "X"), glatt=50,
+           roh=True)
 
 
 def _druecker(m, x, z, d, r, mat):
-    """Drücker vor der Fläche Y = −d: 5 cm nach vorn, dann 12,5 cm zur Scharnierseite (−X)."""
-    m.sweep([(x, -d - 0.006, z), (x, -d - 0.055, z), (x - 0.125, -d - 0.057, z - 0.004)], kreis(r, 8), mat,
-            deckel=(False, True), glatt=50, start_oben=(0, 0, 1))
+    """Drücker vor der Fläche Y = −d: Hals 5 cm nach vorn, dann 12 cm Griff zur Scharnierseite (−X),
+    flach-ovaler Querschnitt, Ende leicht abgesenkt."""
+    m.sweep([(x, -d - 0.009, z), (x, -d - 0.046, z), (x - 0.012, -d - 0.056, z), (x - 0.122, -d - 0.058, z - 0.005)],
+            kreis(r, 12, rx=r * 0.72, roh=True), mat, deckel=(False, True), glatt=60, start_oben=(0, 0, 1))
+
+
+def _schluesselloch(m, x, zs, y, mat):
+    """Bartschlüsselloch (Kreis oben, Schlitz nach unten) als dunkle Fläche bei Y = y, sichtbar von −Y."""
+    pts = [(x + 0.0032 * math.cos(math.radians(a)), y, zs + 0.003 + 0.0032 * math.sin(math.radians(a)))
+           for a in range(-60, 241, 30)]
+    pts += [(x - 0.0016, y, zs - 0.009), (x + 0.0016, y, zs - 0.009)]
+    m.poly(pts, mat, (0, -1, 0))
+
+
+def _fuellungen(m, B, H, D, mat, felder, f=0.003, tiefe=0.008, breite=0.016):
+    """Türblatt mit vertieften Füllungen auf beiden Seiten: Fries als ebene Fläche um die Felder, darin je eine
+    abgeschrägte Profilleiste (breite × tiefe) und die vertiefte Füllung; Kante rundum gefast."""
+    xs = sorted({f, B - f} | {a for x0, z0, x1, z1 in felder for a in (x0, x1)})
+    zs = sorted({f, H - f} | {a for x0, z0, x1, z1 in felder for a in (z0, z1)})
+    for sy in (1, -1):
+        with m.trafo(S(1, sy, 1)):
+            for i in range(len(xs) - 1):
+                for j in range(len(zs) - 1):
+                    cx, cz = (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2
+                    if any(x0 < cx < x1 and z0 < cz < z1 for x0, z0, x1, z1 in felder):
+                        continue
+                    m.rf("-y", -D, (xs[i], xs[i + 1]), (zs[j], zs[j + 1]), mat)
+            for x0, z0, x1, z1 in felder:
+                # die eingeschlossene Fläche (Holz unter der Schräge) liegt hinter der Leiste: letzter Punkt
+                # (0, −D + tiefe), die Kante von dort zurück zum Anfang wird nicht gebaut
+                prof = [(0.0, -D), (-0.002, -D + 0.0008), (-breite * 0.55, -D + tiefe * 0.8), (-breite, -D + tiefe),
+                        (0.0, -D + tiefe)]
+                m.sweep(rechteck_pfad(x0, z0, x1, z1), prof, mat, normale=Y_ACHSE, zu=True, offen=True)
+                m.rf("-y", -D + tiefe, (x0 + breite, x1 - breite), (z0 + breite, z1 - breite), mat)
+    m.sweep(rechteck_pfad(f, f, B - f, H - f), [(0.0, -D), (f, -D + f), (f, D - f), (0.0, D)], mat,
+            normale=Y_ACHSE, zu=True, offen=True)
 
 
 @modell("zimmertuer_blatt")
 def zimmertuer_blatt(m):
-    holz = material("holz", "#ebe5d8", "tuerweiss")
-    griff = material("chrom", "edelstahl")
-    loch = material("plastik", "schwarz")
+    lack = material("lack", "#dcd8cf", "tuerweiss", rau=0.4)
+    griff = material("metall", "edelstahl", "drueckergarnitur", rau=0.25)
+    loch = material("plastik", "tiefschwarz")
     B, D, H = 0.86, 0.02, 2.02
-    m.quader((0.0, -D, 0.0), (B, D, H), holz, fase=0.004)
+    # Stiltür mit zwei Füllungen; der Drücker sitzt auf dem Mittelfries
+    _fuellungen(m, B, H, D, lack, [(0.14, 0.17, 0.72, 0.90), (0.14, 1.20, 0.72, 1.87)])
     x, z = B - 0.06, 1.05
     for sy in (1, -1):
         with m.trafo(S(1, sy, 1)):
             # Rosette, Drücker, Schlüsselrosette mit Bartschlüsselloch
-            m.zyl((x, -D, z), (x, -D - 0.009, z), 0.025, 8, griff, deckel=(False, True), w0=0.0)
-            _druecker(m, x, z, D, 0.0085, griff)
+            _rosette(m, x, z, D, 0.026, 0.009, griff)
+            _druecker(m, x, z, D, 0.0095, griff)
             zs = z - 0.095
-            m.zyl((x, -D, zs), (x, -D - 0.008, zs), 0.021, 8, griff, deckel=(False, True), w0=0.0)
-            m.rf("-y", -D - 0.009, (x - 0.004, x + 0.004), (zs - 0.009, zs + 0.006), loch)
+            _rosette(m, x, zs, D, 0.021, 0.008, griff)
+            _schluesselloch(m, x, zs, -D - 0.009, loch)
     _baender(m, griff)
 
 
@@ -325,8 +433,8 @@ def kellertuer_blatt(m):
 def hintertuer_blatt(m):
     holz = material("holz", "eiche_hell")
     glas = material("glas", "glasblau", "scheibe")
-    griff = material("chrom", "edelstahl")
-    loch = material("plastik", "schwarz")
+    griff = material("metall", "edelstahl", "drueckergarnitur", rau=0.25)
+    loch = material("plastik", "tiefschwarz")
     B, D, H, f = 0.86, 0.025, 2.02, 0.004
     gx0, gx1, gz0, gz1 = 0.12, 0.74, 0.95, 1.85
     # Vorder- und Rückseite um den Ausschnitt für die Scheibe
@@ -368,10 +476,10 @@ def hintertuer_blatt(m):
 
 @modell("haustuer_blatt")
 def haustuer_blatt(m):
-    lack = material("lack", "tannengruen", "haustuer_gruen")
+    lack = material("lack", "tannengruen", "haustuer_gruen", rau=0.3)
     glas = material("glas", "glasblau", "scheibe")
-    griff = material("chrom", "edelstahl")
-    loch = material("plastik", "schwarz")
+    griff = material("metall", "edelstahl", "drueckergarnitur", rau=0.25)
+    loch = material("plastik", "tiefschwarz")
     B, D, H, f = 0.96, 0.03, 2.07, 0.005
     gx0, gx1, gz0, gz1 = 0.16, 0.30, 0.45, 1.85          # senkrechter Glasstreifen auf der Scharnierseite
     # Innen (−Y) und außen (+Y), um den Glasausschnitt herum
@@ -403,6 +511,9 @@ def haustuer_blatt(m):
             # Briefschlitz: Edelstahlrahmen, innen dunkel
             m.quader((bx0 - 0.02, -D - 0.006, bz0 - 0.02), (bx1 + 0.02, -D, bz1 + 0.02), griff, ohne="+y")
             m.rf("-y", -D - 0.007, (bx0, bx1), (bz0, bz1), loch)
+    # außen (+Y) drei waagrechte Edelstahl-Zierleisten auf dem breiten Feld
+    for zl in (0.62, 1.32, 1.52):
+        m.quader((0.42, D, zl - 0.004), (0.84, D + 0.004, zl + 0.004), griff, fase=0.001, ohne="-y")
     # innen ein Drücker, außen ein fester Knauf
     _druecker(m, x, z, D, 0.009, griff)
     m.dreh([(0.011, 0.0), (0.011, 0.024), (0.027, 0.038), (0.027, 0.05), (0.0, 0.056)], 8, griff,
@@ -469,7 +580,7 @@ def deckenlampe(m):
     schirm = material("leuchtend", "#f1ebdd", "opal", emit=0)
     # Drehkörper mit 12 Segmenten: Metallring an der Decke, darunter die flache Opalglas-Kuppel
     prof = [(0.20, 2.50), (0.20, 2.483), (0.188, 2.478), (0.185, 2.468), (0.16, 2.42), (0.10, 2.39), (0.0, 2.38)]
-    m.dreh(prof, 12, ring_, w0=0.0, glatt=50, mats=[ring_, ring_, schirm, schirm, schirm, schirm])
+    m.dreh(prof, 32, ring_, w0=0.0, glatt=50, mats=[ring_, ring_, schirm, schirm, schirm, schirm], roh=True)
 
 
 @modell("kellerlampe")
@@ -497,11 +608,28 @@ def rauchmelder(m):
 
 @modell("lichtschalter")
 def lichtschalter(m):
-    weiss = material("plastik", "reinweiss")
-    wippe = material("plastik", "#f6f4ef", "wippe")
+    weiss = material("plastik", "reinweiss", rau=0.35)
+    wippe = material("plastik", "#f6f4ef", "wippe", rau=0.3)
     z0 = 1.05
-    m.quader((-0.04, -0.006, z0), (0.04, 0.0, z0 + 0.08), weiss, fase=0.003, kanten="-y", ohne="+y")
-    m.quader((-0.028, -0.01, z0 + 0.012), (0.028, -0.006, z0 + 0.068), wippe, fase=0.002, kanten="-y", ohne="+y")
+    zc = z0 + 0.04
+
+    def platte(halb, r, y_hinten, y_vorn_oben, y_vorn_unten, fase, mat):
+        """Abgerundete Platte in der Wandebene; Vorderseite darf leicht gekippt sein (oben weiter vorn)."""
+        rr = rund_rechteck(-halb, -halb, halb, halb, r, seg=2, fest=True)
+        ringe = [[(x, y_hinten, zc + z) for x, z in rr]]
+        for ein, gew in ((0.0, 1.0), (fase, 0.0)):
+            ring_ = []
+            for x, z in rund_rechteck(-halb + ein, -halb + ein, halb - ein, halb - ein, max(r - ein, 0.001), seg=2,
+                                      fest=True):
+                t = (z + halb) / (2 * halb)
+                yv = y_vorn_unten + (y_vorn_oben - y_vorn_unten) * t
+                ring_.append((x, yv + (fase if gew else 0.0), zc + z))
+            ringe.append(ring_)
+        m.loft(ringe, mat, deckel=(False, True), glatt=None)
+
+    # Rahmen 80 × 80 mm, 6 mm stark, Vorderkante gefast; Wippe 56 × 56 mm, oben gedrückt (leicht gekippt)
+    platte(0.04, 0.006, 0.0, -0.006, -0.006, 0.0015, weiss)
+    platte(0.028, 0.004, -0.0055, -0.0095, -0.0105, 0.001, wippe)
 
 
 @modell("steckdose")

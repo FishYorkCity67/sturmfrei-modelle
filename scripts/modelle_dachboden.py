@@ -23,7 +23,7 @@ def dachbodenleiter(m):
     """Ausgeklappte Bodentreppe aus drei Teilen. Die Oberkante der Holme (Kletterseite) läuft genau von
     Y −1,30 / Z 0 nach Y 0 / Z 2,50; unten waagrecht, oben senkrecht abgeschnitten."""
     holz = material("holz", "kiefer")
-    fuss = material("plastik", "tiefschwarz")
+    fuss = material("gummi", "tiefschwarz", "fusskappe")
     stahl = material("metall", "#a7abae", "verzinkt")
     rille = material("plastik", "dunkelgrau")
     H, Y0 = spez.DECKE, -1.30
@@ -83,8 +83,8 @@ def dachbodenleiter(m):
 
 @modell("alter_koffer")
 def alter_koffer(m):
-    koffer = material("plastik", "lederbraun")
-    leder = material("plastik", "cognac")
+    koffer = material("leder", "lederbraun", rau=0.6)
+    leder = material("leder", "cognac")
     messing = material("metall", "messing")
     zettel = material("schild", "#dccb9c", "kofferaufkleber")
     zettel2 = material("schild", "#9e3a2c", "kofferaufkleber_rot")

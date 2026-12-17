@@ -21,13 +21,23 @@ Pro Modell:
   lehne    True: Lehne/Kopfende hinten – die Ecken im obersten Fünftel liegen im Mittel bei Y > 0
 """
 
+import os as _os
+import sys as _sys
+
 MAX_JSON_BYTES = 3 * 1000 * 1000
-MAX_MATERIALIEN = 6
+MAX_MATERIALIEN = 8
+MAX_EMIT = 3.0
 MAX_ECKEN_PRO_TEIL = 65000
 DECKE = 2.50
 
 MATERIALIEN = ("holz", "metall", "lack", "plastik", "keramik", "chrom", "stoff",
-               "pflanze", "glas", "leuchtend", "buecher", "schild")
+               "pflanze", "glas", "leuchtend", "buecher", "schild",
+               "spiegel", "stein", "fliese", "beton", "leder", "gummi", "papier", "teppich")
+
+# Standard-Rauheit pro Material (so nimmt sie das Spiel, wenn ein Teil kein eigenes „rau“ hat)
+RAU_STANDARD = {"holz": 0.6, "lack": 0.35, "metall": 0.45, "chrom": 0.08, "plastik": 0.5, "keramik": 0.15,
+                "stoff": 0.95, "pflanze": 0.7, "glas": 0.05, "spiegel": 0.02, "stein": 0.4, "fliese": 0.25,
+                "beton": 0.9, "leder": 0.5, "gummi": 0.85, "papier": 0.9, "teppich": 1.0}
 UV_NULL_EINS = ("glas", "leuchtend", "schild")   # UV 0–1 über die Fläche
 BUECHER_HOEHE = 0.32
 
@@ -197,6 +207,30 @@ _LISTE = [
 
 SPEZ = dict(_LISTE)
 REIHENFOLGE = [mid for mid, _ in _LISTE]
+
+# Datei, in die ein Modell exportiert wird. Höchstens 3 MB pro Datei: Die alten Modelle stehen darum nach Räumen
+# in models.json (Türen/Fenster/Licht, Küche, Kleinteile, Aufheben, Lebewesen, Flur, Bad, Schlafzimmer) und
+# models_zimmer.json (Kinderzimmer, Wohnzimmer, Keller, Dachboden, Draußen); ids bleiben gleich.
+DATEI_FUER_BLOCK = {B_KIND: "models_zimmer.json", B_WOHN: "models_zimmer.json", B_KELLER: "models_zimmer.json",
+                    B_DACH: "models_zimmer.json", B_DRAUSSEN: "models_zimmer.json"}
+ALT = set(SPEZ)
+for _mid in SPEZ:
+    SPEZ[_mid]["datei"] = DATEI_FUER_BLOCK.get(SPEZ[_mid]["block"], "models.json")
+
+
+def _hoechstwerte():
+    """Dreieck-Grenzen wie in pruefen.py (eine Quelle für beide)."""
+    repo = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    if repo not in _sys.path:
+        _sys.path.insert(0, repo)
+    import pruefen
+    for mid, s in SPEZ.items():
+        gr = [g for g in (s["groesse"] or ()) if g is not None]
+        groesst = int(round(max(gr) * 1000)) if gr else 10 ** 6
+        s["max"] = pruefen.hoechstwert(mid, groesst, alt=mid in ALT)
+
+
+_hoechstwerte()
 
 # Reihenfolge der Abschnitte in der README
 BLOECKE = [B_TUEREN, B_KIND, B_SCHLAF, B_BAD, B_FLUR, B_KUECHE, B_KLEIN, B_WOHN, B_KELLER,

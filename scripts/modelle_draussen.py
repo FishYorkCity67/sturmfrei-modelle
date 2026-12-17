@@ -34,7 +34,7 @@ def muelltonne(m):
     """240-Liter-Tonne: Räder, Griff und Deckelscharniere hinten (+Y), vorne Griffleiste und Schüttungskamm."""
     korpus = material("plastik", "#4a4e52", "tonne")
     deckel = material("plastik", "#35383b", "tonnendeckel")
-    gummi = material("plastik", "tiefschwarz")
+    gummi = material("gummi", "tiefschwarz", "rad")
     stahl = material("metall", "stahl")
     etikett = material("schild", "papier", "etikett")
     # Korpus (nach oben weiter) mit umlaufendem Rand; oben offen, der Deckel liegt darauf

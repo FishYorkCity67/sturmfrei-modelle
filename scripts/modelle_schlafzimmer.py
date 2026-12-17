@@ -3,6 +3,8 @@
 Sturmfrei – Schlafzimmer der Eltern.
 Maße in Metern, Blender-Achsen (Z oben, Vorderseite −Y). Freie Möbel werden beim Bauen mittig gesetzt.
 """
+import math
+
 from bau import R, T, material, modell, rechteck
 from modelle_tueren import rechteck_pfad
 
@@ -13,6 +15,36 @@ def stangengriff(m, xm, z, y_front, mat, breite=0.16, abstand=0.018, d=0.010):
     m.zyl((xm - breite / 2 - 0.012, y, z), (xm + breite / 2 + 0.012, y, z), d / 2, 8, mat)
     for x in (xm - breite / 2, xm + breite / 2):
         m.zyl((x, y_front, z), (x, y + 0.002, z), 0.0035, 6, mat, deckel=(False, False))
+
+
+def bettdecke(m, x0, y0, x1, y1, z_auf, dicke, rand_z, mat, seed, nx, ny, rand_kopf=None, falten=0.012):
+    """Zerknitterte Bettdecke als Höhenfeld: liegt auf (z_auf), ist in der Fläche dicke hoch, läuft zu den Kanten
+    rund aus und hängt an den Seiten und am Fußende (−Y) bis rand_z herunter; am Kopfende (+Y) bis rand_kopf.
+    Falten: mehrere lange, schräge Wellen und kleine Knitter (fest vorgegeben über seed); der Saum ist gewellt."""
+    import random
+    rnd = random.Random(seed)
+    wellen = []
+    for i in range(7):
+        w = rnd.uniform(0, math.pi)
+        k = rnd.uniform(5.0, 11.0) if i < 4 else rnd.uniform(14.0, 26.0)
+        a = falten * (rnd.uniform(0.6, 1.0) if i < 4 else rnd.uniform(0.15, 0.35))
+        wellen.append((math.cos(w) * k, math.sin(w) * k, rnd.uniform(0, 2 * math.pi), a))
+    bx_halb = (x1 - x0) / 2
+    xm = (x0 + x1) / 2
+
+    def h(x, y):
+        bx = max(0.0, 1.0 - (abs(x - xm) / bx_halb) ** 5)
+        by = max(0.0, min(1.0, (y - y0) / 0.08)) * max(0.0, min(1.0, (y1 - y) / 0.06))
+        f = sum(a * math.sin(kx * x + ky * y + ph) for kx, ky, ph, a in wellen)
+        # Falten werden zur Mitte hin flacher (dort liegt die Decke glatter)
+        return z_auf + (dicke + f * (0.55 + 0.45 * (1 - bx))) * bx * by
+
+    def rand(x, y):
+        unten = rand_kopf if (rand_kopf is not None and y > y1 - 0.02) else rand_z
+        z = unten + 0.018 * math.sin(17.0 * x + 11.0 * y + seed) + 0.008 * math.sin(41.0 * (x + y))
+        return min(z, h(x, y) - 0.006)            # der Saum bleibt immer unter der Deckenkante
+
+    m.hoehenfeld(x0, y0, x1, y1, nx, ny, h, mat, rand=rand, glatt=75)
 
 
 # ------------------------------------------------------------------------------
@@ -27,7 +59,7 @@ def doppelbett(m):
     laken = material("stoff", "weiss")
     decke = material("stoff", "sand")
     kissen = material("stoff", "reinweiss")
-    plaid = material("stoff", "terrakotta")
+    plaid = material("stoff", "#7d5c4f", "plaid_rotbraun")
     B, L = 0.90, 1.05                      # halbe Breite, halbe Länge
     # Vorne zwei Füße; hinten steht das Kopfteil mit seiner Holzplatte auf dem Boden
     for sx in (-1, 1):
@@ -42,19 +74,15 @@ def doppelbett(m):
     # Matratze mit Laken
     m.kissen(-0.865, -1.015, 0.865, 0.955, 0.24, 0.46, 0.05, laken, seg=1, wulst=0.004)
 
-    # Glatte Bettdecke: liegt flach auf, hängt an den Seiten und am Fußende herunter
-    def decke_h(x, y):
-        bx = max(0.0, 1.0 - (abs(x) / 0.89) ** 6)
-        by = max(0.0, min(1.0, (y + 1.04) / 0.07)) * max(0.0, min(1.0, (0.45 - y) / 0.05))
-        return 0.462 + 0.03 * bx * by
-
-    m.hoehenfeld(-0.89, -1.04, 0.89, 0.45, 12, 10, decke_h, decke,
-                 rand=lambda x, y: 0.455 if y > 0.44 else 0.36)
-    # oben umgeschlagener Rand der Decke, zwei Kopfkissen, Plaid quer am Fußende
-    m.kissen(-0.885, 0.22, 0.885, 0.45, 0.478, 0.503, 0.012, decke, seg=1, wulst=0.002)
-    for x0, x1 in ((-0.82, -0.10), (0.10, 0.82)):
-        m.kissen(x0, 0.52, x1, 0.94, 0.46, 0.55, 0.06, kissen, seg=2, wulst=0.012, kuppel=0.02)
-    m.kissen(-0.80, -0.98, 0.80, -0.70, 0.485, 0.508, 0.015, plaid, seg=1, wulst=0.003)
+    # Zerknitterte Bettdecke: liegt auf, hängt an den Seiten und am Fußende herunter
+    bettdecke(m, -0.89, -1.04, 0.89, 0.45, 0.462, 0.032, 0.36, decke, 7, 30, 26, rand_kopf=0.455)
+    # oben umgeschlagener Rand der Decke, zwei Kopfkissen (eingedrückt, leicht verdreht), Plaid am Fußende
+    m.kissen(-0.885, 0.22, 0.885, 0.45, 0.49, 0.515, 0.012, decke, seg=1, wulst=0.003)
+    for (x0, x1), w in (((-0.82, -0.10), 3.0), ((0.10, 0.82), -4.0)):
+        xm = (x0 + x1) / 2
+        m.kissen(x0 - xm, -0.21, x1 - xm, 0.21, 0.0, 0.09, 0.06, kissen, seg=2, wulst=0.014, kuppel=0.006,
+                 M=T(xm, 0.73, 0.46) @ R(w, "Z"))
+    m.kissen(-0.80, -0.98, 0.80, -0.70, 0.50, 0.522, 0.015, plaid, seg=1, wulst=0.004)
     # Kopfteil: Holzplatte bis zum Boden, davor drei gepolsterte Felder (Oberkante 0,60)
     m.quader((-B, 1.03, 0.0), (B, 1.05, 0.585), holz, fase=0.004)
     for x0, x1 in ((-B, -0.302), (-0.298, 0.298), (0.302, B)):
@@ -70,7 +98,7 @@ def doppelbett(m):
 def kommode(m):
     holz = material("holz", "nuss")
     fuge = material("holz", "dunkelholz")
-    chrom = material("chrom", "chrom")
+    chrom = material("metall", "edelstahl", "griff_stange", rau=0.25)
     W, D = 0.50, 0.205
     # vier Füße
     for sx in (-1, 1):
@@ -102,7 +130,7 @@ def kommode(m):
 @modell("standspiegel")
 def standspiegel(m):
     holz = material("holz", "kirsche")
-    spiegel = material("chrom", "chrom")
+    spiegel = material("spiegel", "#c9ccce", "spiegelglas")
     rueck = material("holz", "dunkelholz")
     messing = material("metall", "messing")
     xs = 0.22                                  # Mitte der Ständer

@@ -80,15 +80,20 @@ def modell_pruefen(m):
     for t in teile:
         mat = t.get("mat")
         mats.append(mat)
-        if set(t) != TEIL_FELDER:
-            fehler.append("%s: Felder %s" % (mat, ", ".join(sorted(set(t) ^ TEIL_FELDER))))
+        if set(t) - {"ao", "rau"} != TEIL_FELDER:
+            fehler.append("%s: Felder %s" % (mat, ", ".join(sorted((set(t) - {"ao", "rau"}) ^ TEIL_FELDER))))
+        if "rau" in t and not (isinstance(t["rau"], (int, float)) and 0 <= t["rau"] <= 1):
+            fehler.append("%s: rau %r nicht in 0–1" % (mat, t["rau"]))
+        if "ao" in t and (len(t["ao"]) * 3 != len(t.get("pos", [])) or
+                          not all(_ist_int(a) and 0 <= a <= 255 for a in t["ao"])):
+            fehler.append("%s: ao passt nicht (eine Zahl 0–255 pro Ecke)" % mat)
         if mat not in spez.MATERIALIEN:
             fehler.append("Material %r ist nicht erlaubt" % mat)
         if not HEX.match(str(t.get("farbe", ""))):
             fehler.append("Farbe %r ist kein #rrggbb" % t.get("farbe"))
         emit = t.get("emit", 0)
-        if not isinstance(emit, (int, float)) or emit < 0 or emit > 2:
-            fehler.append("emit %r außerhalb 0–2" % emit)
+        if not isinstance(emit, (int, float)) or emit < 0 or emit > spez.MAX_EMIT:
+            fehler.append("emit %r außerhalb 0–%g" % (emit, spez.MAX_EMIT))
         elif mat == "leuchtend":
             emits.append(round(float(emit), 2))
         elif emit:
@@ -269,7 +274,7 @@ def tabelle(daten, ergebnisse):
 def alle_pruefen(daten, json_bytes=None):
     ergebnisse = {}
     gesamt = []
-    if set(daten) != {"version", "spiel", "models"} or daten.get("version") != 1 or daten.get("spiel") != "sturmfrei":
+    if set(daten) != {"version", "spiel", "models"} or daten.get("version") != 1 or daten.get("spiel") != "sturmfrei":  # noqa: E501
         gesamt.append("Kopf: genau version 1, spiel „sturmfrei“ und models erwartet")
     for mid, m in daten.get("models", {}).items():
         if m.get("id") != mid:

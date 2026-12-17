@@ -62,7 +62,7 @@ def handy(m):
 @modell("taschenlampe")
 def taschenlampe(m):
     gehaeuse = material("plastik", "gelb")
-    gummi = material("plastik", "schwarz")
+    gummi = material("gummi", "schwarz", "griffgummi")
     linse = material("leuchtend", "#f3e2b8", "lampenglas", emit=0)
     # liegt längs, Lichtaustritt vorne (−Y); Profil vom Endstück (t = 0) bis zur Linse (t = 0,157)
     pts = [(0.0, 0.0), (0.012, 0.0), (0.015, 0.003), (0.015, 0.012), (0.0165, 0.013), (0.0165, 0.105), (0.02, 0.125),
@@ -147,7 +147,7 @@ def ladekabel(m):
         rx, ry = 0.030 - 0.012 * anteil, 0.025 - 0.012 * anteil
         pfad.append((cx + rx * math.cos(w), ry * math.sin(w), 0.0018))
     pfad += [(-0.009, 0.0055, 0.0018), (-0.017, 0.0065, 0.0022)]
-    m.rohr(pfad, 0.0018, 6, weiss, deckel=(False, True), glatt=60)
+    m.rohr(pfad, 0.0018, 6, weiss, deckel=(False, True), glatt=60, roh=True)
     m.quader((-0.0275, 0.0025, 0.0), (-0.0135, 0.0105, 0.0045), weiss, fase=0.0012, kanten="x")
     m.quader((-0.0345, 0.003, 0.001), (-0.0275, 0.010, 0.0035), stift, ohne="+x")
     # Klettband hält die beiden Windungen links zusammen
@@ -188,7 +188,7 @@ def feuerzeug(m):
 @modell("zettel")
 def zettel(m):
     oben = material("schild", "papier", "zettel")
-    unten = material("stoff", "papier", "zettel_rueckseite")
+    unten = material("papier", "papier", "zettel_rueckseite")
     # Blatt, leicht gewellt (zwei Wellen quer), die hintere rechte Ecke biegt sich etwas hoch; 1 mm dick
     nx, ny = 12, 4
     x0, y0, x1, y1 = -0.075, -0.05, 0.075, 0.05
